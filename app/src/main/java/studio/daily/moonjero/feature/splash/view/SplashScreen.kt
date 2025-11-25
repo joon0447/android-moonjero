@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.splash.view
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,15 +21,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.hilt.navigation.compose.hiltViewModel
 import studio.daily.moonjero.R
+import studio.daily.moonjero.feature.splash.viewmodel.SplashViewModel
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
 
 
-@Preview
 @Composable
-fun SplashScreen() {
+fun SplashScreen(
+    navController: NavHostController,
+    viewModel: SplashViewModel = hiltViewModel()
+) {
+    val isLoggedIn = viewModel.isLoggedIn
+
+    LaunchedEffect(isLoggedIn) {
+        when(isLoggedIn) {
+            true -> Log.d("SplashScreen", "로그인 됨")
+            false -> Log.d("SplashScreen", "로그인 안됨")
+            null -> {}
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()

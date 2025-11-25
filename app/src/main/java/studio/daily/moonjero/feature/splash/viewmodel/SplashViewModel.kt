@@ -1,0 +1,30 @@
+package studio.daily.moonjero.feature.splash.viewmodel
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import studio.daily.moonjero.core.repository.AuthRepository
+import javax.inject.Inject
+
+@HiltViewModel
+class SplashViewModel @Inject constructor(
+    private val authRepository: AuthRepository
+) : ViewModel() {
+    var isLoggedIn by mutableStateOf<Boolean?>(null)
+        private set
+
+    init {
+        checkLoginStatus()
+    }
+
+    private fun checkLoginStatus() {
+        viewModelScope.launch {
+            isLoggedIn = authRepository.isUserLoggedIn()
+        }
+    }
+
+}

@@ -11,7 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import studio.daily.moonjero.ui.navigation.AppNavHost
 import studio.daily.moonjero.ui.theme.MoonjeroTheme
 
 @AndroidEntryPoint
@@ -21,7 +23,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MoonjeroTheme {
-
+                val navController = rememberNavController()
+                AppNavHost(navController = navController)
             }
         }
     }
