@@ -15,3 +15,8 @@ val Pink40 = Color(0xFF7D5260)
 val Primary = Color(0xFF2196F3)
 
 val Gray = Color(0xFF808080)
+val Gray40 = Color(0xFFBDBDBD)
+val Gray80 = Color(0xFFE0E0E0)
+
+val Yellow = Color(0xFFFEE500)
+val Green = Color(0xFF03C75A)

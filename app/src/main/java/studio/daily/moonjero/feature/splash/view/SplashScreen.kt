@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.hilt.navigation.compose.hiltViewModel
 import studio.daily.moonjero.R
+import studio.daily.moonjero.feature.splash.view.component.SplashHeader
 import studio.daily.moonjero.feature.splash.viewmodel.SplashViewModel
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Pretendard
@@ -57,31 +58,6 @@ fun SplashScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row (
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ){
-            Image(
-                painter = painterResource(id = R.drawable.transpernt_logo),
-                contentDescription = "logo",
-                modifier = Modifier.size(100.dp)
-            )
-            Column {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    fontFamily = Pretendard,
-                    fontSize = 45.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Primary
-                )
-                Text(
-                    text = stringResource(R.string.app_subtitle),
-                    fontFamily = Pretendard,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Gray
-                )
-            }
-        }
+        SplashHeader()
     }
 }
