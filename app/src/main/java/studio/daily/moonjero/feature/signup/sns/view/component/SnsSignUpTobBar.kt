@@ -32,6 +32,7 @@ fun SnsSignUpTobBar(
             Text(
                 text = stringResource(id = R.string.signup_app_bar),
                 fontFamily = Pretendard,
+                color = Color.Black,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -41,7 +42,8 @@ fun SnsSignUpTobBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "뒤로가기",
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
+                    tint = Color.Black
                 )
             }
         },
