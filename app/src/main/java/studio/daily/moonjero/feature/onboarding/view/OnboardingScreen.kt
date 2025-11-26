@@ -4,7 +4,9 @@ import android.app.Activity
 import android.credentials.GetCredentialException
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -87,34 +90,51 @@ fun OnboardingScreen(
         )
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
-            .systemBarsPadding()
-            .navigationBarsPadding(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SplashHeader()
-        Spacer(modifier = Modifier.height(10.dp))
         Column(
             modifier = Modifier
-            .padding(horizontal = 46.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .fillMaxSize()
+                .background(Color.White)
+                .systemBarsPadding()
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            GoogleLogin(
-                onClick = {
-                    coroutineScope.launch {
-                        val googleIdToken = googleSignInClient.getGoogleIdToken(activity)
-                        viewModel.onGoogleLoginResult(googleIdToken)
+            SplashHeader()
+            Spacer(modifier = Modifier.height(10.dp))
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                GoogleLogin(
+                    onClick = {
+                        coroutineScope.launch {
+                            val googleIdToken = googleSignInClient.getGoogleIdToken(activity)
+                            viewModel.onGoogleLoginResult(googleIdToken)
+                        }
                     }
-                }
-            )
-            KakaoLogin()
-            NaverLogin()
-            Divider()
-            EmailLogin()
+                )
+                KakaoLogin()
+                NaverLogin()
+                Divider()
+                EmailLogin()
+            }
+        }
+
+        if (uiState.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.3f))
+                    .clickable(enabled = false) {},
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
         }
     }
 }
