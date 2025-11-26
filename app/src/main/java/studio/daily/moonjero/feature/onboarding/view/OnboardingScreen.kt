@@ -1,5 +1,8 @@
-package studio.daily.moonjero.feature.auth.view
+package studio.daily.moonjero.feature.onboarding.view
 
+import android.app.Activity
+import android.credentials.GetCredentialException
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,22 +13,70 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import studio.daily.moonjero.feature.splash.view.component.Divider
-import studio.daily.moonjero.feature.splash.view.component.EmailLogin
-import studio.daily.moonjero.feature.splash.view.component.GoogleLogin
-import studio.daily.moonjero.feature.splash.view.component.KakaoLogin
-import studio.daily.moonjero.feature.splash.view.component.NaverLogin
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
+import studio.daily.moonjero.R
+import studio.daily.moonjero.feature.onboarding.client.GoogleSignInClient
+import studio.daily.moonjero.feature.onboarding.view.component.Divider
+import studio.daily.moonjero.feature.onboarding.view.component.EmailLogin
+import studio.daily.moonjero.feature.onboarding.view.component.GoogleLogin
+import studio.daily.moonjero.feature.onboarding.view.component.KakaoLogin
+import studio.daily.moonjero.feature.onboarding.view.component.NaverLogin
+import studio.daily.moonjero.feature.onboarding.viewmodel.OnboardingViewModel
 import studio.daily.moonjero.feature.splash.view.component.SplashHeader
+import java.lang.Exception
 
 
 @Preview
 @Composable
-fun AuthScreen() {
+fun OnboardingScreen(
+    viewModel: OnboardingViewModel = hiltViewModel()
+) {
+    val context = LocalContext.current
+    val activity = context as Activity
+    val coroutineScope = rememberCoroutineScope()
+
+    val credentialManager = remember {
+        CredentialManager.create(context)
+    }
+
+
+    val googleIdOption: GetGoogleIdOption = GetGoogleIdOption.Builder()
+        .setFilterByAuthorizedAccounts(false)
+        .setServerClientId(context.getString(R.string.firebase_client_id))
+        .setAutoSelectEnabled(true)
+        .build()
+
+    val googleIdRequest: GetCredentialRequest = remember {
+        GetCredentialRequest.Builder()
+            .addCredentialOption(googleIdOption)
+            .build()
+    }
+
+    val googleSignInClient = remember {
+        GoogleSignInClient(
+            credentialManager = credentialManager,
+            googleIdRequest = googleIdRequest
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -42,7 +93,14 @@ fun AuthScreen() {
             .padding(horizontal = 46.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            GoogleLogin()
+            GoogleLogin(
+                onClick = {
+                    coroutineScope.launch {
+                        val googleIdToken = googleSignInClient.getGoogleIdToken(activity)
+                        viewModel.onGoogleLoginResult(googleIdToken)
+                    }
+                }
+            )
             KakaoLogin()
             NaverLogin()
             Divider()

@@ -1,4 +1,37 @@
 package studio.daily.moonjero.core.auth.repository
 
-class FirebaseAuthRepository {
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
+import kotlinx.coroutines.tasks.await
+import studio.daily.moonjero.core.auth.model.AuthToken
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class FirebaseAuthRepository @Inject constructor(
+    private val firebaseAuth: FirebaseAuth
+){
+    /**
+     * @param googleIdToken GoogleSignInAccount.idToken (UI에서 넘겨줌)
+     * @return Firebase ID Token 포함한 AuthTokens
+     */
+    suspend fun signInWithGoogleIdToken(googleIdToken: String): Result<AuthToken> {
+        return runCatching {
+            val credential = GoogleAuthProvider.getCredential(googleIdToken, null)
+
+            val authResult = firebaseAuth.signInWithCredential(credential).await()
+            val user = authResult.user ?: throw IllegalStateException("Firebase user is null after Google login")
+
+            val tokenResult = user.getIdToken(true).await()
+            val firebaseIdToken = tokenResult.token ?: throw IllegalStateException("Firebase ID Token is null")
+
+            AuthToken(
+                firebaseIdToken = firebaseIdToken,
+                uid = user.uid,
+                email = user.email
+            )
+        }
+    }
+
+    fun getCurrentUserUid(): String? = firebaseAuth.currentUser?.uid
 }

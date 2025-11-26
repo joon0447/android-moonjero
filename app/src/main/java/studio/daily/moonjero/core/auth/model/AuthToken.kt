@@ -1,4 +1,7 @@
 package studio.daily.moonjero.core.auth.model
 
-class AuthToken {
-}
+data class AuthToken(
+    val firebaseIdToken: String,
+    val uid: String,
+    val email: String?
+)

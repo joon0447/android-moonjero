@@ -6,4 +6,6 @@
     <string name="naver_login_box">네이버로 로그인</string>
     <string name="email_login_box">이메일로 로그인</string>
     <string name="divider">또는</string>
+
+    <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>
