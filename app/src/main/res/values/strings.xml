@@ -7,5 +7,15 @@
     <string name="email_login_box">이메일로 로그인</string>
     <string name="divider">또는</string>
 
+    <string name="signup_app_bar">회원가입</string>
+    <string name="signup_agreement_title">서비스 이용을 위해 약관에 동의해주세요.</string>
+    <string name="signup_all_agree_title">전체 동의</string>
+    <string name="signup_all_agree_subtitle">선택항목에 대한 동의 포함</string>
+    <string name="signup_agree_required">(필수)</string>
+    <string name="signup_agree_no_required">(선택)</string>
+    <string name="signup_agree_terms_title">서비스 이용약관 동의</string>
+    <string name="signup_agree_policy_title">개인정보처리방침 동의</string>
+    <string name="signup_agree_bottom_bar">시작하기</string>
+
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>
