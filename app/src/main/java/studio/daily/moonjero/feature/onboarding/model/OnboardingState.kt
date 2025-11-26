@@ -5,5 +5,6 @@ data class OnboardingState(
     val firebaseIdToken: String? = null,
     val errorMessage: String? = null,
     val isRegistered: Boolean? = null,
-    val uid: String? = null
+    val uid: String? = null,
+    val shouldNavigateToSignUp: Boolean = false
 )

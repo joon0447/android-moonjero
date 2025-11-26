@@ -22,6 +22,10 @@ class OnboardingViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(OnboardingState())
     val uiState: StateFlow<OnboardingState> = _uiState.asStateFlow()
 
+    fun onNavigatedToSignUp() {
+        _uiState.update { it.copy(shouldNavigateToSignUp = false) }
+    }
+
     fun onGoogleLoginResult(googleIdToken: String?) {
         if (googleIdToken.isNullOrBlank()) {
             _uiState.update {
@@ -60,7 +64,9 @@ class OnboardingViewModel @Inject constructor(
     }
 
     // 토큰을 받아 가입된 유저 or 신규 유저 확인
-    private fun checkUserExist(firebaseIdToken: String) {
+    private fun checkUserExist(
+        firebaseIdToken: String
+    ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
@@ -72,10 +78,13 @@ class OnboardingViewModel @Inject constructor(
                         isLoading = false,
                         isRegistered = response.isRegistered,
                         uid = response.uid,
-                        errorMessage = null
+                        errorMessage = null,
+                        shouldNavigateToSignUp = !response.isRegistered
                     )
                 }
-                //TODO isRegister==false 이면 약관동의 네비게이션
+                if(!response.isRegistered) {
+                    _uiState.update { it.copy(shouldNavigateToSignUp = true) }
+                }
             }.onFailure { e ->
                 _uiState.update {
                     it.copy(

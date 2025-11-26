@@ -46,7 +46,7 @@ fun SnsSignUpTobBar(
             }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = Color.Transparent
+            containerColor = Color.White
         )
     )
 }
