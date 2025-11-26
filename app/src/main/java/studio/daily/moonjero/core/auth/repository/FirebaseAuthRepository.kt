@@ -4,12 +4,16 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.tasks.await
 import studio.daily.moonjero.core.auth.model.AuthToken
+import studio.daily.moonjero.core.network.ApiService
+import studio.daily.moonjero.core.network.LoginRequest
+import studio.daily.moonjero.core.network.LoginResponse
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class FirebaseAuthRepository @Inject constructor(
-    private val firebaseAuth: FirebaseAuth
+    private val firebaseAuth: FirebaseAuth,
+    private val apiService: ApiService
 ){
     /**
      * @param googleIdToken GoogleSignInAccount.idToken (UI에서 넘겨줌)
@@ -30,6 +34,12 @@ class FirebaseAuthRepository @Inject constructor(
                 uid = user.uid,
                 email = user.email
             )
+        }
+    }
+
+    suspend fun loginWithFirebaseToken(firebaseIdToken: String): Result<LoginResponse> {
+        return runCatching {
+            apiService.loginWithFirebase(LoginRequest(idToken = firebaseIdToken))
         }
     }
 

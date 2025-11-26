@@ -46,8 +46,7 @@ class OnboardingViewModel @Inject constructor(
                         errorMessage = null
                     )
                 }
-                Log.d("OnboadingViewModel", authToken.toString())
-                // TODO : 서버 로그인 호출
+                checkUserExist(authToken.firebaseIdToken)
             }.onFailure { throwable ->
                 _uiState.update {
                     it.copy(
@@ -60,7 +59,32 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    fun consumeError() {
-        _uiState.update { it.copy(errorMessage = null) }
+    // 토큰을 받아 가입된 유저 or 신규 유저 확인
+    private fun checkUserExist(firebaseIdToken: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            val result = authRepository.loginWithFirebaseToken(firebaseIdToken)
+
+            result.onSuccess { response ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        isRegistered = response.isRegistered,
+                        uid = response.uid,
+                        errorMessage = null
+                    )
+                }
+                //TODO isRegister==false 이면 약관동의 네비게이션
+            }.onFailure { e ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "서버 로그인 실패"
+                    )
+                }
+                Log.d("OnboardingViewModel", e.toString())
+            }
+        }
     }
 }
