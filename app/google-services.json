@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "331169972640",
+    "project_id": "moonjero-b7ffc",
+    "storage_bucket": "moonjero-b7ffc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:331169972640:android:a4aa4945c22067bbb324c5",
+        "android_client_info": {
+          "package_name": "studio.daily.moonjero"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAnky28Zsnodaz9245LoWruokyHQkdoTHk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
