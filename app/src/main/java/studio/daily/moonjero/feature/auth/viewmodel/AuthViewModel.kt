@@ -46,10 +46,11 @@ class AuthViewModel @Inject constructor(
                     it.copy(
                         isLoading = false,
                         firebaseIdToken = authToken.firebaseIdToken,
-                        errorMessage = null
+                        errorMessage = null,
+                        uid = authToken.uid
                     )
                 }
-                checkUserExist(authToken.firebaseIdToken)
+                checkUserExist(authToken.uid)
             }.onFailure { throwable ->
                 _uiState.update {
                     it.copy(
@@ -62,14 +63,13 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    // 토큰을 받아 가입된 유저 or 신규 유저 확인
     private fun checkUserExist(
-        firebaseIdToken: String
+        uid: String
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            val result = authRepository.loginWithFirebaseToken(firebaseIdToken)
+            val result = authRepository.loginWithFirebaseToken(uid)
 
             result.onSuccess { response ->
                 _uiState.update {

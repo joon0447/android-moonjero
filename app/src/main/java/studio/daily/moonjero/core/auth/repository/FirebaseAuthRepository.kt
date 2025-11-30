@@ -37,9 +37,9 @@ class FirebaseAuthRepository @Inject constructor(
         }
     }
 
-    suspend fun loginWithFirebaseToken(firebaseIdToken: String): Result<LoginResponse> {
+    suspend fun loginWithFirebaseToken(uid: String): Result<LoginResponse> {
         return runCatching {
-            apiService.loginWithFirebase(LoginRequest(idToken = firebaseIdToken))
+            apiService.loginWithFirebase(LoginRequest(uid = uid))
         }
     }
 
