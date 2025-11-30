@@ -44,6 +44,7 @@ import studio.daily.moonjero.ui.theme.Primary
 @Composable
 fun AgreementCheckBox(
     isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
     isRequired: Boolean = true,
     title: String
 ) {
@@ -57,6 +58,7 @@ fun AgreementCheckBox(
             modifier = Modifier
                 .size(28.dp)
                 .clip(RoundedCornerShape(8.dp))
+                .clickable{onCheckedChange(!isChecked)}
                 .background(
                     if (isChecked) Primary else Gray
                 ),
@@ -117,7 +119,8 @@ fun AgreementCheckBox(
 
 @Composable
 fun AllAgreementCheckBox(
-    isChecked: Boolean
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -140,6 +143,7 @@ fun AllAgreementCheckBox(
                 modifier = Modifier
                     .size(28.dp)
                     .clip(RoundedCornerShape(8.dp))
+                    .clickable{onCheckedChange(!isChecked)}
                     .background(
                         if (isChecked) Primary else Gray
                     ),
