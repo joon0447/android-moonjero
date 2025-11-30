@@ -1,0 +1,17 @@
+package studio.daily.moonjero.core.network.signup
+
+import com.google.gson.annotations.SerializedName
+
+data class SignUpRequest(
+    @SerializedName("uid")
+    val uid: String,
+
+    @SerializedName("termsAgreed")
+    val termsAgreed: Boolean,
+
+    @SerializedName("privacyPolicyAgreed")
+    val privacyPolicyAgreed: Boolean,
+
+    @SerializedName("provider")
+    val provider: String
+)

@@ -14,7 +14,15 @@ fun AppNavHost(navController: NavHostController) {
     NavHost(navController, startDestination = "splash") {
         composable("splash") { SplashScreen(navController) }
         composable("onboarding") { AuthScreen(navController) }
-        composable("signup_sns") { SnsSignUpScreen(onBackClick = {navController.popBackStack()}) }
+        composable("signup_sns") {
+            SnsSignUpScreen(
+                onBackClick = {navController.popBackStack()},
+                onSignUpSuccess = {
+                    navController.navigate("home") {
+                        popUpTo(0) {inclusive = true}
+                    }
+                }
+            ) }
         composable("home") { HomeScreen() }
     }
 }
