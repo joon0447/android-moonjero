@@ -1,5 +1,6 @@
-package studio.daily.moonjero.feature.onboarding.view.component
+package studio.daily.moonjero.feature.auth.view.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -23,11 +24,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
+import studio.daily.moonjero.ui.theme.Gray80
 import studio.daily.moonjero.ui.theme.Pretendard
-import studio.daily.moonjero.ui.theme.Yellow
 
 @Composable
-fun KakaoLogin(
+fun GoogleLogin(
     onClick: () -> Unit = {}
 ) {
     Button(
@@ -36,26 +37,27 @@ fun KakaoLogin(
             .fillMaxWidth()
             .height(56.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Yellow
+            containerColor = Color.White
         ),
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, Gray80)
     ) {
         Row(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = painterResource(id = R.drawable.kakao_icon),
-                contentDescription = "Kakao Icon",
+                painter = painterResource(id = R.drawable.google_icon),
+                contentDescription = "Google Icon",
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
-                text = stringResource(R.string.kakao_login_box),
+                text = stringResource(R.string.google_login_box),
                 fontFamily = Pretendard,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF000000).copy(alpha = 0.85f)
+                color = Color.Black
             )
         }
     }
@@ -63,6 +65,6 @@ fun KakaoLogin(
 
 @Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
 @Composable
-fun KakaoLoginPreview() {
-    KakaoLogin()
+fun GoogleLoginPreview() {
+    GoogleLogin()
 }

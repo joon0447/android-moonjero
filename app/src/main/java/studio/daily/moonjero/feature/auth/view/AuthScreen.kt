@@ -1,8 +1,6 @@
-package studio.daily.moonjero.feature.onboarding.view
+package studio.daily.moonjero.feature.auth.view
 
 import android.app.Activity
-import android.credentials.GetCredentialException
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,34 +23,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
-import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.R
-import studio.daily.moonjero.feature.onboarding.client.GoogleSignInClient
-import studio.daily.moonjero.feature.onboarding.view.component.Divider
-import studio.daily.moonjero.feature.onboarding.view.component.EmailLogin
-import studio.daily.moonjero.feature.onboarding.view.component.GoogleLogin
-import studio.daily.moonjero.feature.onboarding.view.component.KakaoLogin
-import studio.daily.moonjero.feature.onboarding.view.component.NaverLogin
-import studio.daily.moonjero.feature.onboarding.viewmodel.OnboardingViewModel
+import studio.daily.moonjero.feature.auth.client.GoogleSignInClient
+import studio.daily.moonjero.feature.auth.view.component.Divider
+import studio.daily.moonjero.feature.auth.view.component.EmailLogin
+import studio.daily.moonjero.feature.auth.view.component.GoogleLogin
+import studio.daily.moonjero.feature.auth.view.component.KakaoLogin
+import studio.daily.moonjero.feature.auth.view.component.NaverLogin
+import studio.daily.moonjero.feature.auth.viewmodel.AuthViewModel
 import studio.daily.moonjero.feature.splash.view.component.SplashHeader
-import java.lang.Exception
 
 
 @Composable
-fun OnboardingScreen(
+fun AuthScreen(
     navController: NavHostController,
-    viewModel: OnboardingViewModel = hiltViewModel()
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 

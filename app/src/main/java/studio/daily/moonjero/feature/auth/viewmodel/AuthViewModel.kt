@@ -1,9 +1,8 @@
-package studio.daily.moonjero.feature.onboarding.viewmodel
+package studio.daily.moonjero.feature.auth.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,16 +10,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.auth.repository.FirebaseAuthRepository
-import studio.daily.moonjero.feature.onboarding.model.OnboardingState
+import studio.daily.moonjero.feature.auth.model.AuthState
 import javax.inject.Inject
 
 @HiltViewModel
-class OnboardingViewModel @Inject constructor(
+class AuthViewModel @Inject constructor(
     private val authRepository: FirebaseAuthRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(OnboardingState())
-    val uiState: StateFlow<OnboardingState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(AuthState())
+    val uiState: StateFlow<AuthState> = _uiState.asStateFlow()
 
     fun onNavigatedToSignUp() {
         _uiState.update { it.copy(shouldNavigateToSignUp = false) }

@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.onboarding.view.component
+package studio.daily.moonjero.feature.auth.view.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement

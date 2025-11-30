@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.onboarding.view.component
+package studio.daily.moonjero.feature.auth.view.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height

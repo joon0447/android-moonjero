@@ -1,6 +1,6 @@
-package studio.daily.moonjero.feature.onboarding.model
+package studio.daily.moonjero.feature.auth.model
 
-data class OnboardingState(
+data class AuthState(
     val isLoading: Boolean = false,
     val firebaseIdToken: String? = null,
     val errorMessage: String? = null,

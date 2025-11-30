@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.onboarding.client
+package studio.daily.moonjero.feature.auth.client
 
 import android.app.Activity
 import android.util.Log
