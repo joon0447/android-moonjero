@@ -49,11 +49,26 @@ fun AuthScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(uiState.shouldNavigateToSignUp) {
-        if(uiState.shouldNavigateToSignUp) {
-            navController.navigate("signup_sns")
+        if (uiState.shouldNavigateToSignUp) {
+            navController.navigate("signup_sns") {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
             viewModel.onNavigatedToSignUp()
         }
     }
+
+    LaunchedEffect(uiState.shouldNavigateToHome) {
+        if (uiState.shouldNavigateToHome) {
+            navController.navigate("home") {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+            viewModel.onNavigatedToHome()
+        }
+    }
+
+
     val context = LocalContext.current
     val activity = context as Activity
     val coroutineScope = rememberCoroutineScope()

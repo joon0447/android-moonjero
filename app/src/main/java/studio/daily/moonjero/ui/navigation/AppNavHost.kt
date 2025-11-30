@@ -5,6 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import studio.daily.moonjero.feature.auth.view.AuthScreen
+import studio.daily.moonjero.feature.home.view.HomeScreen
 import studio.daily.moonjero.feature.signup.sns.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
 
@@ -14,5 +15,6 @@ fun AppNavHost(navController: NavHostController) {
         composable("splash") { SplashScreen(navController) }
         composable("onboarding") { AuthScreen(navController) }
         composable("signup_sns") { SnsSignUpScreen(onBackClick = {navController.popBackStack()}) }
+        composable("home") { HomeScreen() }
     }
 }

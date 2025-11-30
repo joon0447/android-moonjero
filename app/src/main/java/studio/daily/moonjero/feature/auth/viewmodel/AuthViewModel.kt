@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.auth.repository.FirebaseAuthRepository
-import studio.daily.moonjero.feature.auth.model.AuthState
+import studio.daily.moonjero.feature.auth.model.AuthUiState
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,11 +18,15 @@ class AuthViewModel @Inject constructor(
     private val authRepository: FirebaseAuthRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AuthState())
-    val uiState: StateFlow<AuthState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(AuthUiState())
+    val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     fun onNavigatedToSignUp() {
         _uiState.update { it.copy(shouldNavigateToSignUp = false) }
+    }
+
+    fun onNavigatedToHome() {
+        _uiState.update { it.copy(shouldNavigateToHome = false) }
     }
 
     fun onGoogleLoginResult(googleIdToken: String?) {
@@ -78,7 +82,8 @@ class AuthViewModel @Inject constructor(
                         isRegistered = response.isRegistered,
                         uid = response.uid,
                         errorMessage = null,
-                        shouldNavigateToSignUp = !response.isRegistered
+                        shouldNavigateToSignUp = !response.isRegistered,
+                        shouldNavigateToHome = response.isRegistered
                     )
                 }
                 if(!response.isRegistered) {
