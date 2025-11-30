@@ -43,7 +43,14 @@ fun SnsSignUpScreen(
             SnsSignUpTobBar(onBackClick = onBackClick)
         },
         bottomBar = {
-            AgreementBottomBar(onClick = {})
+            AgreementBottomBar(
+                enabled = uiState.allAgreed,
+                onClick = {
+                    if(uiState.allAgreed) {
+                        onNextClick()
+                    }
+                }
+            )
         },
         containerColor = Color.White,
         modifier = Modifier
