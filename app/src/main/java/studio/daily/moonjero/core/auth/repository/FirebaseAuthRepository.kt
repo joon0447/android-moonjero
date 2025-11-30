@@ -5,8 +5,8 @@ import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.tasks.await
 import studio.daily.moonjero.core.auth.model.AuthToken
 import studio.daily.moonjero.core.network.ApiService
-import studio.daily.moonjero.core.network.LoginRequest
-import studio.daily.moonjero.core.network.LoginResponse
+import studio.daily.moonjero.core.network.login.LoginRequest
+import studio.daily.moonjero.core.network.login.LoginResponse
 import javax.inject.Inject
 import javax.inject.Singleton
 
