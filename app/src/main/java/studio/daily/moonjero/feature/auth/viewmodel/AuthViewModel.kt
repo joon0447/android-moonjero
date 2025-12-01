@@ -10,12 +10,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
+import studio.daily.moonjero.feature.auth.manager.KakaoAuthManager
 import studio.daily.moonjero.feature.auth.model.AuthUiState
 import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: FirebaseAuthRepository
+    private val authRepository: FirebaseAuthRepository,
+    private val kakaoAuthManager: KakaoAuthManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -61,6 +63,32 @@ class AuthViewModel @Inject constructor(
                         isLoading = false,
                         firebaseIdToken = null,
                         errorMessage = throwable.message ?: "구글 로그인 실패"
+                    )
+                }
+            }
+        }
+    }
+
+    fun loginWithKakao() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null)}
+
+            try{
+                val accessToken = kakaoAuthManager.loginWithKakao()
+
+                Log.d("AuthViewModel", "카카오 액세스 토큰 : $accessToken")
+
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = null
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "카카오 로그인에 실패했습니다."
                     )
                 }
             }

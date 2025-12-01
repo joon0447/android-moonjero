@@ -125,7 +125,11 @@ fun AuthScreen(
                         }
                     }
                 )
-                KakaoLogin()
+                KakaoLogin(
+                    onClick = {
+                        viewModel.loginWithKakao()
+                    }
+                )
                 NaverLogin()
                 Divider()
                 EmailLogin()
