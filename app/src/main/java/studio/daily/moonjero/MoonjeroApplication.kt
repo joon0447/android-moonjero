@@ -1,6 +1,7 @@
 package studio.daily.moonjero
 
 import android.app.Application
+import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.kakao.sdk.common.KakaoSdk
 import dagger.hilt.android.HiltAndroidApp
@@ -13,6 +14,12 @@ class MoonjeroApplication : Application() {
 
         FirebaseApp.initializeApp(this)
         // 카카오 SDK
-        KakaoSdk.init(this, BuildConfig.KAKAO_NATIVE_APP_KEY)
+        try{
+            KakaoSdk.init(this, BuildConfig.KAKAO_NATIVE_APP_KEY)
+            Log.d("KakaoSDK", "key: ${BuildConfig.KAKAO_NATIVE_APP_KEY}")
+        } catch(e: Exception){
+            Log.e("KakaoSDK", "failed", e)
+        }
+
     }
 }
