@@ -1,5 +1,7 @@
 package studio.daily.moonjero.feature.signup.sns.view
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.firebase.auth.FirebaseAuth
 import studio.daily.moonjero.R
+import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.feature.signup.sns.view.component.AgreementBottomBar
 import studio.daily.moonjero.feature.signup.sns.view.component.AgreementCheckBox
 import studio.daily.moonjero.feature.signup.sns.view.component.AllAgreementCheckBox
@@ -41,6 +45,7 @@ fun SnsSignUpScreen(
     onSignUpSuccess: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
     val currentUser = FirebaseAuth.getInstance().currentUser
 
     LaunchedEffect(uiState.isSignUpSuccess) {
@@ -101,10 +106,18 @@ fun SnsSignUpScreen(
                 AgreementCheckBox(
                     isChecked = uiState.termsAgreed,
                     onCheckedChange = viewModel::onTermsAgreementChanged,
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Urls.TERMS_OF_SERVICE))
+                        context.startActivity(intent)
+                    },
                     title = stringResource(R.string.signup_agree_terms_title))
                 AgreementCheckBox(
                     isChecked = uiState.policyAgreed,
                     onCheckedChange = viewModel::onPolicyAgreementChanged,
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Urls.PRIVACY_POLICY))
+                        context.startActivity(intent)
+                    },
                     title = stringResource(R.string.signup_agree_policy_title))
             }
         }

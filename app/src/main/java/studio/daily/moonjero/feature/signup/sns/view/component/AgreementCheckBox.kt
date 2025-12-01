@@ -46,6 +46,7 @@ fun AgreementCheckBox(
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     isRequired: Boolean = true,
+    onClick: () -> Unit,
     title: String
 ) {
     Row(
@@ -110,7 +111,7 @@ fun AgreementCheckBox(
             tint = Gray,
             modifier = Modifier
                 .clickable {
-
+                    onClick()
                 }
                 .size(20.dp)
         )
