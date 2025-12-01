@@ -11,7 +11,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import studio.daily.moonjero.core.network.ApiService
+import studio.daily.moonjero.core.network.auth.service.ApiService
 import javax.inject.Singleton
 
 @Module

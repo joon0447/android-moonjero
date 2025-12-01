@@ -7,12 +7,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-import studio.daily.moonjero.core.repository.AuthRepository
+import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
 import javax.inject.Inject
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: FirebaseAuthRepository
 ) : ViewModel() {
     var isLoggedIn by mutableStateOf<Boolean?>(null)
         private set
@@ -23,7 +23,20 @@ class SplashViewModel @Inject constructor(
 
     private fun checkLoginStatus() {
         viewModelScope.launch {
-            isLoggedIn = authRepository.isUserLoggedIn()
+            val currentUser = authRepository.getCurrentUser()
+
+            if(currentUser == null) {
+                isLoggedIn = false
+                return@launch
+            }
+
+            authRepository.checkUserExists(currentUser.uid)
+                .onSuccess { response ->
+                    isLoggedIn = response.isRegistered
+                }
+                .onFailure {
+                    isLoggedIn = false
+                }
         }
     }
 

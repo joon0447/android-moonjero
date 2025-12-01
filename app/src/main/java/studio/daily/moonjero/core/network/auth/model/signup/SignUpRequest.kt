@@ -1,7 +1,7 @@
-package studio.daily.moonjero.core.network.signup
+package studio.daily.moonjero.core.network.auth.model.signup
 
 import com.google.gson.annotations.SerializedName
-import studio.daily.moonjero.core.network.model.AuthProvider
+import studio.daily.moonjero.core.network.auth.model.AuthProvider
 
 data class SignUpRequest(
     @SerializedName("uid")

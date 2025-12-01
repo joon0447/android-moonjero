@@ -30,7 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.firebase.auth.FirebaseAuth
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.constants.Constants
-import studio.daily.moonjero.core.network.model.AuthProvider
+import studio.daily.moonjero.core.network.auth.model.AuthProvider
 import studio.daily.moonjero.feature.signup.sns.view.component.AgreementBottomBar
 import studio.daily.moonjero.feature.signup.sns.view.component.AgreementCheckBox
 import studio.daily.moonjero.feature.signup.sns.view.component.AllAgreementCheckBox

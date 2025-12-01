@@ -43,11 +43,16 @@ fun SplashScreen(
 
     LaunchedEffect(isLoggedIn) {
         when(isLoggedIn) {
-            true -> Log.d("SplashScreen", "로그인 됨")
+            true -> {
+                Log.d("SplashScreen", "로그인 됨")
+                navController.navigate("home") {
+                    popUpTo(0) {inclusive = true}
+                }
+            }
             false -> {
                 Log.d("SplashScreen", "로그인 안됨")
                 navController.navigate("onboarding") {
-                    popUpTo("splash") {inclusive = true}
+                    popUpTo(0) {inclusive = true}
                 }
             }
             null -> {}

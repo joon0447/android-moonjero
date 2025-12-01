@@ -1,4 +1,4 @@
-package studio.daily.moonjero.core.network.signup
+package studio.daily.moonjero.core.network.auth.model.signup
 
 import com.google.gson.annotations.SerializedName
 

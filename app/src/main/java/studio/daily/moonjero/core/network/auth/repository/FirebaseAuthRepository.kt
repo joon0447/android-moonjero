@@ -1,17 +1,18 @@
-package studio.daily.moonjero.core.auth.repository
+package studio.daily.moonjero.core.network.auth.repository
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
-import studio.daily.moonjero.core.auth.model.AuthToken
-import studio.daily.moonjero.core.network.ApiService
-import studio.daily.moonjero.core.network.login.LoginRequest
-import studio.daily.moonjero.core.network.login.LoginResponse
-import studio.daily.moonjero.core.network.model.AuthProvider
-import studio.daily.moonjero.core.network.signup.SignUpRequest
-import studio.daily.moonjero.core.network.signup.SignUpResponse
+import studio.daily.moonjero.core.network.auth.model.AuthToken
+import studio.daily.moonjero.core.network.auth.service.ApiService
+import studio.daily.moonjero.core.network.auth.model.login.LoginRequest
+import studio.daily.moonjero.core.network.auth.model.login.LoginResponse
+import studio.daily.moonjero.core.network.auth.model.AuthProvider
+import studio.daily.moonjero.core.network.auth.model.signup.SignUpRequest
+import studio.daily.moonjero.core.network.auth.model.signup.SignUpResponse
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,6 +21,14 @@ class FirebaseAuthRepository @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
     private val apiService: ApiService
 ) {
+
+    fun getCurrentUser() = firebaseAuth.currentUser
+
+    suspend fun checkUserExists(uid: String): Result<LoginResponse> = withContext(Dispatchers.IO) {
+        runCatching {
+            apiService.loginWithFirebase(LoginRequest(uid = uid))
+        }
+    }
     /**
      * @param googleIdToken GoogleSignInAccount.idToken (UI에서 넘겨줌)
      * @return Firebase ID Token 포함한 AuthTokens

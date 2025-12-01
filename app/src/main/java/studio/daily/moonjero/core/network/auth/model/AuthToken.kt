@@ -1,4 +1,4 @@
-package studio.daily.moonjero.core.auth.model
+package studio.daily.moonjero.core.network.auth.model
 
 data class AuthToken(
     val firebaseIdToken: String,
