@@ -9,6 +9,7 @@ import studio.daily.moonjero.core.auth.model.AuthToken
 import studio.daily.moonjero.core.network.ApiService
 import studio.daily.moonjero.core.network.login.LoginRequest
 import studio.daily.moonjero.core.network.login.LoginResponse
+import studio.daily.moonjero.core.network.model.AuthProvider
 import studio.daily.moonjero.core.network.signup.SignUpRequest
 import studio.daily.moonjero.core.network.signup.SignUpResponse
 import javax.inject.Inject
@@ -53,7 +54,7 @@ class FirebaseAuthRepository @Inject constructor(
         uid: String,
         termsAgreed: Boolean,
         privacyPolicyAgreed: Boolean,
-        provider: String
+        provider: AuthProvider
     ): Result<SignUpResponse> = withContext(Dispatchers.IO) {
         runCatching {
             val request = SignUpRequest(

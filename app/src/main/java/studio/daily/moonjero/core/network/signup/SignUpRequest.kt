@@ -1,6 +1,7 @@
 package studio.daily.moonjero.core.network.signup
 
 import com.google.gson.annotations.SerializedName
+import studio.daily.moonjero.core.network.model.AuthProvider
 
 data class SignUpRequest(
     @SerializedName("uid")
@@ -13,5 +14,5 @@ data class SignUpRequest(
     val privacyPolicyAgreed: Boolean,
 
     @SerializedName("provider")
-    val provider: String
+    val provider: AuthProvider
 )

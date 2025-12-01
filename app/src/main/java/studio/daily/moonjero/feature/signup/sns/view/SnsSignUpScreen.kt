@@ -30,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.firebase.auth.FirebaseAuth
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.constants.Constants
+import studio.daily.moonjero.core.network.model.AuthProvider
 import studio.daily.moonjero.feature.signup.sns.view.component.AgreementBottomBar
 import studio.daily.moonjero.feature.signup.sns.view.component.AgreementCheckBox
 import studio.daily.moonjero.feature.signup.sns.view.component.AllAgreementCheckBox
@@ -49,7 +50,7 @@ fun SnsSignUpScreen(
     val currentUser = FirebaseAuth.getInstance().currentUser
 
     LaunchedEffect(uiState.isSignUpSuccess) {
-        if(uiState.isSignUpSuccess) {
+        if (uiState.isSignUpSuccess) {
             onSignUpSuccess()
             viewModel.resetSignUpSuccess()
         }
@@ -66,13 +67,20 @@ fun SnsSignUpScreen(
                 AgreementBottomBar(
                     enabled = uiState.allAgreed,
                     onClick = {
-                        if(uiState.allAgreed && !uiState.isLoading) {
+                        if (uiState.allAgreed && !uiState.isLoading) {
                             currentUser?.uid?.let { uid ->
+                                val provider = when {
+                                    currentUser.providerData.any { it.providerId == "google.com" } -> AuthProvider.GOOGLE
+                                    currentUser.providerData.any { it.providerId.contains("kakao") } -> AuthProvider.KAKAO
+                                    currentUser.providerData.any { it.providerId.contains("naver") } -> AuthProvider.NAVER
+                                    else -> AuthProvider.EMAIL
+                                }
+
                                 viewModel.signUp(
                                     uid = uid,
                                     termsAgreed = uiState.termsAgreed,
                                     privacyPolicyAgreed = uiState.policyAgreed,
-                                    provider = "GOOGLE"
+                                    provider = provider
                                 )
                             }
                         }
@@ -107,18 +115,22 @@ fun SnsSignUpScreen(
                     isChecked = uiState.termsAgreed,
                     onCheckedChange = viewModel::onTermsAgreementChanged,
                     onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Urls.TERMS_OF_SERVICE))
+                        val intent =
+                            Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Urls.TERMS_OF_SERVICE))
                         context.startActivity(intent)
                     },
-                    title = stringResource(R.string.signup_agree_terms_title))
+                    title = stringResource(R.string.signup_agree_terms_title)
+                )
                 AgreementCheckBox(
                     isChecked = uiState.policyAgreed,
                     onCheckedChange = viewModel::onPolicyAgreementChanged,
                     onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Urls.PRIVACY_POLICY))
+                        val intent =
+                            Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Urls.PRIVACY_POLICY))
                         context.startActivity(intent)
                     },
-                    title = stringResource(R.string.signup_agree_policy_title))
+                    title = stringResource(R.string.signup_agree_policy_title)
+                )
             }
         }
 

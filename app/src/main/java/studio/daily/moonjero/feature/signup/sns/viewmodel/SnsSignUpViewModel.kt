@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.auth.repository.FirebaseAuthRepository
+import studio.daily.moonjero.core.network.model.AuthProvider
 import studio.daily.moonjero.feature.signup.sns.model.SnsSIgnUpState
 import javax.inject.Inject
 
@@ -55,7 +56,7 @@ class SnsSignUpViewModel @Inject constructor(
         uid: String,
         termsAgreed: Boolean,
         privacyPolicyAgreed: Boolean,
-        provider: String
+        provider: AuthProvider
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
