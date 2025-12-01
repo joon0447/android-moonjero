@@ -59,6 +59,11 @@ class FirebaseAuthRepository @Inject constructor(
         }
     }
 
+    suspend fun loginWithCustomToken(customToken: String): String = withContext(Dispatchers.IO) {
+        val result = firebaseAuth.signInWithCustomToken(customToken).await()
+        result.user?.uid ?: throw Exception("Firebase UID를 가져올 수 없습니다.")
+    }
+
     suspend fun signUp(
         uid: String,
         termsAgreed: Boolean,

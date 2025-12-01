@@ -2,6 +2,7 @@ package studio.daily.moonjero.feature.signup.sns.view
 
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +70,7 @@ fun SnsSignUpScreen(
                     onClick = {
                         if (uiState.allAgreed && !uiState.isLoading) {
                             currentUser?.uid?.let { uid ->
+                                Log.d("SignUpScreen", currentUser.providerData.toString())
                                 val provider = when {
                                     currentUser.providerData.any { it.providerId == "google.com" } -> AuthProvider.GOOGLE
                                     currentUser.providerData.any { it.providerId.contains("kakao") } -> AuthProvider.KAKAO

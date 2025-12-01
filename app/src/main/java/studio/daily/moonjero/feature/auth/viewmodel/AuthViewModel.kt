@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import studio.daily.moonjero.core.network.auth.model.kakao.KakaoLoginRequest
 import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
+import studio.daily.moonjero.core.network.auth.service.ApiService
 import studio.daily.moonjero.feature.auth.manager.KakaoAuthManager
 import studio.daily.moonjero.feature.auth.model.AuthUiState
 import javax.inject.Inject
@@ -17,7 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val authRepository: FirebaseAuthRepository,
-    private val kakaoAuthManager: KakaoAuthManager
+    private val kakaoAuthManager: KakaoAuthManager,
+    private val authApiService: ApiService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -53,7 +56,8 @@ class AuthViewModel @Inject constructor(
                         isLoading = false,
                         firebaseIdToken = authToken.firebaseIdToken,
                         errorMessage = null,
-                        uid = authToken.uid
+                        uid = authToken.uid,
+
                     )
                 }
                 checkUserExist(authToken.uid)
@@ -82,12 +86,32 @@ class AuthViewModel @Inject constructor(
                 Log.d("AuthViewModel", "카카오 ID : ${kakaoUserInfo.id}")
                 Log.d("AuthViewModel", "카카오 이메일 : ${kakaoUserInfo.email}")
 
+                val response = authApiService.loginWithKakao(
+                    KakaoLoginRequest(
+                        kakaoId = kakaoUserInfo.id,
+                        accessToken = accessToken,
+                        email = kakaoUserInfo.email
+                    )
+                )
+                Log.d("AuthViewModel", "✅ 백엔드 응답 - Custom Token: ${response.customToken.take(20)}...")
+                Log.d("AuthViewModel", "✅ 등록 여부: ${response.isRegistered}")
+
+                val firebaseUid = authRepository.loginWithCustomToken(response.customToken)
+                Log.d("AuthViewModel", "✅ Firebase UID: $firebaseUid")
+
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = null
+                        uid = firebaseUid,
+                        isRegistered = response.isRegistered,
+                        errorMessage = null,
+                        shouldNavigateToSignUp = !response.isRegistered,
+                        shouldNavigateToHome = response.isRegistered
                     )
                 }
+
+                Log.d("AuthViewModel", "✅ 카카오 로그인 완료!")
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
