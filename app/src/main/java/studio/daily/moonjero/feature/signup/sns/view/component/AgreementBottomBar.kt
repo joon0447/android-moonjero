@@ -18,7 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
+import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Pretendard
+import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
 fun AgreementBottomBar(
@@ -42,9 +44,9 @@ fun AgreementBottomBar(
                 enabled = enabled,
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2196F3),
+                    containerColor = Primary,
                     contentColor = Color.White,
-                    disabledContainerColor = Color(0xFFB3E5FC),
+                    disabledContainerColor = Gray,
                     disabledContentColor = Color.White
                 )
             ) {
