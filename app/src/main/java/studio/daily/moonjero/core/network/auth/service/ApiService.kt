@@ -2,6 +2,8 @@ package studio.daily.moonjero.core.network.auth.service
 
 import retrofit2.http.Body
 import retrofit2.http.POST
+import studio.daily.moonjero.core.network.auth.model.kakao.KaKaoLoginResponse
+import studio.daily.moonjero.core.network.auth.model.kakao.KakaoLoginRequest
 import studio.daily.moonjero.core.network.auth.model.login.LoginRequest
 import studio.daily.moonjero.core.network.auth.model.login.LoginResponse
 import studio.daily.moonjero.core.network.auth.model.signup.SignUpRequest
@@ -18,4 +20,9 @@ interface ApiService {
     suspend fun signUpWithFirebase(
         @Body body: SignUpRequest
     ): SignUpResponse
+
+    @POST("api/auth/kakao/login")
+    suspend fun loginWithKakao(
+        @Body body: KakaoLoginRequest
+    ): KaKaoLoginResponse
 }
