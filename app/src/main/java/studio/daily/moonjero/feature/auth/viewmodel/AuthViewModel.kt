@@ -78,6 +78,10 @@ class AuthViewModel @Inject constructor(
 
                 Log.d("AuthViewModel", "카카오 액세스 토큰 : $accessToken")
 
+                val kakaoUserInfo = kakaoAuthManager.getKakaoUserInfo()
+                Log.d("AuthViewModel", "카카오 ID : ${kakaoUserInfo.id}")
+                Log.d("AuthViewModel", "카카오 이메일 : ${kakaoUserInfo.email}")
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
