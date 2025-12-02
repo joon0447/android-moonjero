@@ -11,6 +11,8 @@ import studio.daily.moonjero.core.network.auth.service.ApiService
 import studio.daily.moonjero.core.network.auth.model.login.LoginRequest
 import studio.daily.moonjero.core.network.auth.model.login.LoginResponse
 import studio.daily.moonjero.core.network.auth.model.AuthProvider
+import studio.daily.moonjero.core.network.auth.model.email.CheckEmailRequest
+import studio.daily.moonjero.core.network.auth.model.email.CheckEmailResponse
 import studio.daily.moonjero.core.network.auth.model.signup.SignUpRequest
 import studio.daily.moonjero.core.network.auth.model.signup.SignUpResponse
 import javax.inject.Inject
@@ -24,6 +26,12 @@ class FirebaseAuthRepository @Inject constructor(
 
     fun getCurrentUser() = firebaseAuth.currentUser
 
+    suspend fun checkEmailExists(email: String): Result<CheckEmailResponse> = withContext(
+        Dispatchers.IO) {
+        runCatching {
+            apiService.checkEmailExists(CheckEmailRequest(email = email))
+        }
+    }
     suspend fun checkUserExists(uid: String): Result<LoginResponse> = withContext(Dispatchers.IO) {
         runCatching {
             apiService.loginWithFirebase(LoginRequest(uid = uid))

@@ -28,6 +28,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.feature.email.view.component.EmailLoginButton
@@ -59,10 +61,26 @@ import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
 fun EmailScreen(
+    navController: NavHostController,
     viewModel: EmailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+
+    LaunchedEffect(uiState.shouldNavigateToSignUp) {
+        if (uiState.shouldNavigateToSignUp) {
+            navController.navigate("signup_sns")
+            viewModel.onNavigationHandled()
+        }
+    }
+
+    LaunchedEffect(uiState.shouldNavigateToHome) {
+        if (uiState.shouldNavigateToHome) {
+            navController.navigate("home")
+            viewModel.onNavigationHandled()
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -85,7 +103,7 @@ fun EmailScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             EmailLoginButton(
-                onClick = {},
+                onClick = { viewModel.onNextButtonClick() },
                 enabled = uiState.isEmailValid && !uiState.isLoading
             )
             Spacer(modifier = Modifier.height(10.dp))

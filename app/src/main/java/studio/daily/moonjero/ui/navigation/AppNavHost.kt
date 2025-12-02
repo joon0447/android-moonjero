@@ -33,7 +33,9 @@ fun AppNavHost(navController: NavHostController) {
                 }
             )
         }
-        composable ("email") { EmailScreen() }
+        composable ("email") { EmailScreen(
+            navController
+        ) }
         composable("home") { HomeScreen() }
     }
 }

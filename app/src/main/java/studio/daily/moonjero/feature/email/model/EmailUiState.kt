@@ -4,5 +4,7 @@ data class EmailUiState(
     val email: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val isEmailValid: Boolean = false
+    val isEmailValid: Boolean = false,
+    val shouldNavigateToSignUp: Boolean = false,
+    val shouldNavigateToHome: Boolean = false
 )
