@@ -48,6 +48,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.constants.Constants
+import studio.daily.moonjero.feature.email.view.component.EmailLoginButton
+import studio.daily.moonjero.feature.email.view.component.EmailTextField
+import studio.daily.moonjero.feature.email.view.component.TermsAndPrivacy
 import studio.daily.moonjero.feature.email.viewmodel.EmailViewModel
 import studio.daily.moonjero.feature.splash.view.component.SplashHeader
 import studio.daily.moonjero.ui.theme.Gray
@@ -76,106 +79,17 @@ fun EmailScreen(
         ) {
             SplashHeader()
             Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
+            EmailTextField(
                 value = uiState.email,
-                onValueChange = {viewModel.onEmailChange(it)},
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.email_field_placeholder),
-                        fontSize = 16.sp,
-                        fontFamily = Pretendard,
-                        fontWeight = FontWeight.Normal,
-                        color = Gray
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Email,
-                        contentDescription = "email",
-                        tint = Gray,
-                        modifier = Modifier.size(20.dp)
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Gray,
-                    unfocusedBorderColor = Gray,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    cursorColor = Primary
-                ),
-                shape = RoundedCornerShape(8.dp),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Done
-                ),
-                textStyle = TextStyle(
-                    fontFamily = Pretendard,
-                    fontSize = 16.sp,
-                    color = Gray
-                )
+                onValueChange = { viewModel.onEmailChange(it) }
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Button(
+            EmailLoginButton(
                 onClick = {},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Primary
-                ),
-                enabled = uiState.isEmailValid && !uiState.isLoading,
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.email_login_button),
-                        fontFamily = Pretendard,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                }
-            }
+                enabled = uiState.isEmailValid && !uiState.isLoading
+            )
             Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.email_terms),
-                    fontFamily = Pretendard,
-                    fontSize = 12.sp,
-                    color = Primary,
-                    fontWeight = FontWeight.Normal,
-                    modifier = Modifier
-                        .clickable{
-                            val intent =
-                                Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Urls.TERMS_OF_SERVICE))
-                            context.startActivity(intent)
-                        }
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.email_policy),
-                    fontFamily = Pretendard,
-                    fontSize = 12.sp,
-                    color = Primary,
-                    fontWeight = FontWeight.Normal,
-                    modifier = Modifier
-                        .clickable{
-                            val intent =
-                                Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Urls.PRIVACY_POLICY))
-                            context.startActivity(intent)
-                        }
-                )
-            }
+            TermsAndPrivacy(context = context)
         }
     }
 }
