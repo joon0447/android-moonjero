@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import studio.daily.moonjero.feature.auth.view.AuthScreen
+import studio.daily.moonjero.feature.email.view.EmailScreen
 import studio.daily.moonjero.feature.home.view.HomeScreen
 import studio.daily.moonjero.feature.signup.sns.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
@@ -32,6 +33,7 @@ fun AppNavHost(navController: NavHostController) {
                 }
             )
         }
+        composable ("email") { EmailScreen() }
         composable("home") { HomeScreen() }
     }
 }

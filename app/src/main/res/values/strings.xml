@@ -17,5 +17,10 @@
     <string name="signup_agree_policy_title">개인정보처리방침 동의</string>
     <string name="signup_agree_bottom_bar">시작하기</string>
 
+    <string name="email_field_placeholder">이메일 주소</string>
+    <string name="email_login_button">시작하기</string>
+    <string name="email_terms">서비스 이용약관</string>
+    <string name="email_policy">개인정보처리방침</string>
+
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

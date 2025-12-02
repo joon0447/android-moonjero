@@ -124,9 +124,12 @@ fun AuthScreen(
                         viewModel.loginWithKakao()
                     }
                 )
-                NaverLogin()
                 Divider()
-                EmailLogin()
+                EmailLogin(
+                    onClick = {
+                        navController.navigate("email")
+                    }
+                )
             }
         }
 
