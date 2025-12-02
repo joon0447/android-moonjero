@@ -50,20 +50,14 @@ fun AuthScreen(
 
     LaunchedEffect(uiState.shouldNavigateToSignUp) {
         if (uiState.shouldNavigateToSignUp) {
-            navController.navigate("signup_sns") {
-                popUpTo(0) { inclusive = true }
-                launchSingleTop = true
-            }
+            navController.navigate("signup_sns")
             viewModel.onNavigatedToSignUp()
         }
     }
 
     LaunchedEffect(uiState.shouldNavigateToHome) {
         if (uiState.shouldNavigateToHome) {
-            navController.navigate("home") {
-                popUpTo(0) { inclusive = true }
-                launchSingleTop = true
-            }
+            navController.navigate("home")
             viewModel.onNavigatedToHome()
         }
     }

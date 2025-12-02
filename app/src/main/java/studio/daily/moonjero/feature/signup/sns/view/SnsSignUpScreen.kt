@@ -71,9 +71,10 @@ fun SnsSignUpScreen(
                         if (uiState.allAgreed && !uiState.isLoading) {
                             currentUser?.uid?.let { uid ->
                                 Log.d("SignUpScreen", currentUser.providerData.toString())
+                                Log.d("SignUpScreen", currentUser.uid)
                                 val provider = when {
                                     currentUser.providerData.any { it.providerId == "google.com" } -> AuthProvider.GOOGLE
-                                    currentUser.providerData.any { it.providerId.contains("kakao") } -> AuthProvider.KAKAO
+                                    currentUser.providerData.any { it.uid.contains("kakao") } -> AuthProvider.KAKAO
                                     currentUser.providerData.any { it.providerId.contains("naver") } -> AuthProvider.NAVER
                                     else -> AuthProvider.EMAIL
                                 }

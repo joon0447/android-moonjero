@@ -13,7 +13,7 @@ import studio.daily.moonjero.feature.splash.view.SplashScreen
 fun AppNavHost(navController: NavHostController) {
     NavHost(navController, startDestination = "splash") {
         composable("splash") { SplashScreen(navController) }
-        composable("onboarding") { AuthScreen(navController) }
+        composable("auth") { AuthScreen(navController) }
         composable("signup_sns") {
             SnsSignUpScreen(
                 onBackClick = {navController.popBackStack()},

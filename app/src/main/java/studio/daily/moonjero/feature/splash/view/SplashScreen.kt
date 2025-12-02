@@ -51,7 +51,7 @@ fun SplashScreen(
             }
             false -> {
                 Log.d("SplashScreen", "로그인 안됨")
-                navController.navigate("onboarding") {
+                navController.navigate("auth") {
                     popUpTo(0) {inclusive = true}
                 }
             }
