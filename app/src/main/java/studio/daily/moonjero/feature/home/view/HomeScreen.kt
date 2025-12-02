@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -15,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import studio.daily.moonjero.feature.home.view.component.HomeBar
 import studio.daily.moonjero.feature.home.view.component.HomeHeader
+import studio.daily.moonjero.feature.home.view.component.HomeUpload
 import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 
 @Composable
@@ -28,6 +31,7 @@ fun HomeScreen(
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {
         HomeBar()
@@ -36,5 +40,7 @@ fun HomeScreen(
             userEmail = uiState.userEmail,
             credit = uiState.credit
         )
+        Spacer(modifier = Modifier.height(15.dp))
+        HomeUpload()
     }
 }
