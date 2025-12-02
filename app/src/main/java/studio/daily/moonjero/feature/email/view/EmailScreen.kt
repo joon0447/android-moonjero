@@ -28,6 +28,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,17 +45,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.constants.Constants
+import studio.daily.moonjero.feature.email.viewmodel.EmailViewModel
 import studio.daily.moonjero.feature.splash.view.component.SplashHeader
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
-fun EmailScreen() {
-    var email by remember { mutableStateOf("") }
-
+fun EmailScreen(
+    viewModel: EmailViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     Box(
         modifier = Modifier
@@ -73,8 +77,8 @@ fun EmailScreen() {
             SplashHeader()
             Spacer(modifier = Modifier.height(10.dp))
             OutlinedTextField(
-                value = email,
-                onValueChange = {email = it},
+                value = uiState.email,
+                onValueChange = {viewModel.onEmailChange(it)},
                 placeholder = {
                     Text(
                         text = stringResource(R.string.email_field_placeholder),
@@ -122,6 +126,7 @@ fun EmailScreen() {
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Primary
                 ),
+                enabled = uiState.isEmailValid && !uiState.isLoading,
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Row(
