@@ -53,3 +53,10 @@ fun BottomNavigationBar(
         }
     }
 }
+
+fun shouldShowBottomBar(currentRoute: String?): Boolean {
+    return when (currentRoute) {
+        "home", "record", "shop" -> true
+        else -> false
+    }
+}
