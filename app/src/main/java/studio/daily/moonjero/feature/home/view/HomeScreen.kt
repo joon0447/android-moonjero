@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.home.view
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,15 +33,16 @@ fun HomeScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
         HomeBar()
-        Spacer(modifier = Modifier.height(15.dp))
         HomeHeader(
             userEmail = uiState.userEmail,
             credit = uiState.credit
         )
-        Spacer(modifier = Modifier.height(15.dp))
-        HomeUpload()
+        HomeUpload(
+            onClick = {}
+        )
     }
 }
