@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
+import studio.daily.moonjero.feature.email.model.EmailAuthState
 import studio.daily.moonjero.feature.email.model.EmailLinkSendUiState
 import javax.inject.Inject
 
@@ -32,6 +33,8 @@ class EmailLinkSendViewModel @Inject constructor(
     private fun sendEmailLink() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            EmailAuthState.setPendingAuth(email, isNewUser)
 
             authRepository.sendSignInLinkToEmail(email, isNewUser)
                 .onSuccess {

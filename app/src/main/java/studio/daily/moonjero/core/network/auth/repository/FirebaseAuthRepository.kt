@@ -1,5 +1,6 @@
 package studio.daily.moonjero.core.network.auth.repository
 
+import android.net.Uri
 import com.google.firebase.auth.ActionCodeSettings
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
@@ -40,7 +41,7 @@ class FirebaseAuthRepository @Inject constructor(
     ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val actionCodeSettings = ActionCodeSettings.newBuilder()
-                .setUrl("https://moonjero-b7ffc.firebaseapp.com/__/auth/action?email=$email&isNewUser=$isNewUser")
+                .setUrl("https://moonjero-b7ffc.firebaseapp.com?email=${Uri.encode(email)}&isNewUser=$isNewUser")
                 .setHandleCodeInApp(true)
                 .setAndroidPackageName(
                     "studio.daily.moonjero",

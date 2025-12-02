@@ -17,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
+import studio.daily.moonjero.feature.email.model.EmailAuthState
 import studio.daily.moonjero.ui.navigation.AppNavHost
 import studio.daily.moonjero.ui.theme.MoonjeroTheme
 
@@ -53,16 +55,31 @@ class MainActivity : ComponentActivity() {
         intent?.data?.let { uri ->
             Log.d("MainActivity", "Deep link received: $uri")
 
-            // 이메일 링크인지 확인
-            if (uri.toString().contains("__/auth/action")) {
-                val email = uri.getQueryParameter("email")
-                val isNewUser = uri.getQueryParameter("isNewUser")?.toBoolean() ?: false
-                val emailLink = uri.toString()
+            // Firebase 이메일 링크인지 확인
+            if (FirebaseAuth.getInstance().isSignInWithEmailLink(uri.toString())) {
+                Log.d("MainActivity", "Valid Firebase email link detected")
 
-                Log.d("MainActivity", "Email: $email, isNewUser: $isNewUser")
+                // EmailAuthState에서 저장된 정보 가져오기
+                val authData = EmailAuthState.getPendingAuth()
 
-                // 이메일 링크 검증 화면으로 이동
-                navController.navigate("email_link_verify/$email/$isNewUser?link=${Uri.encode(emailLink)}")
+                if (authData != null) {
+                    val (email, isNewUser) = authData
+                    val emailLink = uri.toString()
+
+                    Log.d("MainActivity", "Retrieved from EmailAuthState - Email: $email, isNewUser: $isNewUser")
+
+                    // 이메일 링크 검증 화면으로 이동
+                    navController.navigate("email_link_verify/$email/$isNewUser?link=${Uri.encode(emailLink)}")
+
+                    // 사용 후 클리어
+                    EmailAuthState.clear()
+                } else {
+                    Log.e("MainActivity", "No pending auth data found in EmailAuthState")
+                    // 에러 처리: 이메일 화면으로 돌아가기
+                    navController.navigate("email") {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             }
         }
     }

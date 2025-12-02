@@ -47,8 +47,7 @@
 
                 <data
                     android:scheme="https"
-                    android:host="moonjero-b7ffc.firebaseapp.com"
-                    android:pathPrefix="/__/auth/action" />
+                    android:host="moonjero-b7ffc.firebaseapp.com" />
             </intent-filter>
         </activity>
 
