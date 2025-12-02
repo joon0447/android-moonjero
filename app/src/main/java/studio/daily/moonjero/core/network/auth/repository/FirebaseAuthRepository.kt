@@ -1,5 +1,6 @@
 package studio.daily.moonjero.core.network.auth.repository
 
+import com.google.firebase.auth.ActionCodeSettings
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
@@ -32,6 +33,51 @@ class FirebaseAuthRepository @Inject constructor(
             apiService.checkEmailExists(CheckEmailRequest(email = email))
         }
     }
+
+    suspend fun sendSignInLinkToEmail(
+        email: String,
+        isNewUser: Boolean
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val actionCodeSettings = ActionCodeSettings.newBuilder()
+                .setUrl("https://moonjero-b7ffc.firebaseapp.com/__/auth/action?email=$email&isNewUser=$isNewUser")
+                .setHandleCodeInApp(true)
+                .setAndroidPackageName(
+                    "studio.daily.moonjero",
+                    true,
+                    null
+                )
+                .build()
+
+            firebaseAuth.sendSignInLinkToEmail(email, actionCodeSettings).await()
+            Unit
+        }
+    }
+
+    suspend fun signInWithEmailLink(
+        email: String,
+        emailLink: String
+    ): Result<AuthToken> = withContext(Dispatchers.IO) {
+        runCatching {
+            val authResult = firebaseAuth.signInWithEmailLink(email, emailLink).await()
+            val user = authResult.user
+                ?: throw IllegalStateException("Firebase user is null after email link")
+
+            val tokenResult = user.getIdToken(true).await()
+            val firebaseIdToken = tokenResult.token ?: throw IllegalStateException("Firebase Id Token is null")
+
+            AuthToken(
+                firebaseIdToken = firebaseIdToken,
+                uid = user.uid,
+                email = user.email
+            )
+        }
+    }
+
+    fun isSignInWithEmailLink(emailLink: String): Boolean {
+        return firebaseAuth.isSignInWithEmailLink(emailLink)
+    }
+
     suspend fun checkUserExists(uid: String): Result<LoginResponse> = withContext(Dispatchers.IO) {
         runCatching {
             apiService.loginWithFirebase(LoginRequest(uid = uid))

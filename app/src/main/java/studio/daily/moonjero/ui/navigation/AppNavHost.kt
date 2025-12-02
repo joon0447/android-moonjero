@@ -5,9 +5,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import studio.daily.moonjero.feature.auth.view.AuthScreen
+import studio.daily.moonjero.feature.email.view.EmailLinkSendScreen
 import studio.daily.moonjero.feature.email.view.EmailScreen
 import studio.daily.moonjero.feature.home.view.HomeScreen
 import studio.daily.moonjero.feature.signup.sns.view.SnsSignUpScreen
@@ -36,6 +39,15 @@ fun AppNavHost(navController: NavHostController) {
         composable ("email") { EmailScreen(
             navController
         ) }
+        composable(
+            route = "email_link_send/{email}/{isNewUser}",
+            arguments = listOf(
+                navArgument("email") { type = NavType.StringType },
+                navArgument("isNewUser") { type = NavType.BoolType }
+            )
+        ) {
+            EmailLinkSendScreen()
+        }
         composable("home") { HomeScreen() }
     }
 }

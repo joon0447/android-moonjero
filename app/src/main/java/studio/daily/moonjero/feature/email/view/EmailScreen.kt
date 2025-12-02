@@ -69,14 +69,14 @@ fun EmailScreen(
 
     LaunchedEffect(uiState.shouldNavigateToSignUp) {
         if (uiState.shouldNavigateToSignUp) {
-            navController.navigate("signup_sns")
+            navController.navigate("email_link_send/${uiState.email}/true")
             viewModel.onNavigationHandled()
         }
     }
 
     LaunchedEffect(uiState.shouldNavigateToHome) {
         if (uiState.shouldNavigateToHome) {
-            navController.navigate("home")
+            navController.navigate("email_link_send/${uiState.email}/false")
             viewModel.onNavigationHandled()
         }
     }
