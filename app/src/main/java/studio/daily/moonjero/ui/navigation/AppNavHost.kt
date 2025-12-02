@@ -1,5 +1,8 @@
 package studio.daily.moonjero.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -11,18 +14,24 @@ import studio.daily.moonjero.feature.splash.view.SplashScreen
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = "splash") {
+    NavHost(
+        navController,
+        startDestination = "splash",
+        enterTransition = { fadeIn(animationSpec = tween(0)) },
+        exitTransition = { fadeOut(animationSpec = tween(0)) }
+    ) {
         composable("splash") { SplashScreen(navController) }
         composable("auth") { AuthScreen(navController) }
         composable("signup_sns") {
             SnsSignUpScreen(
-                onBackClick = {navController.popBackStack()},
+                onBackClick = { navController.popBackStack() },
                 onSignUpSuccess = {
                     navController.navigate("home") {
-                        popUpTo(0) {inclusive = true}
+                        popUpTo(0) { inclusive = true }
                     }
                 }
-            ) }
+            )
+        }
         composable("home") { HomeScreen() }
     }
 }
