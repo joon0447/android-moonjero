@@ -60,4 +60,29 @@ class MyPageViewModel @Inject constructor(
             }
         }
     }
+
+    fun deleteAccount() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            val result = authRepository.deleteAccount()
+
+            result.onSuccess {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        isAccountDeleted = true
+                    )
+                }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = error.message
+                    )
+                }
+                Log.e("MyPageViewModel", "error : ${error.message}", error)
+            }
+        }
+    }
 }

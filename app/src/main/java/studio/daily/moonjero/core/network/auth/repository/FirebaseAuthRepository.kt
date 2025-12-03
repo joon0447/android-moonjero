@@ -25,13 +25,15 @@ import kotlin.coroutines.suspendCoroutine
 @Singleton
 class FirebaseAuthRepository @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
-    private val apiService: ApiService
+    private val apiService: ApiService,
+    private val firestore: FirebaseFirestore
 ) {
 
     fun getCurrentUser() = firebaseAuth.currentUser
 
     suspend fun checkEmailExists(email: String): Result<CheckEmailResponse> = withContext(
-        Dispatchers.IO) {
+        Dispatchers.IO
+    ) {
         runCatching {
             apiService.checkEmailExists(CheckEmailRequest(email = email))
         }
@@ -67,7 +69,8 @@ class FirebaseAuthRepository @Inject constructor(
                 ?: throw IllegalStateException("Firebase user is null after email link")
 
             val tokenResult = user.getIdToken(true).await()
-            val firebaseIdToken = tokenResult.token ?: throw IllegalStateException("Firebase Id Token is null")
+            val firebaseIdToken =
+                tokenResult.token ?: throw IllegalStateException("Firebase Id Token is null")
 
             AuthToken(
                 firebaseIdToken = firebaseIdToken,
@@ -86,6 +89,7 @@ class FirebaseAuthRepository @Inject constructor(
             apiService.loginWithFirebase(LoginRequest(uid = uid))
         }
     }
+
     /**
      * @param googleIdToken GoogleSignInAccount.idToken (UI에서 넘겨줌)
      * @return Firebase ID Token 포함한 AuthTokens
@@ -147,5 +151,20 @@ class FirebaseAuthRepository @Inject constructor(
     suspend fun logout() = suspendCoroutine { continuation ->
         firebaseAuth.signOut()
         continuation.resume(Unit)
+    }
+
+    suspend fun deleteAccount(): Result<Unit> {
+        return try {
+            val user = firebaseAuth.currentUser ?: return Result.failure(Exception("No User"))
+            val userId = user.uid
+
+            firestore.collection("users").document(userId).delete().await()
+
+            user.delete().await()
+
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 }

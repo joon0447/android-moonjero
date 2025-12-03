@@ -33,7 +33,8 @@ import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
 fun MyPageAccountInfo(
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onDelete: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -60,7 +61,7 @@ fun MyPageAccountInfo(
             icon = R.drawable.delete_icon,
             title = stringResource(R.string.mypage_account_delete_title),
             subtitle = stringResource(R.string.mypage_account_delete_subtitle),
-            onClick = {}
+            onClick = { onDelete() }
         )
     }
 }
