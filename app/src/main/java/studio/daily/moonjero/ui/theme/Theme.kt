@@ -46,7 +46,7 @@ fun MoonjeroTheme(
     }
 
     SetStatusBar(
-        backgroundColor = colorScheme.background,
+        backgroundColor = Color.White,
         darkIcons = true
     )
 
@@ -66,6 +66,10 @@ fun SetStatusBar(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
+
+            // Edge-to-edge 설정 (상태바 뒤로 컨텐츠 확장)
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+
             window.statusBarColor = backgroundColor.toArgb()
 
             val controller = WindowCompat.getInsetsController(window, view)
