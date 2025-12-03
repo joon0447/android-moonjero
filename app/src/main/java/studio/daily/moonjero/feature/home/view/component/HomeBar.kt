@@ -1,6 +1,7 @@
 package studio.daily.moonjero.feature.home.view.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,12 +18,15 @@ import androidx.compose.ui.unit.dp
 import studio.daily.moonjero.R
 
 @Composable
-fun HomeBar() {
+fun HomeBar(
+    onClick: () -> Unit
+) {
     Row(
         modifier = Modifier
-        .fillMaxWidth(),
+            .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween) {
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
         Image(
             painter = painterResource(R.drawable.transpernt_logo),
             contentDescription = "logo",
@@ -31,7 +35,9 @@ fun HomeBar() {
         Icon(
             imageVector = Icons.Default.Person,
             contentDescription = "mypage",
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier
+                .size(30.dp)
+                .clickable { onClick() }
         )
     }
 }

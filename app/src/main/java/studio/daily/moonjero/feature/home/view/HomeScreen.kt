@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.home.view.component.HomeBar
 import studio.daily.moonjero.feature.home.view.component.HomeHeader
 import studio.daily.moonjero.feature.home.view.component.HomeUpload
@@ -25,7 +26,8 @@ import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 
 @Composable
 fun HomeScreen(
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    navController: NavHostController
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -39,7 +41,11 @@ fun HomeScreen(
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
-        HomeBar()
+        HomeBar(
+            onClick = {
+                navController.navigate("mypage")
+            }
+        )
         HomeHeader(
             userEmail = uiState.userEmail,
             credit = uiState.credit

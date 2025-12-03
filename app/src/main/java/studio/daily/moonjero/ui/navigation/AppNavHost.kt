@@ -14,6 +14,7 @@ import studio.daily.moonjero.feature.email.view.EmailLinkSendScreen
 import studio.daily.moonjero.feature.email.view.EmailLinkVerifyScreen
 import studio.daily.moonjero.feature.email.view.EmailScreen
 import studio.daily.moonjero.feature.home.view.HomeScreen
+import studio.daily.moonjero.feature.mypage.view.MyPageScreen
 import studio.daily.moonjero.feature.signup.sns.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
 
@@ -59,6 +60,9 @@ fun AppNavHost(navController: NavHostController) {
         ) {
             EmailLinkVerifyScreen(navController)
         }
-        composable("home") { HomeScreen() }
+        composable("home") { HomeScreen(
+            navController = navController
+        ) }
+        composable ("mypage") { MyPageScreen() }
     }
 }
