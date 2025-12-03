@@ -46,7 +46,7 @@ fun MoonjeroTheme(
     }
 
     SetStatusBar(
-        backgroundColor = Color.White,
+        backgroundColor = colorScheme.background,
         darkIcons = true
     )
 
