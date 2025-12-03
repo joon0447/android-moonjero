@@ -1,5 +1,9 @@
 package studio.daily.moonjero.feature.home.view
 
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,13 +16,16 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import studio.daily.moonjero.core.util.FileUtils
 import studio.daily.moonjero.feature.home.view.component.HomeBar
 import studio.daily.moonjero.feature.home.view.component.HomeHeader
 import studio.daily.moonjero.feature.home.view.component.HomeUpload
@@ -29,7 +36,42 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     navController: NavHostController
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) {
+        uri: Uri? ->
+        uri?.let {
+            val fileInfo = FileUtils.getFIleInfo(context, it)
+
+            if(fileInfo == null) {
+                viewModel.setError("파일 정보를 가져올 수 없습니다.")
+                return@rememberLauncherForActivityResult
+            }
+
+            if(!FileUtils.isValidFileType(fileInfo.mimeType)) {
+                viewModel.setError("PDF 또는 이미지 파일만 업로드 가능합니다.")
+                return@rememberLauncherForActivityResult
+            }
+
+            if(fileInfo.size > 10 * 1024 * 1024) {
+                viewModel.setError("파일 크기는 10MB 이하만 가능합니다.")
+                return@rememberLauncherForActivityResult
+            }
+
+            viewModel.onFileSelected(fileInfo)
+            navController.navigate("quiz_generate")
+        }
+    }
+
+    uiState.error?.let { error ->
+        LaunchedEffect(error) {
+            Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+            viewModel.clearError()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -51,7 +93,14 @@ fun HomeScreen(
             credit = uiState.credit
         )
         HomeUpload(
-            onClick = {}
+            onClick = {
+                filePickerLauncher.launch(
+                    arrayOf(
+                        "application/pdf",
+                        "image/*"
+                    )
+                )
+            }
         )
     }
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.data.UserRepository
 import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
+import studio.daily.moonjero.feature.home.model.FileInfo
 import studio.daily.moonjero.feature.home.model.HomeUiState
 import javax.inject.Inject
 
@@ -46,6 +47,24 @@ class HomeViewModel @Inject constructor(
                         it.copy(credit = credit)
                     }
                 }
+        }
+    }
+
+    fun onFileSelected(fileInfo: FileInfo?) {
+        _uiState.update {
+            it.copy(selectedFile = fileInfo)
+        }
+    }
+
+    fun clearError() {
+        _uiState.update {
+            it.copy(error = null)
+        }
+    }
+
+    fun setError(message: String) {
+        _uiState.update {
+            it.copy(error = message)
         }
     }
 }

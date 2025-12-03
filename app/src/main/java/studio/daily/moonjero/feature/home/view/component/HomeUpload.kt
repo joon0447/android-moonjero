@@ -83,7 +83,7 @@ fun HomeUpload(
             )
             Spacer(modifier = Modifier.height(10.dp))
             Button(
-                onClick = {},
+                onClick = { onClick() },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Primary,
                     contentColor = Color.White
