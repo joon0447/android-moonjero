@@ -66,7 +66,7 @@ fun MyPageTermsAndPolicy() {
                 context.startActivity(intent)
             }
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         LinkCard(
             icon = R.drawable.file_icon,
             title = stringResource(R.string.mypage_terms_title),

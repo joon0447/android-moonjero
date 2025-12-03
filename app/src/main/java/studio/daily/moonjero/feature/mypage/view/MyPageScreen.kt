@@ -25,8 +25,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import studio.daily.moonjero.feature.mypage.view.component.MyPageAccountInfo
 import studio.daily.moonjero.feature.mypage.view.component.MyPageBar
 import studio.daily.moonjero.feature.mypage.view.component.MyPageHeader
+import studio.daily.moonjero.feature.mypage.view.component.MyPageInfo
 import studio.daily.moonjero.feature.mypage.view.component.MyPageTermsAndPolicy
 import studio.daily.moonjero.feature.mypage.viewmodel.MyPageViewModel
 
@@ -60,5 +62,9 @@ fun MyPageScreen(
         )
         Spacer(modifier = Modifier.height(20.dp))
         MyPageTermsAndPolicy()
+        Spacer(modifier = Modifier.height(24.dp))
+        MyPageInfo()
+        Spacer(modifier = Modifier.height(24.dp))
+        MyPageAccountInfo()
     }
 }
