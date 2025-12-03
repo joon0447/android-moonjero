@@ -51,7 +51,7 @@ fun MyPageInfo() {
             icon = R.drawable.info_icon,
             title = stringResource(R.string.mypage_app_version_title),
             subtitle = stringResource(R.string.mypage_app_version_subtitle),
-            onClick = {}
+
         )
     }
 }
@@ -61,7 +61,6 @@ private fun Card(
     @DrawableRes icon: Int,
     title: String,
     subtitle: String,
-    onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -72,10 +71,8 @@ private fun Card(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
-                .clickable {
-                    onClick()
-                },
+                .padding(16.dp),
+
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
