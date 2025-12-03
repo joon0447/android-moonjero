@@ -19,6 +19,8 @@ import studio.daily.moonjero.core.network.auth.model.signup.SignUpRequest
 import studio.daily.moonjero.core.network.auth.model.signup.SignUpResponse
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 @Singleton
 class FirebaseAuthRepository @Inject constructor(
@@ -140,5 +142,10 @@ class FirebaseAuthRepository @Inject constructor(
                 throw IllegalStateException(response.message)
             }
         }
+    }
+
+    suspend fun logout() = suspendCoroutine { continuation ->
+        firebaseAuth.signOut()
+        continuation.resume(Unit)
     }
 }

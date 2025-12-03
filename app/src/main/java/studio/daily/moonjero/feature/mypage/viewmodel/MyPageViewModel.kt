@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.mypage.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,6 +45,19 @@ class MyPageViewModel @Inject constructor(
                         it.copy(credit = credit)
                     }
                 }
+        }
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            try {
+                authRepository.logout()
+                _uiState.update {
+                    it.copy(isLoggedOut = true)
+                }
+            } catch (e: Exception) {
+                Log.e("PageViewModel", "Logout failed", e)
+            }
         }
     }
 }

@@ -32,7 +32,9 @@ import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
-fun MyPageAccountInfo() {
+fun MyPageAccountInfo(
+    onLogout: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -51,7 +53,7 @@ fun MyPageAccountInfo() {
             icon = R.drawable.logout_icon,
             title = stringResource(R.string.mypage_account_logout_title),
             subtitle = stringResource(R.string.mypage_account_logout_subtitle),
-            onClick = {}
+            onClick = { onLogout() }
         )
         Spacer(modifier = Modifier.height(8.dp))
         Card(
