@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.signup.sns.view.component
+package studio.daily.moonjero.feature.signup.view.component
 
 import android.provider.CalendarContract
 import androidx.compose.foundation.background

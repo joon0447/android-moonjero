@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.signup.sns.view
+package studio.daily.moonjero.feature.signup.view
 
 import android.content.Intent
 import android.net.Uri
@@ -32,11 +32,11 @@ import com.google.firebase.auth.FirebaseAuth
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.core.network.auth.model.AuthProvider
-import studio.daily.moonjero.feature.signup.sns.view.component.AgreementBottomBar
-import studio.daily.moonjero.feature.signup.sns.view.component.AgreementCheckBox
-import studio.daily.moonjero.feature.signup.sns.view.component.AllAgreementCheckBox
-import studio.daily.moonjero.feature.signup.sns.view.component.SnsSignUpTobBar
-import studio.daily.moonjero.feature.signup.sns.viewmodel.SnsSignUpViewModel
+import studio.daily.moonjero.feature.signup.view.component.AgreementBottomBar
+import studio.daily.moonjero.feature.signup.view.component.AgreementCheckBox
+import studio.daily.moonjero.feature.signup.view.component.AllAgreementCheckBox
+import studio.daily.moonjero.feature.signup.view.component.SnsSignUpTobBar
+import studio.daily.moonjero.feature.signup.viewmodel.SnsSignUpViewModel
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Pretendard
 

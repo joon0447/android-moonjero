@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.signup.sns.viewmodel
+package studio.daily.moonjero.feature.signup.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
 import studio.daily.moonjero.core.network.auth.model.AuthProvider
-import studio.daily.moonjero.feature.signup.sns.model.SnsSIgnUpState
+import studio.daily.moonjero.feature.signup.model.SnsSIgnUpState
 import javax.inject.Inject
 
 @HiltViewModel

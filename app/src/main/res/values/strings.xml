@@ -29,5 +29,11 @@
     <string name="home_upload_button">파일 업로드</string>
 
     <string name="mypage_bar_title">마이페이지</string>
+    <string name="mypage_credit_title">보유 크레딧</string>
+    <string name="mypage_termsAndPolicy_title">약관 및 정책</string>
+    <string name="mypage_privacy_policy_title">개인정보처리방침</string>
+    <string name="mypage_privacy_policy_subtitle">개인정보 수집 및 이용에 대한 안내</string>
+    <string name="mypage_terms_title">이용약관</string>
+    <string name="mypage_terms_subtitle">서비스 이용에 관한 약관</string>
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.signup.sns.model
+package studio.daily.moonjero.feature.signup.model
 
 data class SnsSIgnUpState(
     val allAgreed: Boolean = false,
