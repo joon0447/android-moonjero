@@ -26,7 +26,9 @@ import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
-fun MyPageBar() {
+fun MyPageBar(
+    onBack: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -38,7 +40,7 @@ fun MyPageBar() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
-                onClick = {},
+                onClick = { onBack() },
                 modifier = Modifier
                     .size(40.dp)
             ) {

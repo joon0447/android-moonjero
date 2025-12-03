@@ -63,6 +63,6 @@ fun AppNavHost(navController: NavHostController) {
         composable("home") { HomeScreen(
             navController = navController
         ) }
-        composable ("mypage") { MyPageScreen() }
+        composable ("mypage") { MyPageScreen(navController) }
     }
 }

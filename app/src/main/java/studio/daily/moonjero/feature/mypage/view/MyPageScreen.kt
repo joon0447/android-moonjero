@@ -18,11 +18,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.mypage.view.component.MyPageBar
 
-@Preview
 @Composable
-fun MyPageScreen() {
+fun MyPageScreen(
+    navController: NavHostController
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -34,6 +36,10 @@ fun MyPageScreen() {
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        MyPageBar()
+        MyPageBar(
+            onBack = {
+                navController.popBackStack()
+            }
+        )
     }
 }
