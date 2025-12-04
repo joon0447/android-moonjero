@@ -138,7 +138,7 @@ private fun TypeCard(
         ) {
             Image(
                 painter = painterResource(icon),
-                contentDescription = "title",
+                contentDescription = title,
                 modifier = Modifier.size(40.dp)
             )
             Text(

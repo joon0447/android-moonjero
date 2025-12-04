@@ -24,6 +24,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.selects.select
 import studio.daily.moonjero.feature.generate.view.component.PageIndicator
+import studio.daily.moonjero.feature.generate.view.component.QuestionDiffPage
 import studio.daily.moonjero.feature.generate.view.component.QuestionTypePage
 import studio.daily.moonjero.feature.generate.view.component.QuizGenerateAppBar
 import studio.daily.moonjero.feature.generate.view.component.QuizGenerateBottomBar
@@ -103,6 +104,11 @@ fun QuizGenerateScreen(
                 0 -> QuestionTypePage(
                     selectedType = uiState.questionType,
                     onTypeSelected = { viewModel.setQuestionType(it) }
+                )
+
+                1 -> QuestionDiffPage(
+                    selectedDifficulty = uiState.difficulty,
+                    onDifficultySelected = { viewModel.setDifficulty(it) }
                 )
             }
         }
