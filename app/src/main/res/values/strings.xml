@@ -50,6 +50,12 @@
     <string name="mypage_delete_dialog_yes">탈퇴</string>
 
     <string name="quiz_generate_appbar">문제 생성</string>
+    <string name="quiz_generate_header_title">업로드된 파일</string>
+    <string name="quiz_generate_previous">이전</string>
+    <string name="quiz_generate_next">다음으로</string>
+    <string name="quiz_generate_button">문제 생성하기</string>
+    <string name="quiz_generate_type_title">문제 유형을 선택해주세요</string>
+    <string name="quiz_generate_type_subtitle">아래 유형 중 1개를 선택해주세요.</string>
 
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

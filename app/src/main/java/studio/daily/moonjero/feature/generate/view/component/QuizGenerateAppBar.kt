@@ -63,7 +63,7 @@ fun QuizGenerateAppBar(
 
         // 오른쪽 아이콘
         IconButton(
-            onClick = onBackClick,
+            onClick = {},
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .size(40.dp)

@@ -27,6 +27,44 @@ class QuizGenerateViewModel @Inject constructor(
         }
     }
 
+    fun nextPage() {
+        _uiState.update {
+            if (it.currentPage < 2) {
+                it.copy(currentPage = it.currentPage + 1)
+            } else {
+                it
+            }
+        }
+    }
+
+    fun previousPage() {
+        _uiState.update {
+            if (it.currentPage > 0) {
+                it.copy(currentPage = it.currentPage - 1)
+            } else {
+                it
+            }
+        }
+    }
+
+    fun setQuestionType(type: String) {
+        _uiState.update {
+            it.copy(questionType = type)
+        }
+    }
+
+    fun setDifficulty(difficulty: String) {
+        _uiState.update {
+            it.copy(difficulty = difficulty)
+        }
+    }
+
+    fun setMaxQuestions(count: Int) {
+        _uiState.update {
+            it.copy(maxQuestion = count)
+        }
+    }
+
     fun generateQuiz() {
         val fileInfo = _uiState.value.fileInfo ?: return
 
