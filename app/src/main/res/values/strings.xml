@@ -49,5 +49,7 @@
     <string name="mypage_delete_dialog_no">취소</string>
     <string name="mypage_delete_dialog_yes">탈퇴</string>
 
+    <string name="quiz_generate_appbar">문제 생성</string>
+
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

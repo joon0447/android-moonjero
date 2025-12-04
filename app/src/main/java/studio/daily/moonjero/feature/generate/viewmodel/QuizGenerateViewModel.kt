@@ -1,0 +1,54 @@
+package studio.daily.moonjero.feature.generate.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import studio.daily.moonjero.core.network.quiz.repository.QuizRepository
+import studio.daily.moonjero.feature.generate.model.QuizGenerateUiState
+import studio.daily.moonjero.feature.home.model.FileInfo
+import javax.inject.Inject
+
+@HiltViewModel
+class QuizGenerateViewModel @Inject constructor(
+    private val quizRepository: QuizRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(QuizGenerateUiState())
+    val uiState: StateFlow<QuizGenerateUiState> = _uiState.asStateFlow()
+
+    fun setFileInfo(fileInfo: FileInfo?) {
+        _uiState.update {
+            it.copy(fileInfo = fileInfo)
+        }
+    }
+
+    fun generateQuiz() {
+        val fileInfo = _uiState.value.fileInfo ?: return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isGenerating = true, error = null) }
+
+            try {
+
+                _uiState.update {
+                    it.copy(
+                        isGenerating = false,
+                        isSuccess = true
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isGenerating = false,
+                        error = e.message ?: "퀴즈 생성 실패"
+                    )
+                }
+            }
+        }
+    }
+}
