@@ -58,6 +58,9 @@
     <string name="quiz_generate_type_subtitle">아래 유형 중 1개를 선택해주세요.</string>
     <string name="quiz_generate_diff_title">문제 난이도를 선택해주세요</string>
     <string name="quiz_generate_diff_subtitle">생성될 문제의 난이도를 선택해주세요.</string>
+    <string name="quiz_generate_max_title">최대 생성 문제를 선택해주세요</string>
+    <string name="quiz_generate_max_subtitle">선택한 최대 범위 내에서\n문제 개수가 생성됩니다.</string>
+    <string name="quiz_generate_max_description">업로드한 파일의 내용에 따라 문제가 적게 생성될 수 있습니다.</string>
 
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

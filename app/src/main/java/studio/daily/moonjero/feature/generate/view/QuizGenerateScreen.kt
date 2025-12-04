@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.selects.select
+import studio.daily.moonjero.feature.generate.view.component.MaxQuestionPage
 import studio.daily.moonjero.feature.generate.view.component.PageIndicator
 import studio.daily.moonjero.feature.generate.view.component.QuestionDiffPage
 import studio.daily.moonjero.feature.generate.view.component.QuestionTypePage
@@ -109,6 +110,11 @@ fun QuizGenerateScreen(
                 1 -> QuestionDiffPage(
                     selectedDifficulty = uiState.difficulty,
                     onDifficultySelected = { viewModel.setDifficulty(it) }
+                )
+
+                2 -> MaxQuestionPage(
+                    maxQuestions = uiState.maxQuestion,
+                    onMaxQuestionsChanged = { viewModel.setMaxQuestions(it) }
                 )
             }
         }
