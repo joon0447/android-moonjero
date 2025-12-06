@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.user.UserRepository
@@ -22,6 +25,23 @@ class HomeViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    val userMembership: StateFlow<String> = userRepository.getUserMembership()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            "free"
+        )
+
+    fun getMaxPagesForMembership(membership: String): Int {
+        return when(membership.lowercase()) {
+            "free" -> 20
+            "lite" -> 30
+            "plus" -> 50
+            "pro" -> 100
+            else -> 20
+        }
+    }
 
     init {
         loadUserInfo()

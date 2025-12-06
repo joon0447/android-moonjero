@@ -7,7 +7,7 @@ import android.provider.OpenableColumns
 import studio.daily.moonjero.feature.home.model.FileInfo
 
 object FileUtils {
-    fun getFIleInfo(context: Context, uri: Uri): FileInfo? {
+    fun getFileInfo(context: Context, uri: Uri): FileInfo? {
         return try {
             val cursor = context.contentResolver.query(uri, null, null, null, null)
             var name = "unknown"
@@ -31,7 +31,7 @@ object FileUtils {
             val mimeType = context.contentResolver.getType(uri) ?: ""
             val pageCount = if (mimeType == "application/pdf") {
                 getPdfPageCount(context, uri)
-            } else null
+            } else 0
 
             FileInfo(
                 uri = uri,

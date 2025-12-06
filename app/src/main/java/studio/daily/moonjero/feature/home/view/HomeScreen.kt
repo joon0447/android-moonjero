@@ -7,9 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import studio.daily.moonjero.core.util.FileUtils
 import studio.daily.moonjero.feature.home.view.component.HomeBar
@@ -38,13 +37,14 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    val membership by viewModel.userMembership.collectAsStateWithLifecycle()
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) {
         uri: Uri? ->
         uri?.let {
-            val fileInfo = FileUtils.getFIleInfo(context, it)
+            val fileInfo = FileUtils.getFileInfo(context, it)
 
             if(fileInfo == null) {
                 viewModel.setError("파일 정보를 가져올 수 없습니다.")
@@ -60,6 +60,20 @@ fun HomeScreen(
                 viewModel.setError("파일 크기는 10MB 이하만 가능합니다.")
                 return@rememberLauncherForActivityResult
             }
+
+           if(fileInfo.mimeType.contains("pdf")) {
+               if(fileInfo.pageCount == null) {
+                   viewModel.setError("파일 페이지를 확인할 수 없습니다.")
+                   return@rememberLauncherForActivityResult
+               }
+               val pageCount = fileInfo.pageCount
+               val maxPage = viewModel.getMaxPagesForMembership(membership)
+
+               if(pageCount > maxPage) {
+                    viewModel.setError("현재 등급의 최대 PDF 페이지를 초과했습니다.")
+                   return@rememberLauncherForActivityResult
+               }
+           }
 
             viewModel.onFileSelected(fileInfo)
             navController.navigate("quiz_generate")

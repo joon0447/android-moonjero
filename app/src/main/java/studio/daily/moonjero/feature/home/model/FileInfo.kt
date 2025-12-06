@@ -7,5 +7,5 @@ data class FileInfo(
     val name: String,
     val size: Long,
     val mimeType: String,
-    val pageCount: Int? = null
+    val pageCount: Int? = 0
 )
