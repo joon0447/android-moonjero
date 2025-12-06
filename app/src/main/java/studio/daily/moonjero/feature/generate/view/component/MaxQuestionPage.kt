@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,15 +30,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
 import studio.daily.moonjero.ui.theme.Gray
+import studio.daily.moonjero.ui.theme.Gray40
+import studio.daily.moonjero.ui.theme.Gray60
+import studio.daily.moonjero.ui.theme.Gray80
 import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
 fun MaxQuestionPage(
     maxQuestions: Int,
-    onMaxQuestionsChanged: (Int) -> Unit
+    onMaxQuestionsChanged: (Int) -> Unit,
+    membership: String
 ) {
     val questions = listOf(10, 20, 30, 40, 50)
+    val maxAllowedQuestions = getMaxAllowedQuestions(membership)
 
     Column(
         modifier = Modifier
@@ -66,9 +74,12 @@ fun MaxQuestionPage(
         )
 
         questions.forEach { question ->
+            val isLocked = question > maxAllowedQuestions
             MaxCard(
                 title = question.toString(),
                 isSelected = maxQuestions == question,
+                isLocked = isLocked,
+                maxQuestions = question,
                 onClick = { onMaxQuestionsChanged(question) }
             )
         }
@@ -79,19 +90,21 @@ fun MaxQuestionPage(
 private fun MaxCard(
     title: String,
     isSelected: Boolean,
+    isLocked: Boolean,
+    maxQuestions: Int,
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(Color.White)
+            .background(if(isLocked) Gray80 else Color.White)
             .border(
                 width = 2.dp,
                 color = if (isSelected) Primary else Color.LightGray,
                 shape = RoundedCornerShape(8.dp)
             )
-            .clickable { onClick() }
+            .clickable(enabled = !isLocked) { onClick() }
             .padding(8.dp)
     ) {
         Row(
@@ -101,7 +114,7 @@ private fun MaxCard(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Primary)
+                    .background(if(!isLocked) Primary else Gray40)
                     .padding(16.dp)
             ) {
                 Text(
@@ -116,9 +129,49 @@ private fun MaxCard(
                 text = "$title 문제",
                 fontFamily = Pretendard,
                 fontSize = 14.sp,
-                color = Color.Black,
+                color = if(!isLocked) Color.Black else Gray40,
                 fontWeight = FontWeight.Bold
             )
+
+            if (isLocked) {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = "잠김",
+                    tint = Gray40,
+                    modifier = Modifier.size(24.dp)
+                )
+
+                Text(
+                    text = getMembershipDisplayName(maxQuestions),
+                    fontFamily = Pretendard,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color(0xFFFF9800))
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
         }
+    }
+}
+
+private fun getMaxAllowedQuestions(membership: String): Int {
+    return when (membership.lowercase()) {
+        "free" -> 20
+        "lite" -> 30
+        "plus" -> 40
+        "pro" -> 50
+        else -> 20
+    }
+}
+
+private fun getMembershipDisplayName(maxCount: Int): String {
+    return when(maxCount) {
+        10, 20 -> "FREE"
+        30 -> "LITE"
+        40 -> "PLUS"
+        50 -> "PRO"
+        else -> "FREE"
     }
 }

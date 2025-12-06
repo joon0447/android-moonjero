@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import studio.daily.moonjero.core.data.UserRepository
+import studio.daily.moonjero.core.user.UserRepository
 import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
 import studio.daily.moonjero.feature.mypage.model.MyPageUiState
 import javax.inject.Inject

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.selects.select
 import studio.daily.moonjero.feature.generate.view.component.MaxQuestionPage
@@ -41,6 +42,8 @@ fun QuizGenerateScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    val membership by viewModel.userMembership.collectAsStateWithLifecycle()
+    val credit by viewModel.userCredit.collectAsStateWithLifecycle()
 
     LaunchedEffect(fileInfo) {
         viewModel.setFileInfo(fileInfo)
@@ -114,7 +117,8 @@ fun QuizGenerateScreen(
 
                 2 -> MaxQuestionPage(
                     maxQuestions = uiState.maxQuestion,
-                    onMaxQuestionsChanged = { viewModel.setMaxQuestions(it) }
+                    onMaxQuestionsChanged = { viewModel.setMaxQuestions(it) },
+                    membership = membership
                 )
             }
         }
