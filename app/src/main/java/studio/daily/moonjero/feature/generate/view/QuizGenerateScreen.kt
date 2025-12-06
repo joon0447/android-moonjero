@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -24,6 +27,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.selects.select
+import studio.daily.moonjero.feature.generate.view.component.CreditDialog
 import studio.daily.moonjero.feature.generate.view.component.MaxQuestionPage
 import studio.daily.moonjero.feature.generate.view.component.PageIndicator
 import studio.daily.moonjero.feature.generate.view.component.QuestionDiffPage
@@ -45,6 +49,8 @@ fun QuizGenerateScreen(
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     val credit by viewModel.userCredit.collectAsStateWithLifecycle()
 
+    var showCreditDialog by remember { mutableStateOf(false) }
+
     LaunchedEffect(fileInfo) {
         viewModel.setFileInfo(fileInfo)
     }
@@ -65,6 +71,16 @@ fun QuizGenerateScreen(
         }
     }
 
+    if (showCreditDialog) {
+        CreditDialog(
+            onDismiss = { showCreditDialog = false },
+            onAd = {
+                showCreditDialog = false
+                //TODO : 보상형 광고 시청 후 문제 생성
+            }
+        )
+    }
+
     Scaffold(
         topBar = {
             QuizGenerateAppBar(
@@ -77,7 +93,11 @@ fun QuizGenerateScreen(
                 onPreviousClick = { viewModel.previousPage() },
                 onNextClick = {
                     if (uiState.currentPage == 2) {
-                        viewModel.generateQuiz()
+                        if(credit <= 0) {
+                            showCreditDialog = true
+                        } else {
+                            viewModel.generateQuiz()
+                        }
                     } else {
                         viewModel.nextPage()
                     }
