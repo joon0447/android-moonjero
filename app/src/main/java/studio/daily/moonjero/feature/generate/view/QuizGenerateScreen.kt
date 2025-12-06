@@ -3,16 +3,15 @@ package studio.daily.moonjero.feature.generate.view
 import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,21 +22,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import kotlinx.coroutines.selects.select
-import studio.daily.moonjero.R
-import studio.daily.moonjero.feature.generate.view.component.CreditDialog
-import studio.daily.moonjero.feature.generate.view.component.MaxQuestionPage
-import studio.daily.moonjero.feature.generate.view.component.PageIndicator
-import studio.daily.moonjero.feature.generate.view.component.QuestionDiffPage
-import studio.daily.moonjero.feature.generate.view.component.QuestionTypePage
-import studio.daily.moonjero.feature.generate.view.component.QuizGenerateAppBar
-import studio.daily.moonjero.feature.generate.view.component.QuizGenerateBottomBar
-import studio.daily.moonjero.feature.generate.view.component.QuizGenerateHeader
+import studio.daily.moonjero.feature.generate.view.component.option.CreditDialog
+import studio.daily.moonjero.feature.generate.view.component.option.MaxQuestionPage
+import studio.daily.moonjero.feature.generate.view.component.option.PageIndicator
+import studio.daily.moonjero.feature.generate.view.component.option.QuestionDiffPage
+import studio.daily.moonjero.feature.generate.view.component.option.QuestionTypePage
+import studio.daily.moonjero.feature.generate.view.component.option.QuizGenerateAppBar
+import studio.daily.moonjero.feature.generate.view.component.option.QuizGenerateBottomBar
+import studio.daily.moonjero.feature.generate.view.component.option.QuizGenerateHeader
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.home.model.FileInfo
 
@@ -85,8 +81,7 @@ fun QuizGenerateScreen(
                         activity = act,
                         onAdWatched = {
                             showCreditDialog = false
-                            // TODO : 문제 생성 진행
-                            //viewModel.generateQuiz()
+                            navController.navigate("quiz_generating")
                         },
                         onAdFailed = {
                             Toast.makeText(
@@ -113,10 +108,10 @@ fun QuizGenerateScreen(
                 onPreviousClick = { viewModel.previousPage() },
                 onNextClick = {
                     if (uiState.currentPage == 2) {
-                        if(credit <= 0) {
+                        if (credit <= 0) {
                             showCreditDialog = true
                         } else {
-                            viewModel.generateQuiz()
+                            navController.navigate("quiz_generating")
                         }
                     } else {
                         viewModel.nextPage()
@@ -127,6 +122,7 @@ fun QuizGenerateScreen(
         },
         contentColor = Color.White
     ) { innerPadding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -162,5 +158,7 @@ fun QuizGenerateScreen(
                 )
             }
         }
+
+
     }
 }

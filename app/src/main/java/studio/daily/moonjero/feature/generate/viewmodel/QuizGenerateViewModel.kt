@@ -95,6 +95,12 @@ class QuizGenerateViewModel @Inject constructor(
         }
     }
 
+    fun startGenerating() {
+        if(!_uiState.value.isGenerating) {
+            generateQuiz()
+        }
+    }
+
     fun generateQuiz() {
         val fileInfo = _uiState.value.fileInfo ?: return
 

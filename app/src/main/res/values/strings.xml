@@ -66,5 +66,8 @@
     <string name="quiz_generate_dialog_confirm">광고 시청하고 문제 생성하기</string>
     <string name="quiz_generate_dialog_dismiss">취소</string>
 
+    <string name="quiz_generating_title">문제를 생성하고 있어요.</string>
+    <string name="quiz_generating_description">AI가 문제를 만들고 있어요.\n잠시만 기다려주세요!</string>
+
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

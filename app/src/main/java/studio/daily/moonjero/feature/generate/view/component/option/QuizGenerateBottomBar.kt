@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.generate.view.component
+package studio.daily.moonjero.feature.generate.view.component.option
 
 
 import androidx.compose.foundation.background

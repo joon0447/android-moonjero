@@ -17,6 +17,7 @@ import studio.daily.moonjero.feature.email.view.EmailLinkSendScreen
 import studio.daily.moonjero.feature.email.view.EmailLinkVerifyScreen
 import studio.daily.moonjero.feature.email.view.EmailScreen
 import studio.daily.moonjero.feature.generate.view.QuizGenerateScreen
+import studio.daily.moonjero.feature.generate.view.QuizGeneratingScreen
 import studio.daily.moonjero.feature.home.view.HomeScreen
 import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 import studio.daily.moonjero.feature.mypage.view.MyPageScreen
@@ -78,6 +79,11 @@ fun AppNavHost(navController: NavHostController) {
             QuizGenerateScreen(
                 navController = navController,
                 fileInfo = fileInfo
+            )
+        }
+        composable ("quiz_generating"){
+            QuizGeneratingScreen(
+                navController = navController
             )
         }
     }

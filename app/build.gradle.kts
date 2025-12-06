@@ -95,6 +95,7 @@ dependencies {
     implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
     implementation("com.kakao.sdk:v2-user:2.23.0")
     implementation("com.google.android.gms:play-services-ads:24.8.0")
+    implementation("com.airbnb.android:lottie-compose:6.6.6")
     ksp("com.google.dagger:hilt-android-compiler:2.57.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

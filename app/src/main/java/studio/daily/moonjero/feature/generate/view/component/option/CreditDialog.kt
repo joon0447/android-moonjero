@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.generate.view.component
+package studio.daily.moonjero.feature.generate.view.component.option
 
 
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.ui.theme.Gray
-import studio.daily.moonjero.ui.theme.Gray40
 import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
 

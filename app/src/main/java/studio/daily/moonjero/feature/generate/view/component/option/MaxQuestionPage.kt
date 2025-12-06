@@ -1,7 +1,5 @@
-package studio.daily.moonjero.feature.generate.view.component
+package studio.daily.moonjero.feature.generate.view.component.option
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,7 +28,6 @@ import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Gray40
-import studio.daily.moonjero.ui.theme.Gray60
 import studio.daily.moonjero.ui.theme.Gray80
 import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
