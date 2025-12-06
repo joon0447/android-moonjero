@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.generate.view
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -22,11 +23,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.selects.select
+import studio.daily.moonjero.R
 import studio.daily.moonjero.feature.generate.view.component.CreditDialog
 import studio.daily.moonjero.feature.generate.view.component.MaxQuestionPage
 import studio.daily.moonjero.feature.generate.view.component.PageIndicator
@@ -45,6 +48,7 @@ fun QuizGenerateScreen(
     viewModel: QuizGenerateViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val activity = context as? Activity
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     val credit by viewModel.userCredit.collectAsStateWithLifecycle()
@@ -73,10 +77,26 @@ fun QuizGenerateScreen(
 
     if (showCreditDialog) {
         CreditDialog(
+            viewModel = viewModel,
             onDismiss = { showCreditDialog = false },
             onAd = {
-                showCreditDialog = false
-                //TODO : 보상형 광고 시청 후 문제 생성
+                activity?.let { act ->
+                    viewModel.showRewardedAd(
+                        activity = act,
+                        onAdWatched = {
+                            showCreditDialog = false
+                            // TODO : 문제 생성 진행
+                            //viewModel.generateQuiz()
+                        },
+                        onAdFailed = {
+                            Toast.makeText(
+                                context,
+                                "광고를 불러오는 중입니다. 잠시만 기다려주세요..",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    )
+                }
             }
         )
     }

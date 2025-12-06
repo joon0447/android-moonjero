@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
+import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Gray40
 import studio.daily.moonjero.ui.theme.Pretendard
@@ -26,6 +27,7 @@ import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
 fun CreditDialog(
+    viewModel: QuizGenerateViewModel,
     onDismiss: () -> Unit,
     onAd: () -> Unit
 ) {
@@ -81,7 +83,7 @@ fun CreditDialog(
                     )
                 }
                 Button(
-                    onClick = onAd,
+                    onClick = onDismiss,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Gray
                     ),
