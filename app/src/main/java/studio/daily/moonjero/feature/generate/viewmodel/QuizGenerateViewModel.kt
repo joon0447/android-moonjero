@@ -110,22 +110,22 @@ class QuizGenerateViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isGenerating = true, error = null) }
 
-            try {
-
-                _uiState.update {
-                    it.copy(
-                        isGenerating = false,
-                        isSuccess = true
-                    )
-                }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isGenerating = false,
-                        error = e.message ?: "퀴즈 생성 실패"
-                    )
-                }
-            }
+//            try {
+//
+//                _uiState.update {
+//                    it.copy(
+//                        isGenerating = false,
+//                        isSuccess = true
+//                    )
+//                }
+//            } catch (e: Exception) {
+//                _uiState.update {
+//                    it.copy(
+//                        isGenerating = false,
+//                        error = e.message ?: "퀴즈 생성 실패"
+//                    )
+//                }
+//            }
         }
     }
 

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -18,6 +19,7 @@ import studio.daily.moonjero.feature.email.view.EmailLinkVerifyScreen
 import studio.daily.moonjero.feature.email.view.EmailScreen
 import studio.daily.moonjero.feature.generate.view.QuizGenerateScreen
 import studio.daily.moonjero.feature.generate.view.QuizGeneratingScreen
+import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.home.view.HomeScreen
 import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 import studio.daily.moonjero.feature.mypage.view.MyPageScreen
@@ -81,9 +83,14 @@ fun AppNavHost(navController: NavHostController) {
                 fileInfo = fileInfo
             )
         }
-        composable ("quiz_generating"){
+        composable ("quiz_generating"){ backStackEntry ->
+            val quizGenerateEntry = remember(backStackEntry) {
+                navController.getBackStackEntry("quiz_generate")
+            }
+            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
             QuizGeneratingScreen(
-                navController = navController
+                navController = navController,
+                quizGenerateViewModel = quizGenerateViewModel
             )
         }
     }

@@ -1,6 +1,6 @@
 package studio.daily.moonjero.feature.generate.view
 
-import android.widget.Toast
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,25 +12,44 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.navigation.NavController
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.generate.view.component.generating.QuizGeneratingOverlay
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
+import studio.daily.moonjero.feature.generate.viewmodel.TextExtractionViewModel
 
 @Composable
 fun QuizGeneratingScreen(
     navController: NavHostController,
-    viewModel: QuizGenerateViewModel = hiltViewModel()
+    quizGenerateViewModel: QuizGenerateViewModel,
+    textExtractionViewModel: TextExtractionViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val quizUiState by quizGenerateViewModel.uiState.collectAsState()
+    val textExtractionUiState by textExtractionViewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
-        viewModel.startGenerating()
+        Log.d("QuizGeneratingScreen", "Screen entered")
+        Log.d("QuizGeneratingScreen", "fileInfo: ${quizUiState.fileInfo}")
     }
 
-    LaunchedEffect(uiState.isSuccess) {
-        if(uiState.isSuccess) {
+
+    // 1단계 - 텍스트 추출
+    LaunchedEffect(quizUiState.fileInfo) {
+        quizUiState.fileInfo?.let { fileInfo ->
+            textExtractionViewModel.extractTextFromFile(context, fileInfo)
+        }
+    }
+
+    // 2단계 - 문제 생성
+    LaunchedEffect(textExtractionUiState.extractedText) {
+        if(textExtractionUiState.extractedText != null) {
+            quizGenerateViewModel.startGenerating()
+        }
+    }
+
+    LaunchedEffect(quizUiState.isSuccess) {
+        if(quizUiState.isSuccess) {
             navController.navigate("quiz") {
                 popUpTo("quiz_generating") { inclusive = true }
             }
@@ -43,7 +62,8 @@ fun QuizGeneratingScreen(
             .background(Color.White)
     ) {
         QuizGeneratingOverlay(
-            isGenerating = true,
+            textExtractionUiState = textExtractionUiState,
+            quizUiState = quizUiState,
             modifier = Modifier.fillMaxSize()
         )
     }

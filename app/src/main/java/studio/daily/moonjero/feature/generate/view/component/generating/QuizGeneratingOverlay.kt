@@ -27,14 +27,19 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import studio.daily.moonjero.R
+import studio.daily.moonjero.feature.generate.model.QuizGenerateUiState
+import studio.daily.moonjero.feature.generate.model.TextExtractionUiState
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
 fun QuizGeneratingOverlay(
-    isGenerating: Boolean,
+    textExtractionUiState: TextExtractionUiState,
+    quizUiState: QuizGenerateUiState,
     modifier: Modifier = Modifier
 ) {
+    val isGenerating = textExtractionUiState.isLoading || quizUiState.isGenerating
+
     if(isGenerating) {
         Box(
             modifier = modifier
@@ -63,8 +68,20 @@ fun QuizGeneratingOverlay(
                     modifier = Modifier.size(240.dp)
                 )
 
+                val (title, description) = when {
+                    textExtractionUiState.isLoading -> {
+                        stringResource(R.string.quiz_text_extract_title) to stringResource(R.string.quiz_text_extract_description)
+                    }
+                    quizUiState.isGenerating -> {
+                        stringResource(R.string.quiz_generating_title) to stringResource(R.string.quiz_generating_description)
+                    }
+                    else -> {
+                        stringResource(R.string.quiz_generating_title) to stringResource(R.string.quiz_generating_description)
+                    }
+                }
+
                 Text(
-                    text = stringResource(R.string.quiz_generating_title),
+                    text = title,
                     fontFamily = Pretendard,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -74,7 +91,7 @@ fun QuizGeneratingOverlay(
 
 
                 Text(
-                    text = stringResource(R.string.quiz_generating_description),
+                    text = description,
                     fontFamily = Pretendard,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Normal,
