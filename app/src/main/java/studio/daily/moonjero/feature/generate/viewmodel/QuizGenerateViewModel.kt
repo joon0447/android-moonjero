@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.play.integrity.internal.ac
+import com.google.api.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,10 +19,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.network.quiz.repository.QuizRepository
+import studio.daily.moonjero.core.network.text.repository.TextExtractionRepository
 import studio.daily.moonjero.core.user.UserRepository
 import studio.daily.moonjero.feature.generate.model.QuizGenerateUiState
 import studio.daily.moonjero.feature.home.model.FileInfo
 import javax.inject.Inject
+import kotlin.io.path.createTempFile
 
 @HiltViewModel
 class QuizGenerateViewModel @Inject constructor(

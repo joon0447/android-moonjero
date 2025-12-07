@@ -12,6 +12,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import studio.daily.moonjero.core.network.auth.service.ApiService
+import studio.daily.moonjero.core.network.text.service.TextExtractionApi
 import javax.inject.Singleton
 
 @Module
@@ -48,6 +49,12 @@ object NetworkModule {
     fun provideApiService(
         retrofit: Retrofit
     ): ApiService = retrofit.create(ApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideTextExtractionApi(retrofit: Retrofit): TextExtractionApi {
+        return retrofit.create(TextExtractionApi::class.java)
+    }
 }
 
 
