@@ -2,6 +2,8 @@ package studio.daily.moonjero.feature.quiz.view.component
 
 import android.widget.Space
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +16,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,6 +64,7 @@ fun QuizCard(
                 correctAnswer = currentQuestion.answer,
                 onSelect = { quizViewModel.selectAnswer(index) }
             )
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
@@ -74,58 +78,63 @@ private fun OptionItem(
     correctAnswer: Int,
     onSelect: () -> Unit
 ) {
-   val backgroundColor = when {
-       isAnswerChecked && index == correctAnswer -> Green80
-       isAnswerChecked && isSelected -> Red80
-       isSelected -> Blue80
-       else -> Gray80
-   }
+    val backgroundColor = when {
+        isAnswerChecked && index == correctAnswer -> Green80
+        isAnswerChecked && isSelected -> Red80
+        isSelected -> Blue80
+        else -> Gray90
+    }
 
-   val borderColor = when {
-       isAnswerChecked && index == correctAnswer -> Green60
-       isAnswerChecked && isSelected -> Red60
-       isSelected -> Primary
-       else -> Gray60
-   }
+    val borderColor = when {
+        isAnswerChecked && index == correctAnswer -> Green60
+        isAnswerChecked && isSelected -> Red60
+        isSelected -> Primary
+        else -> Gray60
+    }
 
-   Card(
-       modifier = Modifier
-           .fillMaxWidth(),
-       onClick = { if (!isAnswerChecked) onSelect() },
-       colors = CardDefaults.cardColors(
-           containerColor = backgroundColor
-       ),
-       shape = RoundedCornerShape(12.dp),
-       border = BorderStroke(
-           width = 2.dp,
-           color = borderColor
-       )
-   ) {
-       Row(
-           modifier = Modifier
-               .fillMaxWidth()
-               .padding(16.dp),
-           verticalAlignment = Alignment.CenterVertically
-       ) {
-           Text(
-               text = "${index + 1}.",
-               fontFamily = Pretendard,
-               fontSize = 16.sp,
-               color = Color.Black,
-               fontWeight = FontWeight.SemiBold,
-               modifier = Modifier.width(24.dp)
-           )
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) {
+                if (!isAnswerChecked) onSelect()
+              },
+        colors = CardDefaults.cardColors(
+            containerColor = backgroundColor
+        ),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(
+            width = 2.dp,
+            color = borderColor
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "${index + 1}.",
+                fontFamily = Pretendard,
+                fontSize = 16.sp,
+                color = Color.Black,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.width(24.dp)
+            )
 
-           Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
-           Text(
-               text = option,
-               fontFamily = Pretendard,
-               fontSize = 16.sp,
-               color = Gray,
-               fontWeight = FontWeight.Normal,
-               modifier = Modifier.width(24.dp)
-           )
-       }
-   }
+            Text(
+                text = option,
+                fontFamily = Pretendard,
+                fontSize = 16.sp,
+                color = Color.Black,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
 }

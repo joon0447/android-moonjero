@@ -2,35 +2,30 @@ package studio.daily.moonjero.feature.quiz.view
 
 import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.flow.MutableStateFlow
-import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
-import studio.daily.moonjero.feature.generate.view.component.option.QuizGenerateHeader
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
+import studio.daily.moonjero.feature.quiz.view.component.QuizBottomBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizCard
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
+import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
 import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
 
 @Composable
@@ -48,7 +43,8 @@ fun MultipleQuizScreen(
     LaunchedEffect(quizData) {
         quizData?.let { data ->
             Log.d("MultipleQuizScreen", "quizData updated: $data")
-            quizViewModel.setQuizData(data) }
+            quizViewModel.setQuizData(data)
+        }
     }
 
     val currentQuestion = currentQuizData?.questions?.getOrNull(uiState.currentQuestionIndex)
@@ -58,7 +54,25 @@ fun MultipleQuizScreen(
             QuizAppBar(
                 onBackClick = { navController.popBackStack() }
             )
-        }
+        },
+        bottomBar = {
+            QuizBottomBar(
+                isAnswerChecked = uiState.isAnswerChecked,
+                selectedAnswer = uiState.selectedAnswer,
+                isLastQuestion = quizViewModel.isLastQuestion(),
+                isFirstQuestion = uiState.currentQuestionIndex == 0,
+                onCheckAnswer = { quizViewModel.checkAnswer() },
+                onNext = { quizViewModel.nextQuestion() },
+                onComplete = {
+                    navController.navigate("home") {
+                        popUpTo("quiz_generate") { inclusive = true }
+                    }
+                },
+                onPrev = { quizViewModel.previousQuestion() }
+            )
+        },
+        modifier = Modifier
+            .navigationBarsPadding()
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -71,7 +85,12 @@ fun MultipleQuizScreen(
             Spacer(modifier = Modifier.height(24.dp))
             QuizHeader(fileState.fileInfo)
             Spacer(modifier = Modifier.height(32.dp))
-            if(currentQuestion != null) {
+            QuizProgressIndicator(
+                currentQuestion = uiState.currentQuestionIndex + 1,
+                totalQuestions = quizViewModel.getTotalQuestions()
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            if (currentQuestion != null) {
                 QuizCard(
                     currentQuestion = currentQuestion,
                     uiState = uiState,
@@ -81,26 +100,3 @@ fun MultipleQuizScreen(
         }
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-fun MultipleQuizScreenPreview() {
-    Scaffold(
-        topBar = {
-            QuizAppBar(
-                onBackClick = {
-
-                }
-            )
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            Text("Hello Preview")
-        }
-    }
-}
-
