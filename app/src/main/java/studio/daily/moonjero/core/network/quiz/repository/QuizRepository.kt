@@ -9,11 +9,5 @@ import javax.inject.Inject
 class QuizRepository @Inject constructor(
     private val apiService: ApiService
 ) {
-    suspend fun generateQuiz(fileInfo: FileInfo): Result<QuizResponse> {
-        return try {
-            Result.success(QuizResponse(quizId = "123", message = "success"))
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
+
 }
