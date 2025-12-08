@@ -24,6 +24,7 @@ import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizBottomBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizCard
+import studio.daily.moonjero.feature.quiz.view.component.QuizExplanation
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
 import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
 import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
@@ -96,6 +97,13 @@ fun MultipleQuizScreen(
                     uiState = uiState,
                     quizViewModel = quizViewModel,
                 )
+                if(uiState.isAnswerChecked) {
+                    Spacer(modifier = Modifier.height(32.dp))
+                    QuizExplanation(
+                        explanation = currentQuestion.explanation,
+                        isCorrect = uiState.isCorrect
+                    )
+                }
             }
         }
     }
