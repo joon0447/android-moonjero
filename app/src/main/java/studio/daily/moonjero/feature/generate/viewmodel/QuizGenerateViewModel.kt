@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.admob.AdManager
+import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.core.network.quiz.repository.QuizRepository
 import studio.daily.moonjero.core.network.text.repository.TextExtractionRepository
 import studio.daily.moonjero.core.user.UserRepository
@@ -98,34 +99,80 @@ class QuizGenerateViewModel @Inject constructor(
         }
     }
 
-    fun startGenerating() {
+    fun startGenerating(extractedText: String) {
         if(!_uiState.value.isGenerating) {
-            generateQuiz()
+            generateQuiz(extractedText)
         }
     }
 
-    fun generateQuiz() {
-        val fileInfo = _uiState.value.fileInfo ?: return
-
+    fun generateQuiz(extractedText: String) {
+        Log.d("QuizGenerateViewModel", "생성 시작")
         viewModelScope.launch {
             _uiState.update { it.copy(isGenerating = true, error = null) }
 
-//            try {
-//
-//                _uiState.update {
-//                    it.copy(
-//                        isGenerating = false,
-//                        isSuccess = true
-//                    )
-//                }
-//            } catch (e: Exception) {
-//                _uiState.update {
-//                    it.copy(
-//                        isGenerating = false,
-//                        error = e.message ?: "퀴즈 생성 실패"
-//                    )
-//                }
-//            }
+            try {
+                val difficultyPrompt = Constants.QuizConstants.DIFFICULTY_DESCRIPTIONS[uiState.value.difficulty]
+                    ?: "응용 문제와 중간 수준의 사고력 요구"
+                val result = when (uiState.value.questionType) {
+                    "객관식" -> quizRepository.generateMultipleQuiz(
+                        text = extractedText,
+                        difficulty = difficultyPrompt,
+                        maxQuestions = uiState.value.maxQuestion
+                    )
+                    "OX" -> quizRepository.generateOxQuiz(
+                        text = extractedText,
+                        difficulty = difficultyPrompt,
+                        maxQuestions = uiState.value.maxQuestion
+                    )
+                    "단답식" -> quizRepository.generateShortQuiz(
+                        text = extractedText,
+                        difficulty = difficultyPrompt,
+                        maxQuestions = uiState.value.maxQuestion
+                    )
+                    "서술형" -> quizRepository.generateEssayQuiz(
+                        text = extractedText,
+                        difficulty = difficultyPrompt,
+                        maxQuestions = uiState.value.maxQuestion
+                    )
+                    else -> {
+                        _uiState.update {
+                            it.copy(
+                                isGenerating = false,
+                                error = "지원하지 않는 문제 유형입니다."
+                            )
+                        }
+
+                        return@launch
+                    }
+                }
+
+                result.onSuccess { result ->
+                    _uiState.update {
+                        it.copy(
+                            isGenerating = false,
+                            isSuccess = true
+                        )
+                    }
+                    Log.d("QuizGenerateViewModel", "Quiz generated successfully")
+                    Log.d("QuizGenerateViewModel", result.toString())
+                }.onFailure { exception ->
+                    _uiState.update {
+                        it.copy(
+                            isGenerating = false,
+                            error = exception.message ?: "퀴즈 생성 실패"
+                        )
+                    }
+                    Log.e("QuizGenerateViewModel", "Quiz generation failed", exception)
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isGenerating = false,
+                        error = e.message ?: "퀴즈 생성 실패"
+                    )
+                }
+                Log.e("QuizGenerateViewModel", "Quiz generation failed", e)
+            }
         }
     }
 

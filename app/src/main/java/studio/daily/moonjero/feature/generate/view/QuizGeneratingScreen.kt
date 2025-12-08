@@ -43,16 +43,17 @@ fun QuizGeneratingScreen(
 
     // 2단계 - 문제 생성
     LaunchedEffect(textExtractionUiState.extractedText) {
-        if(textExtractionUiState.extractedText != null) {
-            quizGenerateViewModel.startGenerating()
+        textExtractionUiState.extractedText?.let { extractedText ->
+            quizGenerateViewModel.startGenerating(extractedText)
         }
     }
 
     LaunchedEffect(quizUiState.isSuccess) {
         if(quizUiState.isSuccess) {
-            navController.navigate("quiz") {
-                popUpTo("quiz_generating") { inclusive = true }
-            }
+            Log.d("QuizGeneratingScreen", "생성 완료")
+//            navController.navigate("quiz") {
+//                popUpTo("quiz_generating") { inclusive = true }
+//            }
         }
     }
 
