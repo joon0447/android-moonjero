@@ -71,5 +71,6 @@
     <string name="quiz_generating_title">문제를 생성하고 있어요.</string>
     <string name="quiz_generating_description">AI가 문제를 만들고 있어요.\n잠시만 기다려주세요!</string>
 
+    <string name="quiz_top_appbar">문제</string>
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

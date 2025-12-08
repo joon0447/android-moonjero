@@ -48,12 +48,21 @@ fun QuizGeneratingScreen(
         }
     }
 
+    //3단계 - 화면 이동
     LaunchedEffect(quizUiState.isSuccess) {
-        if(quizUiState.isSuccess) {
+        if (quizUiState.isSuccess) {
             Log.d("QuizGeneratingScreen", "생성 완료")
-//            navController.navigate("quiz") {
-//                popUpTo("quiz_generating") { inclusive = true }
-//            }
+            val route = when (quizUiState.questionType) {
+                "객관식" -> "quiz/multiple"
+                "OX" -> "quiz/ox"
+                "단답식" -> "quiz/short"
+                "서술형" -> "quiz/essay"
+                else -> "home"
+            }
+
+            navController.navigate(route) {
+                popUpTo("quiz_generating") { inclusive = true }
+            }
         }
     }
 

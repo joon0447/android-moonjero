@@ -19,6 +19,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.constants.Constants
+import studio.daily.moonjero.core.network.quiz.dto.essay.EssayResponse
+import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
+import studio.daily.moonjero.core.network.quiz.dto.ox.OxQuizResponse
+import studio.daily.moonjero.core.network.quiz.dto.short.ShortQuizResponse
 import studio.daily.moonjero.core.network.quiz.repository.QuizRepository
 import studio.daily.moonjero.core.network.text.repository.TextExtractionRepository
 import studio.daily.moonjero.core.user.UserRepository
@@ -36,6 +40,19 @@ class QuizGenerateViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(QuizGenerateUiState())
     val uiState: StateFlow<QuizGenerateUiState> = _uiState.asStateFlow()
+
+    // 생성된 퀴즈 데이터 저장
+    private val _multipleQuizData = MutableStateFlow<MultipleQuizResponse?>(null)
+    val multipleQuizData: StateFlow<MultipleQuizResponse?> = _multipleQuizData.asStateFlow()
+
+    private val _oxQuizData = MutableStateFlow<OxQuizResponse?>(null)
+    val oxQuizData: StateFlow<OxQuizResponse?> = _oxQuizData.asStateFlow()
+
+    private val _shortQuizData = MutableStateFlow<ShortQuizResponse?>(null)
+    val shortQuizData: StateFlow<ShortQuizResponse?> = _shortQuizData.asStateFlow()
+
+    private val _essayQuizData = MutableStateFlow<EssayResponse?>(null)
+    val essayQuizData: StateFlow<EssayResponse?> = _essayQuizData.asStateFlow()
 
     init {
         adManager.loadRewardedAd()
@@ -114,26 +131,42 @@ class QuizGenerateViewModel @Inject constructor(
                 val difficultyPrompt = Constants.QuizConstants.DIFFICULTY_DESCRIPTIONS[uiState.value.difficulty]
                     ?: "응용 문제와 중간 수준의 사고력 요구"
                 val result = when (uiState.value.questionType) {
-                    "객관식" -> quizRepository.generateMultipleQuiz(
-                        text = extractedText,
-                        difficulty = difficultyPrompt,
-                        maxQuestions = uiState.value.maxQuestion
-                    )
-                    "OX" -> quizRepository.generateOxQuiz(
-                        text = extractedText,
-                        difficulty = difficultyPrompt,
-                        maxQuestions = uiState.value.maxQuestion
-                    )
-                    "단답식" -> quizRepository.generateShortQuiz(
-                        text = extractedText,
-                        difficulty = difficultyPrompt,
-                        maxQuestions = uiState.value.maxQuestion
-                    )
-                    "서술형" -> quizRepository.generateEssayQuiz(
-                        text = extractedText,
-                        difficulty = difficultyPrompt,
-                        maxQuestions = uiState.value.maxQuestion
-                    )
+                    "객관식" -> {
+                        val result = quizRepository.generateMultipleQuiz(
+                            text = extractedText,
+                            difficulty = difficultyPrompt,
+                            maxQuestions = uiState.value.maxQuestion
+                        )
+                        result.onSuccess { _multipleQuizData.value = it }
+                        result
+                    }
+                    "OX" ->{
+                        val result = quizRepository.generateOxQuiz(
+                            text = extractedText,
+                            difficulty = difficultyPrompt,
+                            maxQuestions = uiState.value.maxQuestion
+                        )
+                        result.onSuccess { _oxQuizData.value = it }
+                        result
+                    }
+                    "단답식" -> {
+                        val result = quizRepository.generateShortQuiz(
+                            text = extractedText,
+                            difficulty = difficultyPrompt,
+                            maxQuestions = uiState.value.maxQuestion
+                        )
+                        result.onSuccess { _shortQuizData.value = it }
+                        result
+                    }
+                    "서술형" -> {
+                        val result = quizRepository.generateEssayQuiz(
+                            text = extractedText,
+                            difficulty = difficultyPrompt,
+                            maxQuestions = uiState.value.maxQuestion
+                        )
+                        result.onSuccess { _essayQuizData.value = it }
+                        result
+                    }
                     else -> {
                         _uiState.update {
                             it.copy(
