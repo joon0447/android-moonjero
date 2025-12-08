@@ -78,5 +78,7 @@
     <string name="quiz_bottom_bar_complete">완료</string>
     <string name="quiz_explanation_correct">정답입니다!</string>
     <string name="quiz_explanation_wrong">오답입니다!</string>
+    <string name="quiz_essay_input_field">여기에 답변을 입력하세요.</string>
+    <string name="quiz_essay_answer">정답은?</string>
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

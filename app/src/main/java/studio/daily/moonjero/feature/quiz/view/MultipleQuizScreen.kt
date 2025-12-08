@@ -22,9 +22,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
-import studio.daily.moonjero.feature.quiz.view.component.QuizBottomBar
-import studio.daily.moonjero.feature.quiz.view.component.QuizCard
-import studio.daily.moonjero.feature.quiz.view.component.QuizExplanation
+import studio.daily.moonjero.feature.quiz.view.component.button.MultipleQuizBottomBar
+import studio.daily.moonjero.feature.quiz.view.component.card.MultipleQuizCard
+import studio.daily.moonjero.feature.quiz.view.component.explanation.QuizExplanation
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
 import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
 import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
@@ -57,7 +57,7 @@ fun MultipleQuizScreen(
             )
         },
         bottomBar = {
-            QuizBottomBar(
+            MultipleQuizBottomBar(
                 isAnswerChecked = uiState.isAnswerChecked,
                 selectedAnswer = uiState.selectedAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
@@ -92,7 +92,7 @@ fun MultipleQuizScreen(
             )
             Spacer(modifier = Modifier.height(24.dp))
             if (currentQuestion != null) {
-                QuizCard(
+                MultipleQuizCard(
                     currentQuestion = currentQuestion,
                     uiState = uiState,
                     quizViewModel = quizViewModel,

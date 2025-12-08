@@ -1,6 +1,5 @@
-package studio.daily.moonjero.feature.quiz.view.component
+package studio.daily.moonjero.feature.quiz.view.component.card
 
-import android.widget.Space
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,9 +26,7 @@ import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizQuestion
 import studio.daily.moonjero.feature.quiz.model.MultipleQuizUiState
 import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
 import studio.daily.moonjero.ui.theme.Blue80
-import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Gray60
-import studio.daily.moonjero.ui.theme.Gray80
 import studio.daily.moonjero.ui.theme.Gray90
 import studio.daily.moonjero.ui.theme.Green60
 import studio.daily.moonjero.ui.theme.Green80
@@ -39,13 +36,13 @@ import studio.daily.moonjero.ui.theme.Red60
 import studio.daily.moonjero.ui.theme.Red80
 
 @Composable
-fun QuizCard(
+fun MultipleQuizCard(
     currentQuestion: MultipleQuizQuestion,
     uiState: MultipleQuizUiState,
     quizViewModel: MultipleQuizViewModel,
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.Start
     ) {
         Text(
             text = currentQuestion.question,

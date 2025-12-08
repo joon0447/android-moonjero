@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.quiz.view.component
+package studio.daily.moonjero.feature.quiz.view.component.button
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +24,7 @@ import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
-fun QuizBottomBar(
+fun MultipleQuizBottomBar(
     isAnswerChecked: Boolean,
     selectedAnswer: Int?,
     isLastQuestion: Boolean,
@@ -43,7 +43,7 @@ fun QuizBottomBar(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if(!isFirstQuestion) {
+            if (!isFirstQuestion) {
                 OutlinedButton(
                     onClick = onPrev,
                     modifier = Modifier
@@ -63,7 +63,7 @@ fun QuizBottomBar(
                 }
             }
 
-            if(!isAnswerChecked) {
+            if (!isAnswerChecked) {
                 Button(
                     onClick = onCheckAnswer,
                     modifier = Modifier
@@ -83,9 +83,9 @@ fun QuizBottomBar(
                         color = Color.White
                     )
                 }
-            }else {
+            } else {
                 Button(
-                    onClick = if(isLastQuestion) onComplete else onNext ,
+                    onClick = if (isLastQuestion) onComplete else onNext,
                     modifier = Modifier
                         .weight(1f),
                     colors = ButtonDefaults.buttonColors(

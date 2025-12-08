@@ -23,6 +23,7 @@ import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.home.view.HomeScreen
 import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 import studio.daily.moonjero.feature.mypage.view.MyPageScreen
+import studio.daily.moonjero.feature.quiz.view.EssayQuizScreen
 import studio.daily.moonjero.feature.quiz.view.MultipleQuizScreen
 import studio.daily.moonjero.feature.signup.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
@@ -101,6 +102,17 @@ fun AppNavHost(navController: NavHostController) {
             }
             val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
             MultipleQuizScreen(
+                navController = navController,
+                viewModel = quizGenerateViewModel
+            )
+        }
+
+        composable("quiz/essay") { backStackEntry ->
+            val quizGenerateEntry = remember(backStackEntry) {
+                navController.getBackStackEntry("quiz_generate")
+            }
+            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
+            EssayQuizScreen(
                 navController = navController,
                 viewModel = quizGenerateViewModel
             )

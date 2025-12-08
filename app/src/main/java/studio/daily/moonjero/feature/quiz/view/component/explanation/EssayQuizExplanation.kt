@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.quiz.view.component
+package studio.daily.moonjero.feature.quiz.view.component.explanation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,21 +27,15 @@ import studio.daily.moonjero.R
 import studio.daily.moonjero.ui.theme.Green60
 import studio.daily.moonjero.ui.theme.Green80
 import studio.daily.moonjero.ui.theme.Pretendard
-import studio.daily.moonjero.ui.theme.Red60
-import studio.daily.moonjero.ui.theme.Red80
 
 @Composable
-fun QuizExplanation(
-    explanation: String,
-    isCorrect: Boolean
+fun EssayQuizExplanation(
+    answer: String
 ) {
-    val background = if(isCorrect) Green80 else Red80
-    val contentColor = if(isCorrect) Green60 else Red60
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = background
+            containerColor = Green80
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -56,27 +50,26 @@ fun QuizExplanation(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = if(isCorrect) Icons.Default.Done else Icons.Default.Close,
+                    imageVector = Icons.Default.Done,
                     contentDescription = "correct",
-                    tint = contentColor,
+                    tint = Green60,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = if(isCorrect) stringResource(R.string.quiz_explanation_correct)
-                    else stringResource(R.string.quiz_explanation_wrong),
+                    text = stringResource(R.string.quiz_essay_answer),
                     fontFamily = Pretendard,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = contentColor
+                    color = Green60
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = explanation,
+                text = answer,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = Pretendard,
-                color = contentColor
+                color = Green60
             )
         }
     }
