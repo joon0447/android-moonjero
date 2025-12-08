@@ -14,6 +14,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import studio.daily.moonjero.core.network.auth.service.ApiService
+import studio.daily.moonjero.core.network.quiz.QuizApi
 import studio.daily.moonjero.core.network.text.service.TextExtractionApi
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -65,6 +66,12 @@ object NetworkModule {
     @Singleton
     fun provideTextExtractionApi(retrofit: Retrofit): TextExtractionApi {
         return retrofit.create(TextExtractionApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideQuizApi(retrofit: Retrofit): QuizApi {
+        return retrofit.create(QuizApi::class.java)
     }
 }
 
