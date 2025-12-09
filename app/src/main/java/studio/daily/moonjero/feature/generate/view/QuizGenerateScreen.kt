@@ -55,16 +55,6 @@ fun QuizGenerateScreen(
         viewModel.setFileInfo(fileInfo)
     }
 
-    // 퀴즈 생성 완료 시 실행
-    LaunchedEffect(uiState.isSuccess) {
-        if (uiState.isSuccess) {
-            Toast.makeText(context, "퀴즈가 생성되었습니다!", Toast.LENGTH_SHORT).show()
-            navController.navigate("quiz") {
-                popUpTo("home") { inclusive = false }
-            }
-        }
-    }
-
     uiState.error?.let { error ->
         LaunchedEffect(error) {
             Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
@@ -159,7 +149,5 @@ fun QuizGenerateScreen(
                 )
             }
         }
-
-
     }
 }
