@@ -53,7 +53,11 @@ fun MultipleQuizScreen(
     Scaffold(
         topBar = {
             QuizAppBar(
-                onBackClick = { navController.popBackStack() }
+                onBackClick = {
+                    navController.navigate("home") {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             )
         },
         bottomBar = {

@@ -22,12 +22,9 @@ import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
 import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
-import studio.daily.moonjero.feature.quiz.view.component.button.EssayQuizBottomBar
-import studio.daily.moonjero.feature.quiz.view.component.card.EssayQuizCard
+import studio.daily.moonjero.feature.quiz.view.component.button.EssayAndShortQuizBottomBar
 import studio.daily.moonjero.feature.quiz.view.component.card.ShortQuizCard
-import studio.daily.moonjero.feature.quiz.view.component.explanation.EssayQuizExplanation
 import studio.daily.moonjero.feature.quiz.view.component.explanation.QuizExplanation
-import studio.daily.moonjero.feature.quiz.viewmodel.EssayQuizViewModel
 import studio.daily.moonjero.feature.quiz.viewmodel.ShortQuizViewModel
 
 @Composable
@@ -61,7 +58,7 @@ fun ShortQuizScreen(
             )
         },
         bottomBar = {
-            EssayQuizBottomBar(
+            EssayAndShortQuizBottomBar(
                 isAnswerChecked = uiState.isAnswerChecked,
                 userAnswer = uiState.userAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
