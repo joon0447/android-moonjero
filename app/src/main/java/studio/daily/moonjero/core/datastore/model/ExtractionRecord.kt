@@ -8,5 +8,6 @@ data class ExtractionRecord(
     val fileName: String,
     val fileSize: Long,
     val extractedText: String,
-    val extractedAt: Long
+    val extractedAt: Long,
+    val pageCount: Int
 )

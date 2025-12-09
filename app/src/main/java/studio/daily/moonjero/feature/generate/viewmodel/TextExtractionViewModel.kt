@@ -56,7 +56,8 @@ class TextExtractionViewModel @Inject constructor(
                         fileName = fileInfo.name,
                         fileSize = fileInfo.size,
                         extractedText = response.text,
-                        extractedAt = System.currentTimeMillis()
+                        extractedAt = System.currentTimeMillis(),
+                        pageCount = fileInfo.pageCount ?: 0
                     )
                     extractionRecordDataStore.saveExtractionRecord(record)
                     Log.d("TextExtractionViewModel", "Record saved with ID: ${record.id}")
