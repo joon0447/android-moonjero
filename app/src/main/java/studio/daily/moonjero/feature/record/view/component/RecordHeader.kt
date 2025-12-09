@@ -87,6 +87,7 @@ private fun RecordTabButton(
 
     Card(
         modifier = modifier
+            .height(50.dp)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null

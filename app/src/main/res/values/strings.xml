@@ -85,5 +85,6 @@
     <string name="record_bar_title">보관함</string>
     <string name="record_file_button">파일 보관함</string>
     <string name="record_quiz_button">문제 보관함</string>
+    <string name="record_file_empty">저장된 파일이 없습니다.</string>
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>
