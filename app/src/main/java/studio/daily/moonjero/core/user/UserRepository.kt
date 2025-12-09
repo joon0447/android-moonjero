@@ -2,10 +2,12 @@ package studio.daily.moonjero.core.user
 
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,6 +39,25 @@ class UserRepository @Inject constructor(
             }
 
         awaitClose { listener.remove() }
+    }
+
+    suspend fun decreaseCredit(): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+
+            if (uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+            firestore.collection("users")
+                .document(uid)
+                .update("credit", FieldValue.increment(-1))
+                .await()
+
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error  decreasing credit: ${e.message}")
+            Result.failure(e)
+        }
     }
 
     fun getUserMembership(): Flow<String> = callbackFlow {

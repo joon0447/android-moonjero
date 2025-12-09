@@ -116,6 +116,18 @@ class QuizGenerateViewModel @Inject constructor(
         }
     }
 
+    fun decreaseCredit() {
+        viewModelScope.launch {
+            userRepository.decreaseCredit()
+                .onSuccess {
+                    Log.d("QuizGenerateViewModel", "크레딧 차감 완료")
+                }
+                .onFailure { error ->
+                    Log.e("QuizGenerateViewModel", "크레딧 차감 실패: ${error.message}}")
+                }
+        }
+    }
+
     fun startGenerating(extractedText: String) {
         if(!_uiState.value.isGenerating) {
             generateQuiz(extractedText)

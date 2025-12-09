@@ -111,6 +111,7 @@ fun QuizGenerateScreen(
                         if (credit <= 0) {
                             showCreditDialog = true
                         } else {
+                            viewModel.decreaseCredit()
                             navController.navigate("quiz_generating")
                         }
                     } else {
