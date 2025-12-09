@@ -25,6 +25,7 @@ import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 import studio.daily.moonjero.feature.mypage.view.MyPageScreen
 import studio.daily.moonjero.feature.quiz.view.EssayQuizScreen
 import studio.daily.moonjero.feature.quiz.view.MultipleQuizScreen
+import studio.daily.moonjero.feature.quiz.view.ShortQuizScreen
 import studio.daily.moonjero.feature.signup.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
 
@@ -130,17 +131,17 @@ fun AppNavHost(navController: NavHostController) {
 //            )
 //        }
 //
-//        composable("quiz/short") { backStackEntry ->
-//            val quizGenerateEntry = remember(backStackEntry) {
-//                navController.getBackStackEntry("quiz_generate")
-//            }
-//            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
-//
-//            ShortAnswerQuizScreen(
-//                navController = navController,
-//                viewModel = quizGenerateViewModel
-//            )
-//        }
-//
+        composable("quiz/short") { backStackEntry ->
+            val quizGenerateEntry = remember(backStackEntry) {
+                navController.getBackStackEntry("quiz_generate")
+            }
+            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
+
+            ShortQuizScreen(
+                navController = navController,
+                viewModel = quizGenerateViewModel
+            )
+        }
+
     }
 }
