@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.constants.Constants
+import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
+import studio.daily.moonjero.core.datastore.model.ExtractionRecord
 import studio.daily.moonjero.core.network.quiz.dto.essay.EssayResponse
 import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
 import studio.daily.moonjero.core.network.quiz.dto.ox.OxQuizResponse
@@ -35,11 +37,15 @@ import kotlin.io.path.createTempFile
 class QuizGenerateViewModel @Inject constructor(
     private val quizRepository: QuizRepository,
     private val userRepository: UserRepository,
-    private val adManager: AdManager
+    private val adManager: AdManager,
+    private val extractionRecordDataStore: ExtractionRecordDataStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuizGenerateUiState())
     val uiState: StateFlow<QuizGenerateUiState> = _uiState.asStateFlow()
+
+    private val _recordInfo = MutableStateFlow<ExtractionRecord?>(null)
+    val recordInfo: StateFlow<ExtractionRecord?> = _recordInfo.asStateFlow()
 
     // 생성된 퀴즈 데이터 저장
     private val _multipleQuizData = MutableStateFlow<MultipleQuizResponse?>(null)
@@ -217,6 +223,17 @@ class QuizGenerateViewModel @Inject constructor(
                     )
                 }
                 Log.e("QuizGenerateViewModel", "Quiz generation failed", e)
+            }
+        }
+    }
+
+    fun loadRecordInfo(recordId: String) {
+        viewModelScope.launch {
+            try{
+                val record = extractionRecordDataStore.getRecordById(recordId)
+                _recordInfo.value = record
+            } catch (e: Exception) {
+                Log.e("QuizGenerateViewModel", "Failed to load record info", e)
             }
         }
     }

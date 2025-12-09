@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.record.view.component
 
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.datastore.model.ExtractionRecord
 import studio.daily.moonjero.feature.record.model.RecordUiState
@@ -45,6 +47,7 @@ import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
 fun FileSection(
+    navController: NavHostController,
     uiState: RecordUiState,
     viewModel: RecordViewModel
 ) {
@@ -68,7 +71,12 @@ fun FileSection(
             items(uiState.fileRecords) { record ->
                 FileRecordItem(
                     record = record,
-                    onDelete = { viewModel.deleteFileRecord(record.id) }
+                    onDelete = { viewModel.deleteFileRecord(record.id) },
+                    onClick = {
+                        navController.navigate(
+                            "quiz_generate_from_record/${record.id}/${Uri.encode(record.extractedText)}"
+                        )
+                    }
                 )
             }
         }
@@ -79,12 +87,15 @@ fun FileSection(
 @Composable
 private fun FileRecordItem(
     record: ExtractionRecord,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onClick: () -> Unit
 ) {
-    val fileName = if(record.fileName.length > 25) record.fileName.take(25) + "..."
-                    else record.fileName
+    val fileName = if (record.fileName.length > 25) record.fileName.take(25) + "..."
+    else record.fileName
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         ),

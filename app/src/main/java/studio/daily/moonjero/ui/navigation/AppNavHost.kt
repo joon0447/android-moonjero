@@ -1,9 +1,11 @@
 package studio.daily.moonjero.ui.navigation
 
+import android.net.Uri
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -20,6 +22,7 @@ import studio.daily.moonjero.feature.email.view.EmailScreen
 import studio.daily.moonjero.feature.generate.view.QuizGenerateScreen
 import studio.daily.moonjero.feature.generate.view.QuizGeneratingScreen
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
+import studio.daily.moonjero.feature.generate.viewmodel.TextExtractionViewModel
 import studio.daily.moonjero.feature.home.view.HomeScreen
 import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 import studio.daily.moonjero.feature.mypage.view.MyPageScreen
@@ -92,6 +95,37 @@ fun AppNavHost(navController: NavHostController) {
                 fileInfo = fileInfo
             )
         }
+
+        composable(
+            route = "quiz_generate_from_record/{recordId}/{extractedText}",
+            arguments = listOf(
+                navArgument("recordId") { type = NavType.StringType },
+                navArgument("extractedText") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val recordId = backStackEntry.arguments?.getString("recordId")
+            val extractedText = backStackEntry.arguments?.getString("extractedText")
+                ?.let { Uri.decode(it) }
+            val textExtractionViewModel: TextExtractionViewModel = hiltViewModel()
+            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel()
+
+            LaunchedEffect(extractedText, recordId) {
+                extractedText?.let {
+                    textExtractionViewModel.setExtractTextDirectly(it)
+                }
+
+                recordId?.let {
+                    quizGenerateViewModel.loadRecordInfo(it)
+                }
+            }
+
+            QuizGenerateScreen(
+                navController = navController,
+                fileInfo = null,
+                viewModel = quizGenerateViewModel
+            )
+        }
+
         composable("quiz_generating") { backStackEntry ->
             val quizGenerateEntry = remember(backStackEntry) {
                 navController.getBackStackEntry("quiz_generate")
@@ -149,7 +183,10 @@ fun AppNavHost(navController: NavHostController) {
             )
         }
 
-        composable("record") { RecordScreen() }
-
+        composable("record") {
+            RecordScreen(
+                navController = navController
+            )
+        }
     }
 }

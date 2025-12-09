@@ -53,6 +53,10 @@ class ExtractionRecordDataStore @Inject constructor(
         }
     }
 
+    suspend fun getRecordById(id: String): ExtractionRecord? {
+        return extractionRecords.first().find { it.id == id }
+    }
+
     suspend fun deleteRecordById(id: String) {
         context.extractionRecordDataStore.edit { preferences ->
             val currentRecordsJson = preferences[RECORDS_KEY] ?: "[]"
@@ -73,7 +77,7 @@ class ExtractionRecordDataStore @Inject constructor(
         }
     }
 
-    suspend fun getRecentRecords(limit: Int = 10) : List<ExtractionRecord> {
+    suspend fun getRecentRecords(limit: Int = 10): List<ExtractionRecord> {
         return extractionRecords.first()
             .sortedByDescending { it.extractedAt }
             .take(limit)

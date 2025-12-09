@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import studio.daily.moonjero.R
 import studio.daily.moonjero.feature.record.model.RecordTab
 import studio.daily.moonjero.feature.record.view.component.FileSection
@@ -43,6 +44,7 @@ import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
 fun RecordScreen(
+    navController: NavHostController,
     viewModel: RecordViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -81,6 +83,7 @@ fun RecordScreen(
 
         else if(uiState.selectedTab == RecordTab.FILE) {
             FileSection(
+                navController = navController,
                 uiState = uiState,
                 viewModel = viewModel
             )
