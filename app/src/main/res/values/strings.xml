@@ -81,5 +81,9 @@
     <string name="quiz_essay_input_field">여기에 답변을 입력하세요.</string>
     <string name="quiz_essay_answer">정답은?</string>
     <string name="quiz_short_input_filed">답변을 입력하세요.</string>
+
+    <string name="record_bar_title">보관함</string>
+    <string name="record_file_button">파일 보관함</string>
+    <string name="record_quiz_button">문제 보관함</string>
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

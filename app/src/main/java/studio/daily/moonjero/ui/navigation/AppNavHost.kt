@@ -27,6 +27,7 @@ import studio.daily.moonjero.feature.quiz.view.EssayQuizScreen
 import studio.daily.moonjero.feature.quiz.view.MultipleQuizScreen
 import studio.daily.moonjero.feature.quiz.view.OxQuizScreen
 import studio.daily.moonjero.feature.quiz.view.ShortQuizScreen
+import studio.daily.moonjero.feature.record.view.RecordScreen
 import studio.daily.moonjero.feature.signup.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
 
@@ -50,9 +51,11 @@ fun AppNavHost(navController: NavHostController) {
                 }
             )
         }
-        composable ("email") { EmailScreen(
-            navController
-        ) }
+        composable("email") {
+            EmailScreen(
+                navController
+            )
+        }
         composable(
             route = "email_link_send/{email}/{isNewUser}",
             arguments = listOf(
@@ -72,11 +75,13 @@ fun AppNavHost(navController: NavHostController) {
         ) {
             EmailLinkVerifyScreen(navController)
         }
-        composable("home") { HomeScreen(
-            navController = navController
-        ) }
-        composable ("mypage") { MyPageScreen(navController) }
-        composable ("quiz_generate") {
+        composable("home") {
+            HomeScreen(
+                navController = navController
+            )
+        }
+        composable("mypage") { MyPageScreen(navController) }
+        composable("quiz_generate") {
             val parentEntry = remember(it) {
                 navController.getBackStackEntry("home")
             }
@@ -87,7 +92,7 @@ fun AppNavHost(navController: NavHostController) {
                 fileInfo = fileInfo
             )
         }
-        composable ("quiz_generating"){ backStackEntry ->
+        composable("quiz_generating") { backStackEntry ->
             val quizGenerateEntry = remember(backStackEntry) {
                 navController.getBackStackEntry("quiz_generate")
             }
@@ -143,6 +148,8 @@ fun AppNavHost(navController: NavHostController) {
                 viewModel = quizGenerateViewModel
             )
         }
+
+        composable("record") { RecordScreen() }
 
     }
 }
