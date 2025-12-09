@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    kotlin("plugin.serialization") version "2.2.0"
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
     id("com.google.gms.google-services")
@@ -93,6 +94,7 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-scalars:2.6.4")
     implementation("com.squareup.retrofit2:converter-gson:2.6.4")
     implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("com.kakao.sdk:v2-user:2.23.0")
     implementation("com.google.android.gms:play-services-ads:24.8.0")
     implementation("com.airbnb.android:lottie-compose:6.6.6")

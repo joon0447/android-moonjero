@@ -11,16 +11,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
+import studio.daily.moonjero.core.datastore.model.ExtractionRecord
 import studio.daily.moonjero.core.network.text.repository.TextExtractionRepository
 import studio.daily.moonjero.feature.generate.model.TextExtractionUiState
 import studio.daily.moonjero.feature.home.model.FileInfo
 import java.io.File
 import java.io.FileOutputStream
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
 class TextExtractionViewModel @Inject constructor(
-    private val textExtractionRepository: TextExtractionRepository
+    private val textExtractionRepository: TextExtractionRepository,
+    private val extractionRecordDataStore: ExtractionRecordDataStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TextExtractionUiState())
@@ -46,8 +50,18 @@ class TextExtractionViewModel @Inject constructor(
                             error = null
                         )
                     }
+
+                    val record = ExtractionRecord(
+                        id = UUID.randomUUID().toString(),
+                        fileName = fileInfo.name,
+                        fileSize = fileInfo.size,
+                        extractedText = response.text,
+                        extractedAt = System.currentTimeMillis()
+                    )
+                    extractionRecordDataStore.saveExtractionRecord(record)
+                    Log.d("TextExtractionViewModel", "Record saved with ID: ${record.id}")
                     Log.d(
-                        "TextParsingViewModel",
+                        "TextExtractionViewModel",
                         "Text extracted successfully : ${response.text.take(100)}..."
                     )
                 }.onFailure { exception ->
@@ -57,7 +71,7 @@ class TextExtractionViewModel @Inject constructor(
                             error = exception.message ?: "텍스트 추출 실패"
                         )
                     }
-                    Log.e("TextParsingViewModel", "Text extraction failed", exception)
+                    Log.e("TextExtractionViewModel", "Text extraction failed", exception)
                 }
 
                 tempFile.delete()
@@ -68,7 +82,7 @@ class TextExtractionViewModel @Inject constructor(
                         error = e.message ?: "파일 처리 실패"
                     )
                 }
-                Log.e("TextParsingViewModel", "File processing failed", e)
+                Log.e("TextExtractionViewModel", "File processing failed", e)
             }
         }
     }
