@@ -36,8 +36,7 @@ import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
 fun QuizGenerateHeader(
-    fileInfo: FileInfo?,
-    recordInfo: ExtractionRecord? = null
+    fileInfo: FileInfo?
 ) {
     Column(
         modifier = Modifier
@@ -91,61 +90,31 @@ fun QuizGenerateHeader(
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    when {
-                        fileInfo != null -> {
+                    if(fileInfo != null) {
+                        Text(
+                            text = fileInfo.name,
+                            fontSize = 14.sp,
+                            fontFamily = Pretendard,
+                            color = Color.Black,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Text(
-                                text = fileInfo.name,
-                                fontSize = 14.sp,
+                                text = FileUtils.formatFileSize(fileInfo.size),
+                                fontSize = 12.sp,
                                 fontFamily = Pretendard,
-                                color = Color.Black,
-                                fontWeight = FontWeight.SemiBold
+                                color = Gray,
+                                fontWeight = FontWeight.Normal
                             )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = FileUtils.formatFileSize(fileInfo.size),
-                                    fontSize = 12.sp,
-                                    fontFamily = Pretendard,
-                                    color = Gray,
-                                    fontWeight = FontWeight.Normal
-                                )
-                                Text(
-                                    text = "${fileInfo.pageCount} 페이지",
-                                    fontSize = 12.sp,
-                                    fontFamily = Pretendard,
-                                    color = Gray,
-                                    fontWeight = FontWeight.Normal
-                                )
-                            }
-                        }
-
-                        recordInfo != null -> {
                             Text(
-                                text = recordInfo.fileName,
-                                fontSize = 14.sp,
+                                text = "${fileInfo.pageCount} 페이지",
+                                fontSize = 12.sp,
                                 fontFamily = Pretendard,
-                                color = Color.Black,
-                                fontWeight = FontWeight.SemiBold
+                                color = Gray,
+                                fontWeight = FontWeight.Normal
                             )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = FileUtils.formatFileSize(recordInfo.fileSize),
-                                    fontSize = 12.sp,
-                                    fontFamily = Pretendard,
-                                    color = Gray,
-                                    fontWeight = FontWeight.Normal
-                                )
-                                Text(
-                                    text = "${recordInfo.pageCount} 페이지",
-                                    fontSize = 12.sp,
-                                    fontFamily = Pretendard,
-                                    color = Gray,
-                                    fontWeight = FontWeight.Normal
-                                )
-                            }
                         }
                     }
                 }

@@ -75,7 +75,7 @@ fun FileSection(
                     record = record,
                     onDelete = { viewModel.deleteFileRecord(record.id) },
                     onClick = {
-
+                        navController.navigate("record_quiz_generate/${record.id}")
                     }
                 )
             }

@@ -30,16 +30,6 @@ class TextExtractionViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(TextExtractionUiState())
     val uiState: StateFlow<TextExtractionUiState> = _uiState.asStateFlow()
 
-    fun setExtractTextDirectly(text: String) {
-        _uiState.update {
-            it.copy(
-                extractedText = text,
-                isLoading = false,
-                error = null
-            )
-        }
-    }
-
     fun extractTextFromFile(context: Context, fileInfo: FileInfo) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }

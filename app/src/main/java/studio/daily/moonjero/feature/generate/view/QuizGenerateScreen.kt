@@ -48,7 +48,6 @@ fun QuizGenerateScreen(
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     val credit by viewModel.userCredit.collectAsStateWithLifecycle()
-    val recordInfo by viewModel.recordInfo.collectAsState()
     var showCreditDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(fileInfo) {
@@ -123,8 +122,7 @@ fun QuizGenerateScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             QuizGenerateHeader(
-                fileInfo = fileInfo,
-                recordInfo = recordInfo
+                fileInfo = fileInfo
             )
             Spacer(modifier = Modifier.height(25.dp))
             PageIndicator(

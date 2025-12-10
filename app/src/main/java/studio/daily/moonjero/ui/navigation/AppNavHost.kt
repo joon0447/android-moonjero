@@ -30,7 +30,9 @@ import studio.daily.moonjero.feature.quiz.view.EssayQuizScreen
 import studio.daily.moonjero.feature.quiz.view.MultipleQuizScreen
 import studio.daily.moonjero.feature.quiz.view.OxQuizScreen
 import studio.daily.moonjero.feature.quiz.view.ShortQuizScreen
+import studio.daily.moonjero.feature.record.view.RecordQuizGenerateScreen
 import studio.daily.moonjero.feature.record.view.RecordScreen
+import studio.daily.moonjero.feature.record.viewmodel.RecordQuizGenerateViewModel
 import studio.daily.moonjero.feature.signup.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
 
@@ -156,6 +158,26 @@ fun AppNavHost(navController: NavHostController) {
         composable("record") {
             RecordScreen(
                 navController = navController
+            )
+        }
+
+        composable(
+            route = "record_quiz_generate/{recordId}",
+            arguments = listOf(
+                navArgument("recordId") { type = NavType.StringType}
+            )
+        ) { backStackEntry ->
+            val recordId = backStackEntry.arguments?.getString("recordId") ?: return@composable
+
+            val recordQuizGenerateViewModel : RecordQuizGenerateViewModel = hiltViewModel()
+
+            LaunchedEffect(recordId) {
+                recordQuizGenerateViewModel.loadRecordInfo(recordId)
+            }
+
+            RecordQuizGenerateScreen(
+                navController = navController,
+                viewModel = recordQuizGenerateViewModel
             )
         }
     }
