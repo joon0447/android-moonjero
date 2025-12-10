@@ -1,0 +1,68 @@
+package studio.daily.moonjero.feature.record.view.quiz
+
+import android.util.Log
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import com.google.gson.Gson
+import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
+import studio.daily.moonjero.feature.record.viewmodel.SavedQuizViewModel
+
+@Composable
+fun SavedQuizScreen(
+    navController: NavHostController,
+    quizId: String,
+    viewModel: SavedQuizViewModel = hiltViewModel()
+) {
+    val quizRecord by viewModel.quizRecord.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val error by viewModel.error.collectAsState()
+
+    LaunchedEffect(quizId) {
+        viewModel.loadQuizRecord(quizId)
+    }
+
+    when {
+        isLoading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+        error != null -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = error ?: "오류 발생")
+            }
+        }
+        quizRecord != null -> {
+            val record = quizRecord!!
+            when (record.questionType) {
+                "객관식" -> {
+                    val quizData = Gson().fromJson(
+                        record.quizDataJson,
+                        MultipleQuizResponse::class.java
+                    )
+                    SavedMultipleQuizScreen(
+                        navController = navController,
+                        quizData = quizData,
+                        quizRecord = record
+                    )
+                }
+            }
+        }
+    }
+}

@@ -39,6 +39,7 @@ import studio.daily.moonjero.feature.quiz.viewmodel.ShortQuizViewModel
 import studio.daily.moonjero.feature.record.view.RecordQuizGenerateScreen
 import studio.daily.moonjero.feature.record.view.RecordQuizGeneratingScreen
 import studio.daily.moonjero.feature.record.view.RecordScreen
+import studio.daily.moonjero.feature.record.view.quiz.SavedQuizScreen
 import studio.daily.moonjero.feature.record.viewmodel.RecordQuizGenerateViewModel
 import studio.daily.moonjero.feature.signup.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
@@ -199,12 +200,12 @@ fun AppNavHost(navController: NavHostController) {
         composable(
             route = "record_quiz_generate/{recordId}",
             arguments = listOf(
-                navArgument("recordId") { type = NavType.StringType}
+                navArgument("recordId") { type = NavType.StringType }
             )
         ) { backStackEntry ->
             val recordId = backStackEntry.arguments?.getString("recordId") ?: return@composable
 
-            val recordQuizGenerateViewModel : RecordQuizGenerateViewModel = hiltViewModel()
+            val recordQuizGenerateViewModel: RecordQuizGenerateViewModel = hiltViewModel()
 
             LaunchedEffect(recordId) {
                 recordQuizGenerateViewModel.loadRecordInfo(recordId)
@@ -218,9 +219,9 @@ fun AppNavHost(navController: NavHostController) {
 
         composable("record_quiz_generating") { backStackEntry ->
             val previousEntry = navController.previousBackStackEntry
-            val quizGenerateViewModel : RecordQuizGenerateViewModel = if(previousEntry != null) {
+            val quizGenerateViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
                 hiltViewModel(previousEntry)
-            } else{
+            } else {
                 hiltViewModel()
             }
 
@@ -288,6 +289,20 @@ fun AppNavHost(navController: NavHostController) {
             RecordEssayScreen(
                 navController = navController,
                 viewModel = recordViewModel
+            )
+        }
+
+        composable(
+            route = "saved_quiz/{quizId}",
+            arguments = listOf(
+                navArgument("quizId") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val quizId = backStackEntry.arguments?.getString("quizId") ?: return@composable
+
+            SavedQuizScreen(
+                navController = navController,
+                quizId = quizId
             )
         }
     }
