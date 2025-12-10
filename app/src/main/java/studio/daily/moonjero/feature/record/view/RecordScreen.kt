@@ -37,6 +37,7 @@ import androidx.navigation.NavHostController
 import studio.daily.moonjero.R
 import studio.daily.moonjero.feature.record.model.RecordTab
 import studio.daily.moonjero.feature.record.view.component.FileSection
+import studio.daily.moonjero.feature.record.view.component.QuizSection
 import studio.daily.moonjero.feature.record.view.component.RecordHeader
 import studio.daily.moonjero.feature.record.viewmodel.RecordViewModel
 import studio.daily.moonjero.ui.theme.Gray
@@ -86,6 +87,14 @@ fun RecordScreen(
                 navController = navController,
                 uiState = uiState,
                 viewModel = viewModel
+            )
+        }
+
+        else if(uiState.selectedTab == RecordTab.QUIZ) {
+            QuizSection(
+                navController = navController,
+                quizRecords = uiState.quizRecords,
+                onDelete = { viewModel.deleteQuizRecord(it)}
             )
         }
     }

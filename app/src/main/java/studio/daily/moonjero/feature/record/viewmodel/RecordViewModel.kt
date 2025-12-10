@@ -10,13 +10,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
+import studio.daily.moonjero.core.datastore.QuizRecordDataStore
 import studio.daily.moonjero.feature.record.model.RecordTab
 import studio.daily.moonjero.feature.record.model.RecordUiState
 import javax.inject.Inject
 
 @HiltViewModel
 class RecordViewModel @Inject constructor(
-    private val extractionRecordDataStore: ExtractionRecordDataStore
+    private val extractionRecordDataStore: ExtractionRecordDataStore,
+    private val quizRecordDataStore: QuizRecordDataStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RecordUiState())
@@ -24,6 +26,7 @@ class RecordViewModel @Inject constructor(
 
     init {
         loadFileRecords()
+        loadQuizRecords()
     }
 
     fun selectTab(tab: RecordTab) {
@@ -62,11 +65,10 @@ class RecordViewModel @Inject constructor(
     }
 
     private fun loadQuizRecords() {
-        //TODO : 퀴즈 불러오기 구현
-        _uiState.update {
-            it.copy(
-
-            )
+        viewModelScope.launch {
+            quizRecordDataStore.quizRecords.collect { records ->
+                _uiState.update { it.copy(quizRecords = records) }
+            }
         }
     }
 
@@ -95,6 +97,12 @@ class RecordViewModel @Inject constructor(
                 }
                 Log.e("RecordViewModel", "Failed to clear records", e)
             }
+        }
+    }
+
+    fun deleteQuizRecord(id: String) {
+        viewModelScope.launch {
+            quizRecordDataStore.deleteRecordById(id)
         }
     }
 
