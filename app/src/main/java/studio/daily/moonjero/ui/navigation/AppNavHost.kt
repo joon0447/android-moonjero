@@ -96,36 +96,6 @@ fun AppNavHost(navController: NavHostController) {
             )
         }
 
-        composable(
-            route = "quiz_generate_from_record/{recordId}/{extractedText}",
-            arguments = listOf(
-                navArgument("recordId") { type = NavType.StringType },
-                navArgument("extractedText") { type = NavType.StringType }
-            )
-        ) { backStackEntry ->
-            val recordId = backStackEntry.arguments?.getString("recordId")
-            val extractedText = backStackEntry.arguments?.getString("extractedText")
-                ?.let { Uri.decode(it) }
-            val textExtractionViewModel: TextExtractionViewModel = hiltViewModel()
-            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel()
-
-            LaunchedEffect(extractedText, recordId) {
-                extractedText?.let {
-                    textExtractionViewModel.setExtractTextDirectly(it)
-                }
-
-                recordId?.let {
-                    quizGenerateViewModel.loadRecordInfo(it)
-                }
-            }
-
-            QuizGenerateScreen(
-                navController = navController,
-                fileInfo = null,
-                viewModel = quizGenerateViewModel
-            )
-        }
-
         composable("quiz_generating") { backStackEntry ->
             val quizGenerateEntry = remember(backStackEntry) {
                 navController.getBackStackEntry("quiz_generate")
