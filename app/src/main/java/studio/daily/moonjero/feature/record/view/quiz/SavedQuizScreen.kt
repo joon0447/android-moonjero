@@ -14,7 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.google.gson.Gson
+import studio.daily.moonjero.core.network.quiz.dto.essay.EssayResponse
 import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
+import studio.daily.moonjero.core.network.quiz.dto.ox.OxQuizResponse
+import studio.daily.moonjero.core.network.quiz.dto.short.ShortQuizResponse
 import studio.daily.moonjero.feature.record.viewmodel.SavedQuizViewModel
 
 @Composable
@@ -57,6 +60,39 @@ fun SavedQuizScreen(
                         MultipleQuizResponse::class.java
                     )
                     SavedMultipleQuizScreen(
+                        navController = navController,
+                        quizData = quizData,
+                        quizRecord = record
+                    )
+                }
+                "OX" -> {
+                    val quizData = Gson().fromJson(
+                        record.quizDataJson,
+                        OxQuizResponse::class.java
+                    )
+                    SavedOxQuizScreen(
+                        navController = navController,
+                        quizData = quizData,
+                        quizRecord = record
+                    )
+                }
+                "단답식" -> {
+                    val quizData = Gson().fromJson(
+                        record.quizDataJson,
+                        ShortQuizResponse::class.java
+                    )
+                    SavedShortQuizScreen(
+                        navController = navController,
+                        quizData = quizData,
+                        quizRecord = record
+                    )
+                }
+                "서술형" -> {
+                    val quizData = Gson().fromJson(
+                        record.quizDataJson,
+                        EssayResponse::class.java
+                    )
+                    SavedEssayQuizScreen(
                         navController = navController,
                         quizData = quizData,
                         quizRecord = record
