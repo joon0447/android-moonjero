@@ -10,5 +10,6 @@ data class RecordQuizGenerateUiState(
     val questionType: String = Constants.QuizConstants.DEFAULT_QUESTION_TYPE,
     val difficulty: String = Constants.QuizConstants.DEFAULT_DIFFICULTY,
     val maxQuestion: Int = Constants.QuizConstants.DEFAULT_MAX_QUESTION,
-    val isGenerating: Boolean = false
+    val isGenerating: Boolean = false,
+    val isSuccess: Boolean = false
 )

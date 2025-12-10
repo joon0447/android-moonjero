@@ -13,7 +13,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.admob.AdManager
+import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
+import studio.daily.moonjero.core.network.quiz.dto.essay.EssayResponse
+import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
+import studio.daily.moonjero.core.network.quiz.dto.ox.OxQuizResponse
+import studio.daily.moonjero.core.network.quiz.dto.short.ShortQuizResponse
 import studio.daily.moonjero.core.network.quiz.repository.QuizRepository
 import studio.daily.moonjero.core.user.UserRepository
 import studio.daily.moonjero.feature.record.model.RecordQuizGenerateUiState
@@ -29,6 +34,20 @@ class RecordQuizGenerateViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(RecordQuizGenerateUiState())
     val uiState: StateFlow<RecordQuizGenerateUiState> = _uiState.asStateFlow()
+
+    // 생성된 퀴즈 데이터 저장
+    private val _multipleQuizData = MutableStateFlow<MultipleQuizResponse?>(null)
+    val multipleQuizData: StateFlow<MultipleQuizResponse?> = _multipleQuizData.asStateFlow()
+
+    private val _oxQuizData = MutableStateFlow<OxQuizResponse?>(null)
+    val oxQuizData: StateFlow<OxQuizResponse?> = _oxQuizData.asStateFlow()
+
+    private val _shortQuizData = MutableStateFlow<ShortQuizResponse?>(null)
+    val shortQuizData: StateFlow<ShortQuizResponse?> = _shortQuizData.asStateFlow()
+
+    private val _essayQuizData = MutableStateFlow<EssayResponse?>(null)
+    val essayQuizData: StateFlow<EssayResponse?> = _essayQuizData.asStateFlow()
+
 
     init {
         adManager.loadRewardedAd()
@@ -144,4 +163,100 @@ class RecordQuizGenerateViewModel @Inject constructor(
             }
         )
     }
+
+    fun startGenerating() {
+        if(_uiState.value.record != null) {
+            val text = _uiState.value.record!!.extractedText
+            generateQuiz(text)
+        }
+    }
+
+    private fun generateQuiz(extractedText: String) {
+        Log.d("QuizGenerateViewModel", "생성 시작")
+        viewModelScope.launch {
+            _uiState.update { it.copy(isGenerating = true, error = null) }
+
+            try {
+                val difficultyPrompt = Constants.QuizConstants.DIFFICULTY_DESCRIPTIONS[uiState.value.difficulty]
+                    ?: "응용 문제와 중간 수준의 사고력 요구"
+                val result = when (uiState.value.questionType) {
+                    "객관식" -> {
+                        val result = quizRepository.generateMultipleQuiz(
+                            text = extractedText,
+                            difficulty = difficultyPrompt,
+                            maxQuestions = uiState.value.maxQuestion
+                        )
+                        result.onSuccess { _multipleQuizData.value = it }
+                        result
+                    }
+                    "OX" ->{
+                        val result = quizRepository.generateOxQuiz(
+                            text = extractedText,
+                            difficulty = difficultyPrompt,
+                            maxQuestions = uiState.value.maxQuestion
+                        )
+                        result.onSuccess { _oxQuizData.value = it }
+                        result
+                    }
+                    "단답식" -> {
+                        val result = quizRepository.generateShortQuiz(
+                            text = extractedText,
+                            difficulty = difficultyPrompt,
+                            maxQuestions = uiState.value.maxQuestion
+                        )
+                        result.onSuccess { _shortQuizData.value = it }
+                        result
+                    }
+                    "서술형" -> {
+                        val result = quizRepository.generateEssayQuiz(
+                            text = extractedText,
+                            difficulty = difficultyPrompt,
+                            maxQuestions = uiState.value.maxQuestion
+                        )
+                        result.onSuccess { _essayQuizData.value = it }
+                        result
+                    }
+                    else -> {
+                        _uiState.update {
+                            it.copy(
+                                isGenerating = false,
+                                error = "지원하지 않는 문제 유형입니다."
+                            )
+                        }
+
+                        return@launch
+                    }
+                }
+
+                result.onSuccess { result ->
+                    _uiState.update {
+                        it.copy(
+                            isGenerating = false,
+                            isSuccess = true
+                        )
+                    }
+                    Log.d("QuizGenerateViewModel", "Quiz generated successfully")
+                    Log.d("QuizGenerateViewModel", result.toString())
+                }.onFailure { exception ->
+                    _uiState.update {
+                        it.copy(
+                            isGenerating = false,
+                            error = exception.message ?: "퀴즈 생성 실패"
+                        )
+                    }
+                    Log.e("QuizGenerateViewModel", "Quiz generation failed", exception)
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isGenerating = false,
+                        error = e.message ?: "퀴즈 생성 실패"
+                    )
+                }
+                Log.e("QuizGenerateViewModel", "Quiz generation failed", e)
+            }
+        }
+    }
+
+
 }
