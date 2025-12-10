@@ -29,7 +29,9 @@ import studio.daily.moonjero.feature.quiz.view.generate.MultipleQuizScreen
 import studio.daily.moonjero.feature.quiz.view.generate.OxQuizScreen
 import studio.daily.moonjero.feature.quiz.view.generate.ShortQuizScreen
 import studio.daily.moonjero.feature.quiz.view.record.RecordMultipleScreen
+import studio.daily.moonjero.feature.quiz.view.record.RecordOxScreen
 import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
+import studio.daily.moonjero.feature.quiz.viewmodel.OxQuizViewModel
 import studio.daily.moonjero.feature.record.view.RecordQuizGenerateScreen
 import studio.daily.moonjero.feature.record.view.RecordQuizGeneratingScreen
 import studio.daily.moonjero.feature.record.view.RecordScreen
@@ -141,14 +143,20 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable("quiz/ox") { backStackEntry ->
-            val quizGenerateEntry = remember(backStackEntry) {
-                navController.getBackStackEntry("quiz_generate")
-            }
-            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
+            val backStack = navController.currentBackStack.collectAsState()
+            val hasQuizGenerate = backStack.value.any { it.destination.route == "quiz_generate" }
 
+            val quizGenerateViewModel: QuizGenerateViewModel = if (hasQuizGenerate) {
+                hiltViewModel(navController.getBackStackEntry("quiz_generate"))
+            } else {
+                hiltViewModel()
+            }
+
+            val oxQuizViewModel: OxQuizViewModel = hiltViewModel(backStackEntry)
             OxQuizScreen(
                 navController = navController,
-                viewModel = quizGenerateViewModel
+                viewModel = quizGenerateViewModel,
+                quizViewModel = oxQuizViewModel
             )
         }
 
@@ -222,19 +230,21 @@ fun AppNavHost(navController: NavHostController) {
             )
         }
 
-//        composable("record/quiz/ox") { backStackEntry ->
-//            val previousEntry = navController.previousBackStackEntry
-//            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
-//                hiltViewModel(previousEntry)
-//            } else {
-//                hiltViewModel()
-//            }
-//
-//            RecordOxScreen(
-//                navController = navController,
-//                viewmodel = recordViewModel
-//            )
-//        }
+        composable("record/quiz/ox") { backStackEntry ->
+            val previousEntry = navController.previousBackStackEntry
+            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
+                hiltViewModel(previousEntry)
+            } else {
+                hiltViewModel()
+            }
+
+            val oxQuizViewModel: OxQuizViewModel = hiltViewModel(backStackEntry)
+            RecordOxScreen(
+                navController = navController,
+                viewModel = recordViewModel,
+                quizViewModel = oxQuizViewModel
+            )
+        }
 //
 //        composable("record/quiz/short") { backStackEntry ->
 //            val previousEntry = navController.previousBackStackEntry
