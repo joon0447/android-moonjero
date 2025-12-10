@@ -28,10 +28,14 @@ import studio.daily.moonjero.feature.quiz.view.generate.EssayQuizScreen
 import studio.daily.moonjero.feature.quiz.view.generate.MultipleQuizScreen
 import studio.daily.moonjero.feature.quiz.view.generate.OxQuizScreen
 import studio.daily.moonjero.feature.quiz.view.generate.ShortQuizScreen
+import studio.daily.moonjero.feature.quiz.view.record.RecordEssayScreen
 import studio.daily.moonjero.feature.quiz.view.record.RecordMultipleScreen
 import studio.daily.moonjero.feature.quiz.view.record.RecordOxScreen
+import studio.daily.moonjero.feature.quiz.view.record.RecordShortScreen
+import studio.daily.moonjero.feature.quiz.viewmodel.EssayQuizViewModel
 import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
 import studio.daily.moonjero.feature.quiz.viewmodel.OxQuizViewModel
+import studio.daily.moonjero.feature.quiz.viewmodel.ShortQuizViewModel
 import studio.daily.moonjero.feature.record.view.RecordQuizGenerateScreen
 import studio.daily.moonjero.feature.record.view.RecordQuizGeneratingScreen
 import studio.daily.moonjero.feature.record.view.RecordScreen
@@ -132,13 +136,20 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable("quiz/essay") { backStackEntry ->
-            val quizGenerateEntry = remember(backStackEntry) {
-                navController.getBackStackEntry("quiz_generate")
+            val backStack = navController.currentBackStack.collectAsState()
+            val hasQuizGenerate = backStack.value.any { it.destination.route == "quiz_generate" }
+
+            val quizGenerateViewModel: QuizGenerateViewModel = if (hasQuizGenerate) {
+                hiltViewModel(navController.getBackStackEntry("quiz_generate"))
+            } else {
+                hiltViewModel()
             }
-            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
+            val essayQuizViewmodel: EssayQuizViewModel = hiltViewModel(backStackEntry)
+
             EssayQuizScreen(
                 navController = navController,
-                viewModel = quizGenerateViewModel
+                viewModel = quizGenerateViewModel,
+                quizViewModel = essayQuizViewmodel
             )
         }
 
@@ -161,14 +172,21 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable("quiz/short") { backStackEntry ->
-            val quizGenerateEntry = remember(backStackEntry) {
-                navController.getBackStackEntry("quiz_generate")
+            val backStack = navController.currentBackStack.collectAsState()
+            val hasQuizGenerate = backStack.value.any { it.destination.route == "quiz_generate" }
+
+            val quizGenerateViewModel: QuizGenerateViewModel = if (hasQuizGenerate) {
+                hiltViewModel(navController.getBackStackEntry("quiz_generate"))
+            } else {
+                hiltViewModel()
             }
-            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
+
+            val shortQuizViewModel: ShortQuizViewModel = hiltViewModel(backStackEntry)
 
             ShortQuizScreen(
                 navController = navController,
-                viewModel = quizGenerateViewModel
+                viewModel = quizGenerateViewModel,
+                quizViewModel = shortQuizViewModel
             )
         }
 
@@ -245,33 +263,32 @@ fun AppNavHost(navController: NavHostController) {
                 quizViewModel = oxQuizViewModel
             )
         }
-//
-//        composable("record/quiz/short") { backStackEntry ->
-//            val previousEntry = navController.previousBackStackEntry
-//            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
-//                hiltViewModel(previousEntry)
-//            } else {
-//                hiltViewModel()
-//            }
-//
-//            RecordShortAnswerScreen(
-//                navController = navController,
-//                viewmodel = recordViewModel
-//            )
-//        }
-//
-//        composable("record/quiz/essay") { backStackEntry ->
-//            val previousEntry = navController.previousBackStackEntry
-//            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
-//                hiltViewModel(previousEntry)
-//            } else {
-//                hiltViewModel()
-//            }
-//
-//            RecordEssayScreen(
-//                navController = navController,
-//                viewmodel = recordViewModel
-//            )
-//        }
+        composable("record/quiz/short") { backStackEntry ->
+            val previousEntry = navController.previousBackStackEntry
+            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
+                hiltViewModel(previousEntry)
+            } else {
+                hiltViewModel()
+            }
+
+            RecordShortScreen(
+                navController = navController,
+                viewModel = recordViewModel
+            )
+        }
+
+        composable("record/quiz/essay") { backStackEntry ->
+            val previousEntry = navController.previousBackStackEntry
+            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
+                hiltViewModel(previousEntry)
+            } else {
+                hiltViewModel()
+            }
+
+            RecordEssayScreen(
+                navController = navController,
+                viewModel = recordViewModel
+            )
+        }
     }
 }
