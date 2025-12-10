@@ -31,6 +31,7 @@ import studio.daily.moonjero.feature.quiz.view.MultipleQuizScreen
 import studio.daily.moonjero.feature.quiz.view.OxQuizScreen
 import studio.daily.moonjero.feature.quiz.view.ShortQuizScreen
 import studio.daily.moonjero.feature.record.view.RecordQuizGenerateScreen
+import studio.daily.moonjero.feature.record.view.RecordQuizGeneratingScreen
 import studio.daily.moonjero.feature.record.view.RecordScreen
 import studio.daily.moonjero.feature.record.viewmodel.RecordQuizGenerateViewModel
 import studio.daily.moonjero.feature.signup.view.SnsSignUpScreen
@@ -110,10 +111,10 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable("quiz/multiple") { backStackEntry ->
-            val quizGenerateEntry = remember(backStackEntry) {
-                navController.getBackStackEntry("quiz_generate")
-            }
-            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel(quizGenerateEntry)
+//            val quizGenerateEntry = remember(backStackEntry) {
+//                navController.getBackStackEntry("quiz_generate")
+//            }
+            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel()
             MultipleQuizScreen(
                 navController = navController,
                 viewModel = quizGenerateViewModel
@@ -178,6 +179,20 @@ fun AppNavHost(navController: NavHostController) {
             RecordQuizGenerateScreen(
                 navController = navController,
                 viewModel = recordQuizGenerateViewModel
+            )
+        }
+
+        composable("record_quiz_generating") { backStackEntry ->
+            val previousEntry = navController.previousBackStackEntry
+            val quizGenerateViewModel : RecordQuizGenerateViewModel = if(previousEntry != null) {
+                hiltViewModel(previousEntry)
+            } else{
+                hiltViewModel()
+            }
+
+            RecordQuizGeneratingScreen(
+                navController = navController,
+                quizGenerateViewModel = quizGenerateViewModel
             )
         }
     }

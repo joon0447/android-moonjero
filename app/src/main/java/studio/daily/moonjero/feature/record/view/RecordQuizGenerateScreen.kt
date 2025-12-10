@@ -58,7 +58,7 @@ fun RecordQuizGenerateScreen(
                         activity = act,
                         onAdWatched = {
                             showCreditDialog = false
-
+                            navController.navigate("record_quiz_generating")
                         },
                         onAdFailed = {
                             Toast.makeText(
@@ -91,6 +91,7 @@ fun RecordQuizGenerateScreen(
                             showCreditDialog = true
                         } else {
                             viewModel.decreaseCredit()
+                            navController.navigate("record_quiz_generating")
                         }
                     }
                     viewModel.nextPage()
