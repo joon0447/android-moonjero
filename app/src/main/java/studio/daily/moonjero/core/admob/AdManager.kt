@@ -51,6 +51,8 @@ class AdManager @Inject constructor(
                 override fun onAdLoaded(ad: RewardedAd) {
                     Log.d("AdManager", "RewardedAd")
                     rewardedAd = ad
+                    isLoading = false
+                    onAdLoaded()
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
