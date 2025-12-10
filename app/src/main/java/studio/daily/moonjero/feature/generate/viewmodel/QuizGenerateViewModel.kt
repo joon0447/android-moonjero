@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.play.integrity.internal.ac
 import com.google.api.Context
+import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,10 +18,14 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
+import studio.daily.moonjero.core.datastore.QuizRecordDataStore
 import studio.daily.moonjero.core.datastore.model.ExtractionRecord
+import studio.daily.moonjero.core.datastore.model.QuizRecord
 import studio.daily.moonjero.core.network.quiz.dto.essay.EssayResponse
 import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
 import studio.daily.moonjero.core.network.quiz.dto.ox.OxQuizResponse
@@ -30,6 +35,7 @@ import studio.daily.moonjero.core.network.text.repository.TextExtractionReposito
 import studio.daily.moonjero.core.user.UserRepository
 import studio.daily.moonjero.feature.generate.model.QuizGenerateUiState
 import studio.daily.moonjero.feature.home.model.FileInfo
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.io.path.createTempFile
 
@@ -39,7 +45,8 @@ class QuizGenerateViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val adManager: AdManager
 ) : ViewModel() {
-
+    @Inject lateinit var quizRecordDataStore: QuizRecordDataStore
+    private val gson = Gson()
     private val _uiState = MutableStateFlow(QuizGenerateUiState())
     val uiState: StateFlow<QuizGenerateUiState> = _uiState.asStateFlow()
 
@@ -151,8 +158,11 @@ class QuizGenerateViewModel @Inject constructor(
                             difficulty = difficultyPrompt,
                             maxQuestions = uiState.value.maxQuestion
                         )
-                        result.onSuccess { _multipleQuizData.value = it }
-                        result
+                        result.onSuccess { quizData ->
+                            _multipleQuizData.value = quizData
+                            saveQuizRecord(quizData)
+                        }
+                        handleResult(result)
                     }
                     "OX" ->{
                         val result = quizRepository.generateOxQuiz(
@@ -160,8 +170,11 @@ class QuizGenerateViewModel @Inject constructor(
                             difficulty = difficultyPrompt,
                             maxQuestions = uiState.value.maxQuestion
                         )
-                        result.onSuccess { _oxQuizData.value = it }
-                        result
+                        result.onSuccess { quizData ->
+                            _oxQuizData.value = quizData
+                            saveQuizRecord(quizData)
+                        }
+                        handleResult(result)
                     }
                     "단답식" -> {
                         val result = quizRepository.generateShortQuiz(
@@ -169,8 +182,11 @@ class QuizGenerateViewModel @Inject constructor(
                             difficulty = difficultyPrompt,
                             maxQuestions = uiState.value.maxQuestion
                         )
-                        result.onSuccess { _shortQuizData.value = it }
-                        result
+                        result.onSuccess { quizData ->
+                            _shortQuizData.value = quizData
+                            saveQuizRecord(quizData)
+                        }
+                        handleResult(result)
                     }
                     "서술형" -> {
                         val result = quizRepository.generateEssayQuiz(
@@ -178,8 +194,11 @@ class QuizGenerateViewModel @Inject constructor(
                             difficulty = difficultyPrompt,
                             maxQuestions = uiState.value.maxQuestion
                         )
-                        result.onSuccess { _essayQuizData.value = it }
-                        result
+                        result.onSuccess { quizData ->
+                            _essayQuizData.value = quizData
+                            saveQuizRecord(quizData)
+                        }
+                        handleResult(result)
                     }
                     else -> {
                         _uiState.update {
@@ -188,28 +207,7 @@ class QuizGenerateViewModel @Inject constructor(
                                 error = "지원하지 않는 문제 유형입니다."
                             )
                         }
-
-                        return@launch
                     }
-                }
-
-                result.onSuccess { result ->
-                    _uiState.update {
-                        it.copy(
-                            isGenerating = false,
-                            isSuccess = true
-                        )
-                    }
-                    Log.d("QuizGenerateViewModel", "Quiz generated successfully")
-                    Log.d("QuizGenerateViewModel", result.toString())
-                }.onFailure { exception ->
-                    _uiState.update {
-                        it.copy(
-                            isGenerating = false,
-                            error = exception.message ?: "퀴즈 생성 실패"
-                        )
-                    }
-                    Log.e("QuizGenerateViewModel", "Quiz generation failed", exception)
                 }
             } catch (e: Exception) {
                 _uiState.update {
@@ -267,5 +265,50 @@ class QuizGenerateViewModel @Inject constructor(
                 adManager.loadRewardedAd()
             }
         )
+    }
+
+    // 결과 처리 헬퍼 함수
+    private fun handleResult(result: Result<*>) {
+        result.onSuccess {
+            _uiState.update {
+                it.copy(
+                    isGenerating = false,
+                    isSuccess = true
+                )
+            }
+            Log.d("QuizGenerateViewModel", "Quiz generated successfully")
+        }.onFailure { exception ->
+            _uiState.update {
+                it.copy(
+                    isGenerating = false,
+                    error = exception.message ?: "퀴즈 생성 실패"
+                )
+            }
+            Log.e("QuizGenerateViewModel", "Quiz generation failed", exception)
+        }
+    }
+
+    // 퀴즈 저장 함수 (inline reified로 타입 안전하게)
+    private inline fun <reified T> saveQuizRecord(quizData: T) {
+        viewModelScope.launch {
+            try {
+                val quizDataJson = gson.toJson(quizData)  // Gson 사용
+
+                val quizRecord = QuizRecord(
+                    id = UUID.randomUUID().toString(),
+                    questionType = uiState.value.questionType,
+                    difficulty = uiState.value.difficulty,
+                    questionCount = uiState.value.maxQuestion,
+                    quizDataJson = quizDataJson,
+                    createdAt = System.currentTimeMillis(),
+                    fileName = uiState.value.fileInfo?.name
+                )
+
+                quizRecordDataStore.saveQuizRecord(quizRecord)
+                Log.d("QuizGenerateViewModel", "Quiz record saved: ${quizRecord.id}")
+            } catch (e: Exception) {
+                Log.e("QuizGenerateViewModel", "Failed to save quiz record", e)
+            }
+        }
     }
 }
