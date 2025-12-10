@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
+import studio.daily.moonjero.core.datastore.model.ExtractionRecord
 import studio.daily.moonjero.core.util.FileUtils
 import studio.daily.moonjero.feature.home.model.FileInfo
 import studio.daily.moonjero.ui.theme.Gray
@@ -35,7 +36,8 @@ import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
 fun QuizHeader(
-    fileInfo: FileInfo?
+    fileInfo: FileInfo? = null,
+    record: ExtractionRecord? = null
 ) {
     Column(
         modifier = Modifier
@@ -77,8 +79,12 @@ fun QuizHeader(
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    val name = fileInfo?.name ?: record?.fileName ?: ""
+                    val size = fileInfo?.size ?: record?.fileSize ?: 0L
+                    val pageCount = fileInfo?.pageCount ?: record?.pageCount ?: 0
+
                     Text(
-                        text = fileInfo!!.name,
+                        text = name,
                         fontSize = 14.sp,
                         fontFamily = Pretendard,
                         color = Color.Black,
@@ -88,14 +94,14 @@ fun QuizHeader(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = FileUtils.formatFileSize(fileInfo!!.size),
+                            text = FileUtils.formatFileSize(size),
                             fontSize = 12.sp,
                             fontFamily = Pretendard,
                             color = Gray,
                             fontWeight = FontWeight.Normal
                         )
                         Text(
-                            text = "${fileInfo.pageCount} 페이지",
+                            text = "$pageCount 페이지",
                             fontSize = 12.sp,
                             fontFamily = Pretendard,
                             color = Gray,

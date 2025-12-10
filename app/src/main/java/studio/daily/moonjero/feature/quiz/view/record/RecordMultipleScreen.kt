@@ -1,10 +1,11 @@
-package studio.daily.moonjero.feature.quiz.view
+package studio.daily.moonjero.feature.quiz.view.record
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,26 +18,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
 import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
-import studio.daily.moonjero.feature.quiz.view.component.button.EssayAndShortQuizBottomBar
-import studio.daily.moonjero.feature.quiz.view.component.card.EssayQuizCard
-import studio.daily.moonjero.feature.quiz.view.component.explanation.EssayQuizExplanation
-import studio.daily.moonjero.feature.quiz.viewmodel.EssayQuizViewModel
+import studio.daily.moonjero.feature.quiz.view.component.button.MultipleQuizBottomBar
+import studio.daily.moonjero.feature.quiz.view.component.card.MultipleQuizCard
+import studio.daily.moonjero.feature.quiz.view.component.explanation.QuizExplanation
+import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
+import studio.daily.moonjero.feature.record.viewmodel.RecordQuizGenerateViewModel
 
 @Composable
-fun EssayQuizScreen(
+fun RecordMultipleScreen(
     navController: NavHostController,
-    viewModel: QuizGenerateViewModel,
-    quizViewModel: EssayQuizViewModel = hiltViewModel()
+    viewmodel: RecordQuizGenerateViewModel,
+    quizViewModel: MultipleQuizViewModel = hiltViewModel()
 ) {
-    val quizData by viewModel.essayQuizData.collectAsState()
-    val uiState by quizViewModel.uiState.collectAsState()
-    val fileState by viewModel.uiState.collectAsState()
-
+    val quizData by viewmodel.multipleQuizData.collectAsState()
+    val quizUiState by quizViewModel.uiState.collectAsState()
+    val uiState by viewmodel.uiState.collectAsState()
     val currentQuizData by quizViewModel.quizData.collectAsState()
 
     LaunchedEffect(quizData) {
@@ -45,7 +46,7 @@ fun EssayQuizScreen(
         }
     }
 
-    val currentQuestion = currentQuizData?.questions?.getOrNull(uiState.currentQuestionIndex)
+    val currentQuestion = currentQuizData?.questions?.getOrNull(quizUiState.currentQuestionIndex)
     Scaffold(
         topBar = {
             QuizAppBar(
@@ -57,11 +58,11 @@ fun EssayQuizScreen(
             )
         },
         bottomBar = {
-            EssayAndShortQuizBottomBar(
-                isAnswerChecked = uiState.isAnswerChecked,
-                userAnswer = uiState.userAnswer,
+            MultipleQuizBottomBar(
+                isAnswerChecked = quizUiState.isAnswerChecked,
+                selectedAnswer = quizUiState.selectedAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
-                isFirstQuestion = uiState.currentQuestionIndex == 0,
+                isFirstQuestion = quizUiState.currentQuestionIndex == 0,
                 onCheckAnswer = { quizViewModel.checkAnswer() },
                 onNext = { quizViewModel.nextQuestion() },
                 onComplete = {
@@ -71,7 +72,9 @@ fun EssayQuizScreen(
                 },
                 onPrev = { quizViewModel.previousQuestion() }
             )
-        }
+        },
+        modifier = Modifier
+            .navigationBarsPadding()
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -82,25 +85,24 @@ fun EssayQuizScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Spacer(modifier = Modifier.height(24.dp))
-            QuizHeader(fileState.fileInfo)
+            QuizHeader(record = uiState.record)
             Spacer(modifier = Modifier.height(32.dp))
             QuizProgressIndicator(
-                currentQuestion = uiState.currentQuestionIndex + 1,
+                currentQuestion = quizUiState.currentQuestionIndex + 1,
                 totalQuestions = quizViewModel.getTotalQuestions()
             )
             Spacer(modifier = Modifier.height(24.dp))
             if (currentQuestion != null) {
-                EssayQuizCard(
+                MultipleQuizCard(
                     currentQuestion = currentQuestion,
-                    uiState = uiState,
-                    onAnswerChange = { answer ->
-                        quizViewModel.updateAnswer(answer)
-                    }
+                    uiState = quizUiState,
+                    quizViewModel = quizViewModel,
                 )
-                if(uiState.isAnswerChecked) {
+                if(quizUiState.isAnswerChecked) {
                     Spacer(modifier = Modifier.height(32.dp))
-                    EssayQuizExplanation(
-                        answer = currentQuestion.answer
+                    QuizExplanation(
+                        explanation = currentQuestion.explanation,
+                        isCorrect = quizUiState.isCorrect
                     )
                 }
             }

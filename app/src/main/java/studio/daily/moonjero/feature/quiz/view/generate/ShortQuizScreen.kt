@@ -1,12 +1,10 @@
-package studio.daily.moonjero.feature.quiz.view
+package studio.daily.moonjero.feature.quiz.view.generate
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,20 +20,20 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
-import studio.daily.moonjero.feature.quiz.view.component.button.MultipleQuizBottomBar
-import studio.daily.moonjero.feature.quiz.view.component.card.MultipleQuizCard
-import studio.daily.moonjero.feature.quiz.view.component.explanation.QuizExplanation
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
 import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
-import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
+import studio.daily.moonjero.feature.quiz.view.component.button.EssayAndShortQuizBottomBar
+import studio.daily.moonjero.feature.quiz.view.component.card.ShortQuizCard
+import studio.daily.moonjero.feature.quiz.view.component.explanation.QuizExplanation
+import studio.daily.moonjero.feature.quiz.viewmodel.ShortQuizViewModel
 
 @Composable
-fun MultipleQuizScreen(
+fun ShortQuizScreen(
     navController: NavHostController,
     viewModel: QuizGenerateViewModel,
-    quizViewModel: MultipleQuizViewModel = hiltViewModel()
+    quizViewModel: ShortQuizViewModel = hiltViewModel()
 ) {
-    val quizData by viewModel.multipleQuizData.collectAsState()
+    val quizData by viewModel.shortQuizData.collectAsState()
     val uiState by quizViewModel.uiState.collectAsState()
     val fileState by viewModel.uiState.collectAsState()
 
@@ -43,13 +41,12 @@ fun MultipleQuizScreen(
 
     LaunchedEffect(quizData) {
         quizData?.let { data ->
-            Log.d("MultipleQuizScreen", "quizData updated: $data")
             quizViewModel.setQuizData(data)
         }
     }
 
     val currentQuestion = currentQuizData?.questions?.getOrNull(uiState.currentQuestionIndex)
-    Log.d("MultipleQuizScreen", "currentQuestion: $currentQuestion")
+
     Scaffold(
         topBar = {
             QuizAppBar(
@@ -61,9 +58,9 @@ fun MultipleQuizScreen(
             )
         },
         bottomBar = {
-            MultipleQuizBottomBar(
+            EssayAndShortQuizBottomBar(
                 isAnswerChecked = uiState.isAnswerChecked,
-                selectedAnswer = uiState.selectedAnswer,
+                userAnswer = uiState.userAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
                 isFirstQuestion = uiState.currentQuestionIndex == 0,
                 onCheckAnswer = { quizViewModel.checkAnswer() },
@@ -75,9 +72,7 @@ fun MultipleQuizScreen(
                 },
                 onPrev = { quizViewModel.previousQuestion() }
             )
-        },
-        modifier = Modifier
-            .navigationBarsPadding()
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -96,10 +91,12 @@ fun MultipleQuizScreen(
             )
             Spacer(modifier = Modifier.height(24.dp))
             if (currentQuestion != null) {
-                MultipleQuizCard(
+                ShortQuizCard(
                     currentQuestion = currentQuestion,
                     uiState = uiState,
-                    quizViewModel = quizViewModel,
+                    onAnswerChange = { answer ->
+                        quizViewModel.updateAnswer(answer)
+                    }
                 )
                 if(uiState.isAnswerChecked) {
                     Spacer(modifier = Modifier.height(32.dp))

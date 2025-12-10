@@ -30,10 +30,10 @@ fun RecordQuizGeneratingScreen(
         if (uiState.isSuccess) {
             Log.d("RecordQuizGeneratingScreen", "생성 완료")
             val route = when (uiState.questionType) {
-                "객관식" -> "quiz/multiple"
-                "OX" -> "quiz/ox"
-                "단답식" -> "quiz/short"
-                "서술형" -> "quiz/essay"
+                "객관식" -> "record/quiz/multiple"
+                "OX" -> "record/quiz/ox"
+                "단답식" -> "record/quiz/short"
+                "서술형" -> "record/quiz/essay"
                 else -> "home"
             }
 

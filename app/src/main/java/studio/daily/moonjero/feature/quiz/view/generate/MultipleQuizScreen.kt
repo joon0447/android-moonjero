@@ -1,10 +1,12 @@
-package studio.daily.moonjero.feature.quiz.view
+package studio.daily.moonjero.feature.quiz.view.generate
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,19 +23,19 @@ import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
-import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
-import studio.daily.moonjero.feature.quiz.view.component.button.EssayAndShortQuizBottomBar
-import studio.daily.moonjero.feature.quiz.view.component.card.ShortQuizCard
+import studio.daily.moonjero.feature.quiz.view.component.button.MultipleQuizBottomBar
+import studio.daily.moonjero.feature.quiz.view.component.card.MultipleQuizCard
 import studio.daily.moonjero.feature.quiz.view.component.explanation.QuizExplanation
-import studio.daily.moonjero.feature.quiz.viewmodel.ShortQuizViewModel
+import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
+import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
 
 @Composable
-fun ShortQuizScreen(
+fun MultipleQuizScreen(
     navController: NavHostController,
     viewModel: QuizGenerateViewModel,
-    quizViewModel: ShortQuizViewModel = hiltViewModel()
+    quizViewModel: MultipleQuizViewModel = hiltViewModel()
 ) {
-    val quizData by viewModel.shortQuizData.collectAsState()
+    val quizData by viewModel.multipleQuizData.collectAsState()
     val uiState by quizViewModel.uiState.collectAsState()
     val fileState by viewModel.uiState.collectAsState()
 
@@ -41,12 +43,13 @@ fun ShortQuizScreen(
 
     LaunchedEffect(quizData) {
         quizData?.let { data ->
+            Log.d("MultipleQuizScreen", "quizData updated: $data")
             quizViewModel.setQuizData(data)
         }
     }
 
     val currentQuestion = currentQuizData?.questions?.getOrNull(uiState.currentQuestionIndex)
-
+    Log.d("MultipleQuizScreen", "currentQuestion: $currentQuestion")
     Scaffold(
         topBar = {
             QuizAppBar(
@@ -58,9 +61,9 @@ fun ShortQuizScreen(
             )
         },
         bottomBar = {
-            EssayAndShortQuizBottomBar(
+            MultipleQuizBottomBar(
                 isAnswerChecked = uiState.isAnswerChecked,
-                userAnswer = uiState.userAnswer,
+                selectedAnswer = uiState.selectedAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
                 isFirstQuestion = uiState.currentQuestionIndex == 0,
                 onCheckAnswer = { quizViewModel.checkAnswer() },
@@ -72,7 +75,9 @@ fun ShortQuizScreen(
                 },
                 onPrev = { quizViewModel.previousQuestion() }
             )
-        }
+        },
+        modifier = Modifier
+            .navigationBarsPadding()
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -83,7 +88,8 @@ fun ShortQuizScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Spacer(modifier = Modifier.height(24.dp))
-            QuizHeader(fileState.fileInfo)
+            QuizHeader(
+                fileInfo = fileState.fileInfo)
             Spacer(modifier = Modifier.height(32.dp))
             QuizProgressIndicator(
                 currentQuestion = uiState.currentQuestionIndex + 1,
@@ -91,12 +97,10 @@ fun ShortQuizScreen(
             )
             Spacer(modifier = Modifier.height(24.dp))
             if (currentQuestion != null) {
-                ShortQuizCard(
+                MultipleQuizCard(
                     currentQuestion = currentQuestion,
                     uiState = uiState,
-                    onAnswerChange = { answer ->
-                        quizViewModel.updateAnswer(answer)
-                    }
+                    quizViewModel = quizViewModel,
                 )
                 if(uiState.isAnswerChecked) {
                     Spacer(modifier = Modifier.height(32.dp))

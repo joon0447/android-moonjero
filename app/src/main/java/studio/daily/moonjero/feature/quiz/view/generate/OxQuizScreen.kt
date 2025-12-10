@@ -1,4 +1,4 @@
-package studio.daily.moonjero.feature.quiz.view
+package studio.daily.moonjero.feature.quiz.view.generate
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -23,7 +23,6 @@ import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
 import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
-import studio.daily.moonjero.feature.quiz.view.component.button.MultipleQuizBottomBar
 import studio.daily.moonjero.feature.quiz.view.component.button.OxQuizBottomBar
 import studio.daily.moonjero.feature.quiz.view.component.card.OxQuizCard
 import studio.daily.moonjero.feature.quiz.view.component.explanation.QuizExplanation

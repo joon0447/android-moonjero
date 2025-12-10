@@ -1,6 +1,6 @@
 package studio.daily.moonjero.ui.navigation
 
-import android.net.Uri
+import android.util.Log
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,7 +9,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -22,14 +21,15 @@ import studio.daily.moonjero.feature.email.view.EmailScreen
 import studio.daily.moonjero.feature.generate.view.QuizGenerateScreen
 import studio.daily.moonjero.feature.generate.view.QuizGeneratingScreen
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
-import studio.daily.moonjero.feature.generate.viewmodel.TextExtractionViewModel
 import studio.daily.moonjero.feature.home.view.HomeScreen
 import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 import studio.daily.moonjero.feature.mypage.view.MyPageScreen
-import studio.daily.moonjero.feature.quiz.view.EssayQuizScreen
-import studio.daily.moonjero.feature.quiz.view.MultipleQuizScreen
-import studio.daily.moonjero.feature.quiz.view.OxQuizScreen
-import studio.daily.moonjero.feature.quiz.view.ShortQuizScreen
+import studio.daily.moonjero.feature.quiz.view.generate.EssayQuizScreen
+import studio.daily.moonjero.feature.quiz.view.generate.MultipleQuizScreen
+import studio.daily.moonjero.feature.quiz.view.generate.OxQuizScreen
+import studio.daily.moonjero.feature.quiz.view.generate.ShortQuizScreen
+import studio.daily.moonjero.feature.quiz.view.record.RecordMultipleScreen
+import studio.daily.moonjero.feature.quiz.viewmodel.MultipleQuizViewModel
 import studio.daily.moonjero.feature.record.view.RecordQuizGenerateScreen
 import studio.daily.moonjero.feature.record.view.RecordQuizGeneratingScreen
 import studio.daily.moonjero.feature.record.view.RecordScreen
@@ -111,13 +111,21 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable("quiz/multiple") { backStackEntry ->
-//            val quizGenerateEntry = remember(backStackEntry) {
-//                navController.getBackStackEntry("quiz_generate")
-//            }
-            val quizGenerateViewModel: QuizGenerateViewModel = hiltViewModel()
+            val backStack = navController.currentBackStack.collectAsState()
+            val hasQuizGenerate = backStack.value.any { it.destination.route == "quiz_generate" }
+
+            val quizGenerateViewModel: QuizGenerateViewModel = if (hasQuizGenerate) {
+                hiltViewModel(navController.getBackStackEntry("quiz_generate"))
+            } else {
+                hiltViewModel()
+            }
+
+            val multipleQuizViewModel: MultipleQuizViewModel = hiltViewModel(backStackEntry)
+
             MultipleQuizScreen(
                 navController = navController,
-                viewModel = quizGenerateViewModel
+                viewModel = quizGenerateViewModel,
+                quizViewModel = multipleQuizViewModel
             )
         }
 
@@ -195,5 +203,65 @@ fun AppNavHost(navController: NavHostController) {
                 quizGenerateViewModel = quizGenerateViewModel
             )
         }
+
+        composable("record/quiz/multiple") { backStackEntry ->
+            val previousEntry = navController.previousBackStackEntry
+
+            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
+                hiltViewModel(previousEntry)
+            } else {
+                hiltViewModel()
+            }
+
+            val multipleQuizViewModel: MultipleQuizViewModel = hiltViewModel(backStackEntry)
+
+            RecordMultipleScreen(
+                navController = navController,
+                viewmodel = recordViewModel,
+                quizViewModel = multipleQuizViewModel
+            )
+        }
+
+//        composable("record/quiz/ox") { backStackEntry ->
+//            val previousEntry = navController.previousBackStackEntry
+//            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
+//                hiltViewModel(previousEntry)
+//            } else {
+//                hiltViewModel()
+//            }
+//
+//            RecordOxScreen(
+//                navController = navController,
+//                viewmodel = recordViewModel
+//            )
+//        }
+//
+//        composable("record/quiz/short") { backStackEntry ->
+//            val previousEntry = navController.previousBackStackEntry
+//            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
+//                hiltViewModel(previousEntry)
+//            } else {
+//                hiltViewModel()
+//            }
+//
+//            RecordShortAnswerScreen(
+//                navController = navController,
+//                viewmodel = recordViewModel
+//            )
+//        }
+//
+//        composable("record/quiz/essay") { backStackEntry ->
+//            val previousEntry = navController.previousBackStackEntry
+//            val recordViewModel: RecordQuizGenerateViewModel = if (previousEntry != null) {
+//                hiltViewModel(previousEntry)
+//            } else {
+//                hiltViewModel()
+//            }
+//
+//            RecordEssayScreen(
+//                navController = navController,
+//                viewmodel = recordViewModel
+//            )
+//        }
     }
 }
