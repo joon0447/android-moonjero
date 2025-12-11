@@ -12,6 +12,6 @@ enum class BottomNavItem(
     @DrawableRes val icon: Int
 ) {
     HOME("home", "홈", R.drawable.home_icon),
-    RECORD("record", "기록", R.drawable.clipboard_icon),
+    RECORD("record", "보관함", R.drawable.clipboard_icon),
     SHOP("shop", "상점", R.drawable.shop_icon)
 }

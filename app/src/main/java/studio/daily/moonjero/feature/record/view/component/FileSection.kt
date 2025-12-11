@@ -20,12 +20,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -53,6 +56,64 @@ fun FileSection(
     uiState: RecordUiState,
     viewModel: RecordViewModel
 ) {
+    if(uiState.showDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.hideDeleteDialog() },
+            title = {
+                Text(
+                    text = stringResource(R.string.record_file_delete_dialog_title),
+                    fontFamily = Pretendard,
+                    fontSize = 18.sp,
+                    textAlign = TextAlign.Center,
+                    color = Color.Black,
+                    modifier = Modifier.fillMaxWidth(),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.record_file_delete_dialog_description),
+                    fontFamily = Pretendard,
+                    fontSize = 16.sp,
+                    color = Gray,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Normal
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        uiState.recordToDelete?.let { recordId ->
+                            viewModel.deleteFileRecord(recordId)
+                        }
+                        viewModel.hideDeleteDialog()
+                    }
+                ) {
+                    Text(
+                        text = "삭제",
+                        fontFamily = Pretendard,
+                        color = Color.Red,
+                        fontSize = 14.sp
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { viewModel.hideDeleteDialog() }
+                ) {
+                    Text(
+                        text = "취소",
+                        fontFamily = Pretendard,
+                        color = Gray,
+                        fontSize = 14.sp
+                    )
+                }
+            },
+            shape = RoundedCornerShape(12.dp)
+        )
+    }
+
     if (uiState.fileRecords.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -73,7 +134,7 @@ fun FileSection(
             items(uiState.fileRecords) { record ->
                 FileRecordItem(
                     record = record,
-                    onDelete = { viewModel.deleteFileRecord(record.id) },
+                    onDelete = { viewModel.showDeleteDialog(record.id) },
                     onClick = {
                         navController.navigate("record_quiz_generate/${record.id}")
                     }

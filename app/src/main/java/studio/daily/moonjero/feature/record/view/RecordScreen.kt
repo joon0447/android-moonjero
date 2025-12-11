@@ -94,7 +94,8 @@ fun RecordScreen(
             QuizSection(
                 navController = navController,
                 quizRecords = uiState.quizRecords,
-                onDelete = { viewModel.deleteQuizRecord(it)}
+                uiState = uiState,
+                viewModel = viewModel
             )
         }
     }

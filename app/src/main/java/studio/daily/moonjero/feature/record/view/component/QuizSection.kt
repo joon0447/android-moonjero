@@ -20,10 +20,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -31,12 +33,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.datastore.model.QuizRecord
+import studio.daily.moonjero.feature.record.model.RecordUiState
+import studio.daily.moonjero.feature.record.viewmodel.RecordViewModel
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Gray80
 import studio.daily.moonjero.ui.theme.Gray90
@@ -48,9 +54,68 @@ import java.util.Locale
 @Composable
 fun QuizSection(
     quizRecords: List<QuizRecord>,
+    uiState: RecordUiState,
+    viewModel: RecordViewModel,
     navController: NavHostController,
-    onDelete: (String) -> Unit
 ) {
+    if(uiState.showDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.hideDeleteDialog() },
+            title = {
+                Text(
+                    text = stringResource(R.string.record_file_delete_dialog_title),
+                    fontFamily = Pretendard,
+                    fontSize = 18.sp,
+                    textAlign = TextAlign.Center,
+                    color = Color.Black,
+                    modifier = Modifier.fillMaxWidth(),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.record_file_delete_dialog_description),
+                    fontFamily = Pretendard,
+                    fontSize = 16.sp,
+                    color = Gray,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Normal
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        uiState.recordToDelete?.let { recordId ->
+                            viewModel.deleteQuizRecord(recordId)
+                        }
+                        viewModel.hideDeleteDialog()
+                    }
+                ) {
+                    Text(
+                        text = "삭제",
+                        fontFamily = Pretendard,
+                        color = Color.Red,
+                        fontSize = 14.sp
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { viewModel.hideDeleteDialog() }
+                ) {
+                    Text(
+                        text = "취소",
+                        fontFamily = Pretendard,
+                        color = Gray,
+                        fontSize = 14.sp
+                    )
+                }
+            },
+            shape = RoundedCornerShape(12.dp)
+        )
+    }
+
     if(quizRecords.isEmpty()) {
         EmptyQuizState()
     } else {
@@ -61,7 +126,7 @@ fun QuizSection(
             items(quizRecords) { record ->
                 QuizRecordItem(
                     record = record,
-                    onDelete = { onDelete(record.id) },
+                    onDelete = { viewModel.showDeleteDialog(record.id) },
                     onClick = {
                         navController.navigate("saved_quiz/${record.id}")
                     }

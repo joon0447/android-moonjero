@@ -7,6 +7,8 @@ data class RecordUiState(
     val selectedTab: RecordTab = RecordTab.FILE,
     val fileRecords: List<ExtractionRecord> = emptyList(),
     val quizRecords: List<QuizRecord> = emptyList(),
+    val showDialog: Boolean = false,
+    val recordToDelete: String? = null,
     val isLoading: Boolean = false,
     val error: String? = null
 )

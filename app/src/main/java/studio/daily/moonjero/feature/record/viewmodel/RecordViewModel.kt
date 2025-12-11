@@ -86,6 +86,24 @@ class RecordViewModel @Inject constructor(
         }
     }
 
+    fun showDeleteDialog(recordId: String) {
+        _uiState.update {
+            it.copy(
+                showDialog =  true,
+                recordToDelete = recordId
+            )
+        }
+    }
+
+    fun hideDeleteDialog() {
+        _uiState.update {
+            it.copy(
+                showDialog = false,
+                recordToDelete = null
+            )
+        }
+    }
+
     fun clearAllFileRecords() {
         viewModelScope.launch {
             try {
