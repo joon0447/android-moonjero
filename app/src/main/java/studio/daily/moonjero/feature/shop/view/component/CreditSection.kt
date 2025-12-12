@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
 import studio.daily.moonjero.feature.shop.model.Credit
 import studio.daily.moonjero.ui.theme.Gray
-import studio.daily.moonjero.ui.theme.Gray80
 import studio.daily.moonjero.ui.theme.Gray90
 import studio.daily.moonjero.ui.theme.Pretendard
 
