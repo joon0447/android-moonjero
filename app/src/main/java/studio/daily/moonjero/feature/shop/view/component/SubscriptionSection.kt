@@ -62,7 +62,7 @@ fun SubscriptionSection() {
     val pro = SubscriptionPlan(
         tier = MembershipTier.PRO,
         title = "Pro",
-        price = "₩4,900",
+        price = "₩14,900",
         features = listOf(
             "월 300 크레딧 지급",
             "보관함 DB 저장",

@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import studio.daily.moonjero.R
 import studio.daily.moonjero.feature.shop.model.ShopTab
+import studio.daily.moonjero.feature.shop.view.component.CreditSection
+import studio.daily.moonjero.feature.shop.view.component.ShopFooter
 import studio.daily.moonjero.feature.shop.view.component.ShopHeader
 import studio.daily.moonjero.feature.shop.view.component.SubscriptionSection
 import studio.daily.moonjero.feature.shop.viewmodel.ShopViewModel
@@ -65,9 +67,14 @@ fun ShopScreen(
             if(uiState.selectedTab == ShopTab.SUBSCRIBE) {
                 SubscriptionSection()
             } else {
-
+                CreditSection()
             }
-            Spacer(modifier = Modifier.height(80.dp))
+            Spacer(modifier = Modifier.height(30.dp))
+            ShopFooter(
+                onTerms = {},
+                onPolicy = {}
+            )
+            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }
