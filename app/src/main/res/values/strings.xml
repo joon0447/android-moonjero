@@ -88,5 +88,9 @@
     <string name="record_file_empty">저장된 파일이 없습니다.</string>
     <string name="record_file_delete_dialog_title">파일 삭제</string>
     <string name="record_file_delete_dialog_description">정말 이 파일을 삭제하시겠습니까?</string>
+
+    <string name="shop_subscribe">정기 구독</string>
+    <string name="shop_credit">크레딧</string>
+    <string name="shop_subscribe_button">구독하기</string>
     <string name="firebase_client_id">331169972640-q190s67nokchvdljdlarhve6e6antiqe.apps.googleusercontent.com</string>
 </resources>

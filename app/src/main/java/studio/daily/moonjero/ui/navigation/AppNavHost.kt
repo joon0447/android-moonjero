@@ -41,6 +41,7 @@ import studio.daily.moonjero.feature.record.view.RecordQuizGeneratingScreen
 import studio.daily.moonjero.feature.record.view.RecordScreen
 import studio.daily.moonjero.feature.record.view.quiz.SavedQuizScreen
 import studio.daily.moonjero.feature.record.viewmodel.RecordQuizGenerateViewModel
+import studio.daily.moonjero.feature.shop.view.ShopScreen
 import studio.daily.moonjero.feature.signup.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
 
@@ -304,6 +305,10 @@ fun AppNavHost(navController: NavHostController) {
                 navController = navController,
                 quizId = quizId
             )
+        }
+
+        composable("shop") {
+            ShopScreen()
         }
     }
 }

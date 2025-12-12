@@ -144,7 +144,7 @@ private fun QuizRecordItem(
 ) {
     var icon = painterResource(R.drawable.multiple)
     when(record.questionType) {
-        "단답식" -> icon = painterResource(R.drawable.resource_short)
+        "단답식" -> icon = painterResource(  R.drawable.resource_short)
         "OX" -> icon = painterResource(R.drawable.ox)
         "서술형" -> icon = painterResource(R.drawable.description)
     }
