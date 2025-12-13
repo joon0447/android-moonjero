@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
 import studio.daily.moonjero.core.datastore.QuizRecordDataStore
+import studio.daily.moonjero.core.datastore.model.QuizRecord
 import studio.daily.moonjero.feature.record.model.RecordTab
 import studio.daily.moonjero.feature.record.model.RecordUiState
 import javax.inject.Inject
@@ -34,7 +35,7 @@ class RecordViewModel @Inject constructor(
 
         when (tab) {
             RecordTab.FILE -> loadFileRecords()
-            RecordTab.QUIZ -> {} //TODO : 퀴즈 추가
+            RecordTab.QUIZ -> loadQuizRecords()
         }
     }
 
@@ -66,7 +67,7 @@ class RecordViewModel @Inject constructor(
 
     private fun loadQuizRecords() {
         viewModelScope.launch {
-            quizRecordDataStore.localQuizRecords.collect { records ->
+            quizRecordDataStore.quizRecords.collect { records ->
                 _uiState.update { it.copy(quizRecords = records) }
             }
         }
@@ -120,7 +121,15 @@ class RecordViewModel @Inject constructor(
 
     fun deleteQuizRecord(id: String) {
         viewModelScope.launch {
-            quizRecordDataStore.deleteRecordById(id)
+            try{
+                quizRecordDataStore.deleteRecordById(id)
+                Log.d("RecordViewModel", "Delete quiz: $id")
+            }catch (e: Exception) {
+                _uiState.update {
+                    it.copy(error = "삭제에 실패했습니다.")
+                }
+                Log.e("RecordViewModel", "Failed to delete quiz", e)
+            }
         }
     }
 
