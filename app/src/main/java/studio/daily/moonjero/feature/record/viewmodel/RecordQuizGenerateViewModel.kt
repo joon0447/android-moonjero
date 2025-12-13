@@ -4,6 +4,8 @@ import android.app.Activity
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
+import com.kakao.sdk.common.util.KakaoJson.json
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,9 +14,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
+import studio.daily.moonjero.core.datastore.QuizRecordDataStore
+import studio.daily.moonjero.core.datastore.model.QuizRecord
 import studio.daily.moonjero.core.network.quiz.dto.essay.EssayResponse
 import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
 import studio.daily.moonjero.core.network.quiz.dto.ox.OxQuizResponse
@@ -22,6 +27,7 @@ import studio.daily.moonjero.core.network.quiz.dto.short.ShortQuizResponse
 import studio.daily.moonjero.core.network.quiz.repository.QuizRepository
 import studio.daily.moonjero.core.user.UserRepository
 import studio.daily.moonjero.feature.record.model.RecordQuizGenerateUiState
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,7 +35,8 @@ class RecordQuizGenerateViewModel @Inject constructor(
     private val quizRepository: QuizRepository,
     private val userRepository: UserRepository,
     private val adManager: AdManager,
-    private val extractionRecordDataStore: ExtractionRecordDataStore
+    private val extractionRecordDataStore: ExtractionRecordDataStore,
+    private val quizRecordDataStore: QuizRecordDataStore
 ): ViewModel() {
 
     private val _uiState = MutableStateFlow(RecordQuizGenerateUiState())
@@ -48,6 +55,7 @@ class RecordQuizGenerateViewModel @Inject constructor(
     private val _essayQuizData = MutableStateFlow<EssayResponse?>(null)
     val essayQuizData: StateFlow<EssayResponse?> = _essayQuizData.asStateFlow()
 
+    private val gson = Gson()
 
     init {
         adManager.loadRewardedAd()
@@ -186,7 +194,10 @@ class RecordQuizGenerateViewModel @Inject constructor(
                             difficulty = difficultyPrompt,
                             maxQuestions = uiState.value.maxQuestion
                         )
-                        result.onSuccess { _multipleQuizData.value = it }
+                        result.onSuccess {
+                            _multipleQuizData.value = it
+                            saveMultipleQuizRecord(it)
+                        }
                         result
                     }
                     "OX" ->{
@@ -195,7 +206,10 @@ class RecordQuizGenerateViewModel @Inject constructor(
                             difficulty = difficultyPrompt,
                             maxQuestions = uiState.value.maxQuestion
                         )
-                        result.onSuccess { _oxQuizData.value = it }
+                        result.onSuccess {
+                            _oxQuizData.value = it
+                            saveOxQuizRecord(it)
+                        }
                         result
                     }
                     "단답식" -> {
@@ -204,7 +218,11 @@ class RecordQuizGenerateViewModel @Inject constructor(
                             difficulty = difficultyPrompt,
                             maxQuestions = uiState.value.maxQuestion
                         )
-                        result.onSuccess { _shortQuizData.value = it }
+                        result.onSuccess {
+                            _shortQuizData.value = it
+                            saveShortQuizRecord(it)
+
+                        }
                         result
                     }
                     "서술형" -> {
@@ -213,7 +231,10 @@ class RecordQuizGenerateViewModel @Inject constructor(
                             difficulty = difficultyPrompt,
                             maxQuestions = uiState.value.maxQuestion
                         )
-                        result.onSuccess { _essayQuizData.value = it }
+                        result.onSuccess {
+                            _essayQuizData.value = it
+                            saveEssayQuizRecord(it)
+                        }
                         result
                     }
                     else -> {
@@ -258,5 +279,92 @@ class RecordQuizGenerateViewModel @Inject constructor(
         }
     }
 
+    // 각 타입별 저장 함수
+    private suspend fun saveMultipleQuizRecord(quizData: MultipleQuizResponse) {
+        try {
+            val quizDataJson = gson.toJson(quizData)
 
+            val quizRecord = QuizRecord(
+                id = UUID.randomUUID().toString(),
+                questionType = "객관식",
+                difficulty = uiState.value.difficulty,
+                questionCount = uiState.value.maxQuestion,
+                quizDataJson = quizDataJson,
+                createdAt = System.currentTimeMillis(),
+                fileName = uiState.value.record?.fileName,
+                pageCount = uiState.value.record?.pageCount
+            )
+
+            quizRecordDataStore.saveQuizRecord(quizRecord)
+            Log.d("QuizGenerateViewModel", "Multiple quiz record saved: ${quizRecord.id}")
+        } catch (e: Exception) {
+            Log.e("QuizGenerateViewModel", "Failed to save multiple quiz record", e)
+        }
+    }
+
+    private suspend fun saveOxQuizRecord(quizData: OxQuizResponse) {
+        try {
+            val quizDataJson = gson.toJson(quizData)
+
+            val quizRecord = QuizRecord(
+                id = UUID.randomUUID().toString(),
+                questionType = "OX",
+                difficulty = uiState.value.difficulty,
+                questionCount = uiState.value.maxQuestion,
+                quizDataJson = quizDataJson,
+                createdAt = System.currentTimeMillis(),
+                fileName = uiState.value.record?.fileName,
+                pageCount = uiState.value.record?.pageCount
+            )
+
+            quizRecordDataStore.saveQuizRecord(quizRecord)
+            Log.d("QuizGenerateViewModel", "OX quiz record saved: ${quizRecord.id}")
+        } catch (e: Exception) {
+            Log.e("QuizGenerateViewModel", "Failed to save OX quiz record", e)
+        }
+    }
+
+    private suspend fun saveShortQuizRecord(quizData: ShortQuizResponse) {
+        try {
+            val quizDataJson = gson.toJson(quizData)
+
+            val quizRecord = QuizRecord(
+                id = UUID.randomUUID().toString(),
+                questionType = "단답식",
+                difficulty = uiState.value.difficulty,
+                questionCount = uiState.value.maxQuestion,
+                quizDataJson = quizDataJson,
+                createdAt = System.currentTimeMillis(),
+                fileName = uiState.value.record?.fileName,
+                pageCount = uiState.value.record?.pageCount
+            )
+
+            quizRecordDataStore.saveQuizRecord(quizRecord)
+            Log.d("QuizGenerateViewModel", "Short quiz record saved: ${quizRecord.id}")
+        } catch (e: Exception) {
+            Log.e("QuizGenerateViewModel", "Failed to save short quiz record", e)
+        }
+    }
+
+    private suspend fun saveEssayQuizRecord(quizData: EssayResponse) {
+        try {
+            val quizDataJson = gson.toJson(quizData)
+
+            val quizRecord = QuizRecord(
+                id = UUID.randomUUID().toString(),
+                questionType = "서술형",
+                difficulty = uiState.value.difficulty,
+                questionCount = uiState.value.maxQuestion,
+                quizDataJson = quizDataJson,
+                createdAt = System.currentTimeMillis(),
+                fileName = uiState.value.record?.fileName,
+                pageCount = uiState.value.record?.pageCount
+            )
+
+            quizRecordDataStore.saveQuizRecord(quizRecord)
+            Log.d("QuizGenerateViewModel", "Essay quiz record saved: ${quizRecord.id}")
+        } catch (e: Exception) {
+            Log.e("QuizGenerateViewModel", "Failed to save essay quiz record", e)
+        }
+    }
 }
