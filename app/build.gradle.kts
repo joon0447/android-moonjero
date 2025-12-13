@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    kotlin("plugin.serialization") version "2.2.0"
+    kotlin("plugin.serialization") version "2.0.21"
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
     id("com.google.gms.google-services")
@@ -104,6 +104,7 @@ dependencies {
     implementation("com.kakao.sdk:v2-user:2.23.0")
     implementation("com.google.android.gms:play-services-ads:24.8.0")
     implementation("com.airbnb.android:lottie-compose:6.6.6")
+    implementation("com.android.billingclient:billing-ktx:8.2.0")
     ksp("com.google.dagger:hilt-android-compiler:2.57.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
