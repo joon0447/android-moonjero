@@ -30,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import kotlinx.coroutines.launch
+import studio.daily.moonjero.BuildConfig
 import studio.daily.moonjero.R
 import studio.daily.moonjero.feature.auth.client.GoogleSignInClient
 import studio.daily.moonjero.feature.auth.view.component.Divider
@@ -74,7 +75,7 @@ fun AuthScreen(
 
     val googleIdOption: GetGoogleIdOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(false)
-        .setServerClientId(context.getString(R.string.firebase_client_id))
+        .setServerClientId(BuildConfig.FIREBASE_CLIENT_ID)
         .setAutoSelectEnabled(true)
         .build()
 

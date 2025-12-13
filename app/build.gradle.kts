@@ -37,6 +37,12 @@ android {
             "\"${localProperties.getProperty("KAKAO_NATIVE_APP_KEY")}\""
         )
 
+        buildConfigField(
+            "String",
+            "FIREBASE_CLIENT_ID",
+            "\"${localProperties.getProperty("FIREBASE_CLIENT_ID")}\""
+        )
+
         manifestPlaceholders["KAKAO_NATIVE_APP_KEY"] =
             localProperties.getProperty("KAKAO_NATIVE_APP_KEY") ?: ""
 
