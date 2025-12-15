@@ -1,6 +1,8 @@
 package studio.daily.moonjero.feature.auth.manager
 
+import android.app.Activity
 import android.content.Context
+import android.util.Log
 import com.kakao.sdk.auth.model.OAuthToken
 import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.common.model.ClientErrorCause

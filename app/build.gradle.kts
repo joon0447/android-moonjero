@@ -28,7 +28,7 @@ android {
         applicationId = "studio.daily.moonjero"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 10
         versionName = "1.0.0"
 
         buildConfigField(
@@ -53,13 +53,23 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("/Users/joon/Documents/01_PROJECT/01_MOONJERO/01_APPKEY/key1.jks")
+            storePassword = "soon0447"
+            keyAlias = "key1"
+            keyPassword = "soon0447"
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

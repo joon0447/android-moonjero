@@ -74,6 +74,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun loginWithKakao() {
+        Log.d("AuthViewModel", "카카오 로그인 시작")
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null)}
 
