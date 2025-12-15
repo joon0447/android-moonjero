@@ -29,6 +29,9 @@
 # ============================================
 -keep class com.kakao.sdk.**.model.* { <fields>; }
 
+-keep class studio.daily.moonjero.core.network.auth.model.kakao.KakaoLoginRequest { *; }
+-keep class studio.daily.moonjero.core.network.auth.model.kakao.KaKaoLoginResponse { *; }
+
 # https://github.com/square/okhttp/pull/6792
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.conscrypt.*
@@ -46,6 +49,8 @@
 -keep class com.kakao.sdk.auth.** { *; }
 -keep class com.kakao.sdk.user.** { *; }
 -keep class com.kakao.sdk.common.** { *; }
+
+
 
 # Gson이 사용하는 카카오 SDK 클래스
 -keep class com.kakao.sdk.**.model.** { *; }

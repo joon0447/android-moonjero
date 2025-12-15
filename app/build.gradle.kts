@@ -28,7 +28,7 @@ android {
         applicationId = "studio.daily.moonjero"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
+        versionCode = 14
         versionName = "1.0.0"
 
         buildConfigField(

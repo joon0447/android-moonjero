@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.auth.viewmodel
 
+import android.app.Activity
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -73,13 +74,13 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun loginWithKakao() {
+    fun loginWithKakao(activity: Activity) {
         Log.d("AuthViewModel", "카카오 로그인 시작")
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null)}
 
             try{
-                val accessToken = kakaoAuthManager.loginWithKakao()
+                val accessToken = kakaoAuthManager.loginWithKakao(activity)
 
                 Log.d("AuthViewModel", "카카오 액세스 토큰 : $accessToken")
 
@@ -94,8 +95,19 @@ class AuthViewModel @Inject constructor(
                         email = kakaoUserInfo.email
                     )
                 )
-                Log.d("AuthViewModel", "✅ 백엔드 응답 - Custom Token: ${response.customToken.take(20)}...")
-                Log.d("AuthViewModel", "✅ 등록 여부: ${response.isRegistered}")
+                Log.d("AuthViewModel", "========================================")
+                Log.d("AuthViewModel", "백엔드 응답 받음")
+                Log.d("AuthViewModel", "customToken: ${response.customToken.take(20)}...")
+                Log.d("AuthViewModel", "isRegistered: ${response.isRegistered}")
+                Log.d("AuthViewModel", "isRegistered 타입: ${response.isRegistered::class.java.simpleName}")
+                Log.d("AuthViewModel", "응답 객체: $response")
+                Log.d("AuthViewModel", "========================================")
+
+                if (response.isRegistered) {
+                    Log.d("AuthViewModel", "✅ 조건 체크: 등록된 사용자")
+                } else {
+                    Log.d("AuthViewModel", "⚠️ 조건 체크: 미등록 사용자")
+                }
 
                 val firebaseUid = authRepository.loginWithCustomToken(response.customToken)
                 Log.d("AuthViewModel", "✅ Firebase UID: $firebaseUid")
@@ -114,6 +126,7 @@ class AuthViewModel @Inject constructor(
 
                 Log.d("AuthViewModel", "✅ 카카오 로그인 완료!")
             } catch (e: Exception) {
+                Log.e("AuthViewModel", "실패", e)
                 _uiState.update {
                     it.copy(
                         isLoading = false,

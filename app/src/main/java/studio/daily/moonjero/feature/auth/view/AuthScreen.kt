@@ -124,7 +124,7 @@ fun AuthScreen(
                 KakaoLogin(
                     onClick = {
                         Log.d("AuthScreen", "카카오 로그인 하자!!")
-                        viewModel.loginWithKakao()
+                        viewModel.loginWithKakao(activity)
                     }
                 )
                 Divider()

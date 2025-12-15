@@ -23,34 +23,48 @@ data class KakaoUserInfo(
 class KakaoAuthManager @Inject constructor(
     @ApplicationContext private val context: Context
 ){
-    suspend fun loginWithKakao(): String = suspendCancellableCoroutine { continuation ->
+    suspend fun loginWithKakao(activity: Activity): String = suspendCancellableCoroutine { continuation ->
+        Log.d("KakaoAuth", "🔵 loginWithKakao 시작")
+        Log.d("KakaoAuth", "Activity: ${activity.javaClass.simpleName}")
+
         val callback: (OAuthToken?, Throwable?) -> Unit = { token, error ->
             when {
                 error != null -> {
+                    Log.e("KakaoAuth", "❌ 로그인 실패: ${error.message}", error)
                     continuation.resumeWithException(error)
                 }
                 token != null -> {
+                    Log.d("KakaoAuth", "✅ 로그인 성공")
                     continuation.resume(token.accessToken)
                 }
                 else -> {
+                    Log.e("KakaoAuth", "❌ 알 수 없는 오류")
                     continuation.resumeWithException(Exception("Unknown error"))
                 }
             }
         }
 
-        if(UserApiClient.instance.isKakaoTalkLoginAvailable(context)) {
-            UserApiClient.instance.loginWithKakaoTalk(context) {token, error ->
+        if(UserApiClient.instance.isKakaoTalkLoginAvailable(activity)) {
+            Log.d("KakaoAuth", "🔵 카카오톡 앱으로 로그인 시도")
+            UserApiClient.instance.loginWithKakaoTalk(activity) {token, error ->
                 if(error != null) {
                     if(error is ClientError && error.reason == ClientErrorCause.Cancelled) {
+                        Log.d("KakaoAuth", "⚠️ 사용자가 취소함")
                         continuation.resumeWithException(error)
                         return@loginWithKakaoTalk
+                    } else {
+                        // ✅ 카카오톡 실패 시 카카오 계정으로 재시도
+                        Log.w("KakaoAuth", "⚠️ 카카오톡 로그인 실패, 카카오 계정으로 재시도")
+                        UserApiClient.instance.loginWithKakaoAccount(activity, callback = callback)
                     }
                 } else if(token != null) {
+                    Log.d("KakaoAuth", "✅ 카카오톡으로 로그인 성공")
                     continuation.resume(token.accessToken)
                 }
             }
         } else {
-            UserApiClient.instance.loginWithKakaoAccount(context, callback = callback)
+            Log.d("KakaoAuth", "🔵 카카오톡 미설치, 카카오 계정으로 로그인")
+            UserApiClient.instance.loginWithKakaoAccount(activity, callback = callback)
         }
     }
 
