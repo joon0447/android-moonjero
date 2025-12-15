@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.quiz.view.record
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,12 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.launch
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
 import studio.daily.moonjero.feature.quiz.view.component.QuizProgressIndicator
@@ -39,6 +42,8 @@ fun RecordMultipleScreen(
     val quizUiState by quizViewModel.uiState.collectAsState()
     val uiState by viewmodel.uiState.collectAsState()
     val currentQuizData by quizViewModel.quizData.collectAsState()
+    val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(quizData) {
         quizData?.let { data ->
@@ -63,7 +68,13 @@ fun RecordMultipleScreen(
                 selectedAnswer = quizUiState.selectedAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
                 isFirstQuestion = quizUiState.currentQuestionIndex == 0,
-                onCheckAnswer = { quizViewModel.checkAnswer() },
+                onCheckAnswer = {
+                    Log.d("RecordMultipleScreen", "정답 확인")
+                    quizViewModel.checkAnswer()
+                    coroutineScope.launch {
+                        scrollState.animateScrollTo(scrollState.maxValue)
+                    }
+                },
                 onNext = { quizViewModel.nextQuestion() },
                 onComplete = {
                     navController.navigate("home") {
@@ -82,7 +93,7 @@ fun RecordMultipleScreen(
                 .background(Color.White)
                 .padding(innerPadding)
                 .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
         ) {
             Spacer(modifier = Modifier.height(24.dp))
             QuizHeader(record = uiState.record)
@@ -98,7 +109,7 @@ fun RecordMultipleScreen(
                     uiState = quizUiState,
                     quizViewModel = quizViewModel,
                 )
-                if(quizUiState.isAnswerChecked) {
+                if (quizUiState.isAnswerChecked) {
                     Spacer(modifier = Modifier.height(32.dp))
                     QuizExplanation(
                         explanation = currentQuestion.explanation,

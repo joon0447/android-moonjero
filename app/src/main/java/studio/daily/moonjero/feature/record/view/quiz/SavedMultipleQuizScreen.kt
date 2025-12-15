@@ -15,11 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.datastore.model.QuizRecord
 import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
@@ -57,7 +60,8 @@ fun MultipleQuizContent(
     val uiState by quizViewModel.uiState.collectAsState()
     val currentQuizData by quizViewModel.quizData.collectAsState()
     val currentQuestion = currentQuizData?.questions?.getOrNull(uiState.currentQuestionIndex)
-
+    val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
     BackHandler {
         navController.navigate("record") {
             popUpTo(0) { inclusive = true }
@@ -81,7 +85,13 @@ fun MultipleQuizContent(
                 isLastQuestion = quizViewModel.isLastQuestion(),
                 isFirstQuestion = uiState.currentQuestionIndex == 0,
                 onCheckAnswer = { quizViewModel.checkAnswer() },
-                onNext = { quizViewModel.nextQuestion() },
+                onNext = {
+                    quizViewModel.nextQuestion()
+                    coroutineScope.launch {
+                        delay(50)
+                        scrollState.animateScrollTo(scrollState.maxValue)
+                    }
+                },
                 onComplete = {
                     navController.navigate("home") {
                         popUpTo("quiz_generate") { inclusive = true }
@@ -99,7 +109,7 @@ fun MultipleQuizContent(
                 .background(Color.White)
                 .padding(innerPadding)
                 .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
         ) {
             Spacer(modifier = Modifier.height(24.dp))
             QuizHeader(
@@ -117,7 +127,7 @@ fun MultipleQuizContent(
                     uiState = uiState,
                     quizViewModel = quizViewModel,
                 )
-                if(uiState.isAnswerChecked) {
+                if (uiState.isAnswerChecked) {
                     Spacer(modifier = Modifier.height(32.dp))
                     QuizExplanation(
                         explanation = currentQuestion.explanation,
