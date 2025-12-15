@@ -69,6 +69,7 @@ fun DeleteAccountDialog(
                     text = stringResource(R.string.mypage_account_delete_title),
                     fontFamily = Pretendard,
                     fontSize = 20.sp,
+                    color = Color.Black,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -78,6 +79,7 @@ fun DeleteAccountDialog(
                 Text(
                     text = stringResource(R.string.mypage_delete_dialog_1),
                     fontFamily = Pretendard,
+                    color = Color.Black,
                     fontSize = 16.sp,
                     textAlign = TextAlign.Center
                 )

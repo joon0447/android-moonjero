@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
 import studio.daily.moonjero.ui.theme.Gray
+import studio.daily.moonjero.ui.theme.Gray80
 import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
 
@@ -71,7 +72,7 @@ fun MultipleQuizBottomBar(
                     enabled = selectedAnswer != null,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Primary,
-                        disabledContentColor = Gray
+                        disabledContainerColor = Gray,
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
