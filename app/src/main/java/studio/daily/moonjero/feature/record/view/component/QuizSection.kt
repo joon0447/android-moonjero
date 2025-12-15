@@ -120,7 +120,8 @@ fun QuizSection(
         EmptyQuizState()
     } else {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(quizRecords) { record ->

@@ -57,6 +57,7 @@ fun RecordScreen(
             .navigationBarsPadding()
             .statusBarsPadding()
             .padding(horizontal = 20.dp)
+            .padding(bottom = 80.dp)
 
     ) {
         RecordHeader(
