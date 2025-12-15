@@ -13,11 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
@@ -36,7 +39,8 @@ fun ShortQuizScreen(
     val quizData by viewModel.shortQuizData.collectAsState()
     val uiState by quizViewModel.uiState.collectAsState()
     val fileState by viewModel.uiState.collectAsState()
-
+    val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
     val currentQuizData by quizViewModel.quizData.collectAsState()
 
     LaunchedEffect(quizData) {
@@ -63,7 +67,13 @@ fun ShortQuizScreen(
                 userAnswer = uiState.userAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
                 isFirstQuestion = uiState.currentQuestionIndex == 0,
-                onCheckAnswer = { quizViewModel.checkAnswer() },
+                onCheckAnswer = {
+                    quizViewModel.checkAnswer()
+                    coroutineScope.launch {
+                        delay(50)
+                        scrollState.animateScrollTo(scrollState.maxValue)
+                    }
+                },
                 onNext = { quizViewModel.nextQuestion() },
                 onComplete = {
                     navController.navigate("home") {
@@ -80,7 +90,7 @@ fun ShortQuizScreen(
                 .background(Color.White)
                 .padding(innerPadding)
                 .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
         ) {
             Spacer(modifier = Modifier.height(24.dp))
             QuizHeader(fileState.fileInfo)
@@ -98,7 +108,7 @@ fun ShortQuizScreen(
                         quizViewModel.updateAnswer(answer)
                     }
                 )
-                if(uiState.isAnswerChecked) {
+                if (uiState.isAnswerChecked) {
                     Spacer(modifier = Modifier.height(32.dp))
                     QuizExplanation(
                         explanation = currentQuestion.explanation,
