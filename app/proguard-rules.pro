@@ -29,9 +29,6 @@
 # ============================================
 -keep class com.kakao.sdk.**.model.* { <fields>; }
 
--keep class studio.daily.moonjero.core.network.auth.model.kakao.KakaoLoginRequest { *; }
--keep class studio.daily.moonjero.core.network.auth.model.kakao.KaKaoLoginResponse { *; }
-
 # https://github.com/square/okhttp/pull/6792
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.conscrypt.*

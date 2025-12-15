@@ -8,6 +8,6 @@ data class KaKaoLoginResponse(
     @SerializedName("customToken")
     val customToken: String,
 
-    @SerializedName("isRegistered")
+    @SerializedName("registered")
     val isRegistered: Boolean
 )
