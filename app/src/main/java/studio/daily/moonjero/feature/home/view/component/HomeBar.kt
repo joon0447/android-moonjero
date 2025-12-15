@@ -16,6 +16,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import studio.daily.moonjero.R
+import studio.daily.moonjero.ui.theme.Gray
 
 @Composable
 fun HomeBar(
@@ -35,6 +36,7 @@ fun HomeBar(
         Icon(
             imageVector = Icons.Default.Person,
             contentDescription = "mypage",
+            tint = Gray,
             modifier = Modifier
                 .size(30.dp)
                 .clickable { onClick() }

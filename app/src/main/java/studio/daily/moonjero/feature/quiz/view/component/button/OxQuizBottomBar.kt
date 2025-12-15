@@ -71,7 +71,7 @@ fun OxQuizBottomBar(
                     enabled = selectedAnswer != null,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Primary,
-                        disabledContentColor = Gray
+                        disabledContainerColor = Gray
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {

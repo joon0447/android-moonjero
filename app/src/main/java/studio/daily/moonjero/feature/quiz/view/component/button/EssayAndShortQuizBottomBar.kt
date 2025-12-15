@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
+import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Gray60
 import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
@@ -71,7 +72,7 @@ fun EssayAndShortQuizBottomBar(
                     enabled = userAnswer.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Primary,
-                        disabledContentColor = Gray60
+                        disabledContainerColor = Gray
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
