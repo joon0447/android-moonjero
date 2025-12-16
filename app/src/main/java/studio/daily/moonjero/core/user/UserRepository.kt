@@ -85,7 +85,7 @@ class UserRepository @Inject constructor(
         return try {
             val uid = auth.currentUser?.uid ?: return false
 
-            val result = firestore.collection("purchase_history")
+            val result = firestore.collection("credit_purchases")
                 .whereEqualTo("userId", uid)
                 .whereEqualTo("purchaseToken", purchaseToken)
                 .get()
