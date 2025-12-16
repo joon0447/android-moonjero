@@ -56,61 +56,19 @@ fun FileSection(
     uiState: RecordUiState,
     viewModel: RecordViewModel
 ) {
-    if(uiState.showDialog) {
-        AlertDialog(
+    if (uiState.showDialog) {
+        DeleteDialog(
             onDismissRequest = { viewModel.hideDeleteDialog() },
-            title = {
-                Text(
-                    text = stringResource(R.string.record_file_delete_dialog_title),
-                    fontFamily = Pretendard,
-                    fontSize = 18.sp,
-                    textAlign = TextAlign.Center,
-                    color = Color.Black,
-                    modifier = Modifier.fillMaxWidth(),
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = stringResource(R.string.record_file_delete_dialog_description),
-                    fontFamily = Pretendard,
-                    fontSize = 16.sp,
-                    color = Gray,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Normal
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        uiState.recordToDelete?.let { recordId ->
-                            viewModel.deleteFileRecord(recordId)
-                        }
-                        viewModel.hideDeleteDialog()
-                    }
-                ) {
-                    Text(
-                        text = "삭제",
-                        fontFamily = Pretendard,
-                        color = Color.Red,
-                        fontSize = 14.sp
-                    )
+            title = stringResource(R.string.record_file_delete_dialog_title),
+            description = stringResource(R.string.record_file_delete_dialog_description),
+            confirmButtonText = "삭제",
+            dismissButtonText = "취소",
+            onConfirm = {
+                uiState.recordToDelete?.let { recordId ->
+                    viewModel.deleteFileRecord(recordId)
                 }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { viewModel.hideDeleteDialog() }
-                ) {
-                    Text(
-                        text = "취소",
-                        fontFamily = Pretendard,
-                        color = Gray,
-                        fontSize = 14.sp
-                    )
-                }
-            },
-            shape = RoundedCornerShape(12.dp)
+                viewModel.hideDeleteDialog()
+            }
         )
     }
 

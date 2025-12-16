@@ -32,6 +32,7 @@ import studio.daily.moonjero.ui.theme.Red80
 
 @Composable
 fun QuizExplanation(
+    answer: String? = null,
     explanation: String,
     isCorrect: Boolean
 ) {
@@ -71,6 +72,18 @@ fun QuizExplanation(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
+            if(answer != null) {
+                Text(
+                    text = "정답 : $answer",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = Pretendard,
+                    color = contentColor
+                )
+                Spacer(
+                    modifier = Modifier.height(10.dp)
+                )
+            }
             Text(
                 text = explanation,
                 fontSize = 14.sp,

@@ -57,8 +57,7 @@ fun RecordScreen(
             .navigationBarsPadding()
             .statusBarsPadding()
             .padding(horizontal = 20.dp)
-            .padding(bottom = 80.dp)
-
+            .padding(bottom = 80.dp, top = 20.dp)
     ) {
         RecordHeader(
             selectedFile = uiState.selectedTab == RecordTab.FILE,

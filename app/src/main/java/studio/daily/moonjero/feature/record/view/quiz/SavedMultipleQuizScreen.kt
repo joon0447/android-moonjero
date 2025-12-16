@@ -84,13 +84,15 @@ fun MultipleQuizContent(
                 selectedAnswer = uiState.selectedAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
                 isFirstQuestion = uiState.currentQuestionIndex == 0,
-                onCheckAnswer = { quizViewModel.checkAnswer() },
-                onNext = {
-                    quizViewModel.nextQuestion()
+                onCheckAnswer = {
+                    quizViewModel.checkAnswer()
                     coroutineScope.launch {
                         delay(50)
                         scrollState.animateScrollTo(scrollState.maxValue)
                     }
+                },
+                onNext = {
+                    quizViewModel.nextQuestion()
                 },
                 onComplete = {
                     navController.navigate("home") {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -85,13 +86,15 @@ private fun ShortQuizContent(
                 userAnswer = uiState.userAnswer,
                 isLastQuestion = quizViewModel.isLastQuestion(),
                 isFirstQuestion = uiState.currentQuestionIndex == 0,
-                onCheckAnswer = { quizViewModel.checkAnswer() },
-                onNext = {
-                    quizViewModel.nextQuestion()
+                onCheckAnswer = {
+                    quizViewModel.checkAnswer()
                     coroutineScope.launch {
                         delay(50)
                         scrollState.animateScrollTo(scrollState.maxValue)
                     }
+                },
+                onNext = {
+                    quizViewModel.nextQuestion()
                 },
                 onComplete = {
                     navController.navigate("home") {
@@ -100,7 +103,8 @@ private fun ShortQuizContent(
                 },
                 onPrev = { quizViewModel.previousQuestion() }
             )
-        }
+        },
+        modifier = Modifier.navigationBarsPadding()
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -129,6 +133,7 @@ private fun ShortQuizContent(
                 if (uiState.isAnswerChecked) {
                     Spacer(modifier = Modifier.height(32.dp))
                     QuizExplanation(
+                        answer = currentQuestion.answer,
                         explanation = currentQuestion.explanation,
                         isCorrect = uiState.isCorrect
                     )

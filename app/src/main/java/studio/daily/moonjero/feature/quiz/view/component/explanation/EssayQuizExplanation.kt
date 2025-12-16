@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.merge
 import studio.daily.moonjero.R
 import studio.daily.moonjero.ui.theme.Green60
 import studio.daily.moonjero.ui.theme.Green80
@@ -30,6 +31,7 @@ import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
 fun EssayQuizExplanation(
+    keywords: List<String>? = null,
     answer: String
 ) {
     Card(
@@ -64,6 +66,17 @@ fun EssayQuizExplanation(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
+            if(keywords != null) {
+                val mergeKeywords = keywords.joinToString(",")
+                Text(
+                    text = "핵심 키워드 : $mergeKeywords",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = Pretendard,
+                    color = Green60
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+            }
             Text(
                 text = answer,
                 fontSize = 14.sp,
