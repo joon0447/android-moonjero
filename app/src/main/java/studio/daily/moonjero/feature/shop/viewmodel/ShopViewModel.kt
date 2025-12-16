@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +33,7 @@ class ShopViewModel @Inject constructor(
     init {
         loadProducts()
         observePurchaseState()
+        checkUnprocessedPurchases()
     }
 
     fun onTabSelected(tab: ShopTab) {
@@ -46,6 +48,13 @@ class ShopViewModel @Inject constructor(
         }
     }
 
+    private fun checkUnprocessedPurchases() {
+        viewModelScope.launch {
+            // 약간의 딜레이 후 체크 (Billing 연결 대기)
+            delay(2000)
+            billingRepository.queryPurchases()
+        }
+    }
     private fun observePurchaseState() {
         viewModelScope.launch {
             billingRepository.purchaseState.collect { state ->
