@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.shop.view.component
 
+import android.app.Activity
 import android.icu.text.DecimalFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,55 +13,38 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.android.billingclient.api.ProductDetails
 import studio.daily.moonjero.R
+import studio.daily.moonjero.core.billing.util.BillingConstants
 import studio.daily.moonjero.feature.shop.model.Credit
+import studio.daily.moonjero.feature.shop.viewmodel.ShopViewModel
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Gray90
 import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
-fun CreditSection() {
-    val a = Credit(
-        credit = 10,
-        price = 900,
-        onClick = {
-
-        }
-    )
-    val b = Credit(
-        credit = 30,
-        price = 2900,
-        onClick = {
-
-        }
-    )
-    val c = Credit(
-        credit = 50,
-        price = 4900,
-        onClick = {
-
-        }
-    )
-    val d = Credit(
-        credit = 100,
-        price = 9900,
-        onClick = {
-
-        }
-    )
-
-    val list = listOf(a, b, c, d)
+fun CreditSection(
+    viewModel: ShopViewModel = hiltViewModel()
+) {
+    val products by viewModel.products.collectAsState()
+    val context = LocalContext.current
+    val activity = context as? Activity
 
     Column(
         modifier = Modifier
@@ -68,20 +52,45 @@ fun CreditSection() {
         verticalArrangement = Arrangement.spacedBy(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        list.forEach { credit ->
-            CreditCard(
-                credit = credit,
-                onClick = credit.onClick
-            )
+        if(products.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(40.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            products.forEach { product ->
+                CreditCard(
+                    productDetails = product,
+                    onClick = {
+                        activity?.let {
+                            viewModel.purchaseProduct(it, product)
+                        }
+                    }
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun CreditCard(
-    credit: Credit,
+    productDetails: ProductDetails,
     onClick: () -> Unit
 ) {
+    val creditAmount = when (productDetails.productId) {
+        BillingConstants.CREDIT_10 -> 10
+        BillingConstants.CREDIT_30 -> 30
+        BillingConstants.CREDIT_50 -> 50
+        BillingConstants.CREDIT_100 -> 100
+        else -> 0
+    }
+
+    val price = productDetails.oneTimePurchaseOfferDetails?.formattedPrice ?: "₩0"
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -113,7 +122,7 @@ private fun CreditCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "${credit.credit} 크레딧",
+                        text = "$creditAmount 크레딧",
                         fontFamily = Pretendard,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
@@ -121,7 +130,7 @@ private fun CreditCard(
                     )
                 }
                 Text(
-                    text = "문제 생성 ${credit.credit}회",
+                    text = "문제 생성 ${creditAmount}회",
                     fontFamily = Pretendard,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
@@ -129,7 +138,7 @@ private fun CreditCard(
                 )
             }
             Text(
-                text = "₩${credit.price.toCurrencyFormat()}",
+                text = price,
                 fontFamily = Pretendard,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
@@ -137,8 +146,4 @@ private fun CreditCard(
             )
         }
     }
-}
-
-private fun Int.toCurrencyFormat(): String {
-    return DecimalFormat("#,###").format(this)
 }
