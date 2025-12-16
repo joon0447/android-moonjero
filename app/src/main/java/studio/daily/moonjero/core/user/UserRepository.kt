@@ -60,6 +60,76 @@ class UserRepository @Inject constructor(
         }
     }
 
+    suspend fun increaseCredit(amount: Int): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+
+            if (uid == null) {
+                return Result.failure(Exception("사용자가 로그인 되어 있지 않습니다."))
+            }
+
+            firestore.collection("users")
+                .document(uid)
+                .update("credit", FieldValue.increment(amount.toLong()))
+                .await()
+
+            Log.d("UserRepository", "Credit increased by $amount")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error increasing credit : ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    suspend fun isPurchaseTokenProcessed(purchaseToken: String): Boolean {
+        return try {
+            val uid = auth.currentUser?.uid ?: return false
+
+            val result = firestore.collection("purchase_history")
+                .whereEqualTo("userId", uid)
+                .whereEqualTo("purchaseToken", purchaseToken)
+                .get()
+                .await()
+
+            !result.isEmpty
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error checking purchase token: ${e.message}")
+            false
+        }
+    }
+
+    suspend fun saveCreditPurchaseHistory(
+        productId: String,
+        purchaseToken: String,
+        creditAmount: Int
+    ): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+
+            if (uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+
+            val purchaseData = hashMapOf(
+                "userId" to uid,
+                "productId" to productId,
+                "purchaseToken" to purchaseToken,
+                "creditAmount" to creditAmount,
+                "timestamp" to FieldValue.serverTimestamp()
+            )
+
+            firestore.collection("credit_purchases")
+                .add(purchaseData)
+                .await()
+
+            Log.d("UserRepository", "Purchase history saved")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error saving purchase history: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
     fun getUserMembership(): Flow<String> = callbackFlow {
         val uid = auth.currentUser?.uid
 
