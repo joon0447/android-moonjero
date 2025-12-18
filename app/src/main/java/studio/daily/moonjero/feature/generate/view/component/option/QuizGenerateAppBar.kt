@@ -24,7 +24,8 @@ import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
 fun QuizGenerateAppBar(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onDialog: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -58,7 +59,7 @@ fun QuizGenerateAppBar(
 
         // 오른쪽 아이콘
         IconButton(
-            onClick = {},
+            onClick = { onDialog() },
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .size(40.dp)

@@ -179,6 +179,18 @@ class RecordQuizGenerateViewModel @Inject constructor(
         }
     }
 
+    fun showGenerateGuide() {
+        _uiState.update {
+            it.copy(showGenerateGuide =  true)
+        }
+    }
+
+    fun hideGenerateGuide() {
+        _uiState.update {
+            it.copy(showGenerateGuide = false)
+        }
+    }
+
     private fun generateQuiz(extractedText: String) {
         Log.d("QuizGenerateViewModel", "생성 시작")
         viewModelScope.launch {
