@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.shop.view
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -69,7 +70,14 @@ fun ShopScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             if(uiState.selectedTab == ShopTab.SUBSCRIBE) {
-                SubscriptionSection()
+                SubscriptionSection(
+                    onSubscribe = {tier ->
+                        val activity = context as? Activity
+                        if (activity != null) {
+                            viewModel.purchaseSubscription(activity, tier)
+                        }
+                    }
+                )
             } else {
                 CreditSection()
             }

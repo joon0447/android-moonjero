@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -110,7 +111,9 @@ class RecordQuizGenerateViewModel @Inject constructor(
 
     fun decreaseCredit() {
         viewModelScope.launch {
-            userRepository.decreaseCredit()
+            val subscriptionCredits = userRepository.getSubscriptionCredits().first()
+            if(subscriptionCredits > 0) userRepository.decreaseSubscriptionCredit()
+            else userRepository.decreaseCredit()
                 .onSuccess {
                     Log.d("RecordQuizGenerateViewModel", "크레딧 차감 완료")
                 }

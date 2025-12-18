@@ -44,7 +44,9 @@ import studio.daily.moonjero.ui.theme.Green
 import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
-fun SubscriptionSection() {
+fun SubscriptionSection(
+    onSubscribe: (MembershipTier) -> Unit
+) {
     val lite = SubscriptionPlan(
         tier = MembershipTier.LITE,
         title = "Lite",
@@ -80,15 +82,15 @@ fun SubscriptionSection() {
     ) {
         SubscriptionCard(
             plan = lite,
-            onClick = {}
+            onClick = { onSubscribe(MembershipTier.LITE) }
         )
         SubscriptionCard(
             plan = plus,
-            onClick = {}
+            onClick = { onSubscribe(MembershipTier.PLUS) }
         )
         SubscriptionCard(
             plan = pro,
-            onClick = {}
+            onClick = { onSubscribe(MembershipTier.PRO) }
         )
     }
 }

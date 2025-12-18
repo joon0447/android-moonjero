@@ -3,6 +3,7 @@ package studio.daily.moonjero.core.billing.repository
 import android.app.Activity
 import android.content.Context
 import android.util.Log
+import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -15,6 +16,7 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.queryPurchasesAsync
+import com.google.firebase.Timestamp
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,7 @@ import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.billing.model.PurchaseState
 import studio.daily.moonjero.core.billing.util.BillingConstants
 import studio.daily.moonjero.core.user.UserRepository
+import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -49,6 +52,7 @@ class BillingRepository @Inject constructor(
             .enablePendingPurchases(
                 PendingPurchasesParams.newBuilder()
                     .enableOneTimeProducts()
+                    .enablePrepaidPlans()
                     .build()
             )
             .build()
@@ -71,7 +75,7 @@ class BillingRepository @Inject constructor(
     }
 
     fun queryProducts() {
-        val productList = listOf(
+        val inAppProductList = listOf(
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(BillingConstants.CREDIT_10)
                 .setProductType(BillingClient.ProductType.INAPP)
@@ -87,26 +91,57 @@ class BillingRepository @Inject constructor(
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(BillingConstants.CREDIT_100)
                 .setProductType(BillingClient.ProductType.INAPP)
+                .build()
+        )
+
+        val subscriptionProductList = listOf(
+            QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(BillingConstants.SUBSCRIPTION_LITE)
+                .setProductType(BillingClient.ProductType.SUBS)
+                .build(),
+            QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(BillingConstants.SUBSCRIPTION_PLUS)
+                .setProductType(BillingClient.ProductType.SUBS)
+                .build(),
+            QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(BillingConstants.SUBSCRIPTION_PRO)
+                .setProductType(BillingClient.ProductType.SUBS)
                 .build(),
         )
 
-        val params = QueryProductDetailsParams.newBuilder()
-            .setProductList(productList)
+        val inAppParams = QueryProductDetailsParams.newBuilder()
+            .setProductList(inAppProductList)
             .build()
 
-        billingClient.queryProductDetailsAsync(params) { billingResult, queryProductDetailsResult ->
+        billingClient.queryProductDetailsAsync(inAppParams) { billingResult, inAppProducts ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                _products.value = queryProductDetailsResult.productDetailsList
+                val subParams = QueryProductDetailsParams.newBuilder()
+                    .setProductList(subscriptionProductList)
+                    .build()
+
+                billingClient.queryProductDetailsAsync(subParams) { subsResult, subscriptionProducts ->
+                    if (subsResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                        _products.value = inAppProducts.productDetailsList + subscriptionProducts.productDetailsList
+                    } else {
+                        _products.value = inAppProducts.productDetailsList
+                    }
+                }
             }
         }
     }
 
     fun purchaseProduct(activity: Activity, productDetails: ProductDetails) {
-        val productDetailsParamsList = listOf(
-            BillingFlowParams.ProductDetailsParams.newBuilder()
-                .setProductDetails(productDetails)
-                .build()
-        )
+        val productDetailsParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(productDetails)
+
+        if(productDetails.productType == BillingClient.ProductType.SUBS) {
+            productDetails.subscriptionOfferDetails?.firstOrNull()?.let { offer ->
+                productDetailsParamsBuilder.setOfferToken(offer.offerToken)
+            }
+        }
+
+        val productDetailsParamsList = listOf(productDetailsParamsBuilder.build())
+
 
         val billingFlowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(productDetailsParamsList)
@@ -133,8 +168,102 @@ class BillingRepository @Inject constructor(
         if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
             // acknowledged 여부와 상관없이 처리
             Log.d(TAG, "Purchase in PURCHASED state, processing...")
+
+            val productId = purchase.products.firstOrNull() ?: return
             CoroutineScope(Dispatchers.IO).launch {
-                acknowledgePurchase(purchase)
+                val isSubscription = productId == "lite" || productId == "plus" || productId == "pro"
+                if(isSubscription) {
+                    handleSubscriptionPurchase(purchase)
+                } else {
+                    acknowledgePurchase(purchase)
+                }
+            }
+        }
+    }
+
+    private suspend fun handleSubscriptionPurchase(purchase: Purchase) {
+        try {
+            val productId = purchase.products.firstOrNull() ?: run {
+                Log.e(TAG, "No Product ID Found in subscription purchase")
+                _purchaseState.value = PurchaseState.Error("Invalid subscription product")
+                return
+            }
+
+            val isProcessed = userRepository.isSubscriptionTokenProcessed(purchase.purchaseToken)
+            if(isProcessed) {
+                Log.d(TAG, "Subscription already processed, just acknowledging..")
+                if(!purchase.isAcknowledged) {
+                    acknowledgePurchase(purchase)
+                }
+                return
+            }
+
+            val (tier, credits) = when (productId) {
+                BillingConstants.SUBSCRIPTION_LITE -> Pair("lite", 30)
+                BillingConstants.SUBSCRIPTION_PLUS -> Pair("plus", 100)
+                BillingConstants.SUBSCRIPTION_PRO -> Pair("pro", 300)
+                else -> {
+                    Log.e(TAG, "Unknown subscription product: $productId")
+                    _purchaseState.value = PurchaseState.Error("Unknown subscription: $productId")
+                    return
+                }
+            }
+
+            val expiryDate = Timestamp(
+                Date(System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000)
+            )
+
+            val updateResult = userRepository.updateSubscription(tier, credits, expiryDate)
+            if(updateResult.isFailure) {
+                Log.e(TAG, "Failed to update subscription: ${updateResult.exceptionOrNull()}")
+                _purchaseState.value = PurchaseState.Error("구독 업데이트 실패")
+                return
+            }
+
+            val historyResult = userRepository.saveSubscriptionHistory(
+                productId = productId,
+                purchaseToken = purchase.purchaseToken,
+                tier = tier,
+                credits = credits,
+                expiryDate = expiryDate
+            )
+            if(historyResult.isFailure) {
+                Log.e(TAG, "Failed to save subscription history: ${historyResult.exceptionOrNull()}")
+            }
+
+            Log.d(TAG, "Subscription activated: $tier with $credits credits")
+
+            acknowledgeSubscription(purchase)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error in handleSubscriptionPurchase", e)
+            _purchaseState.value = PurchaseState.Error(e.message ?: "Unknown error")
+        }
+    }
+
+    private fun acknowledgeSubscription(purchase: Purchase) {
+        if (purchase.isAcknowledged) {
+            Log.d(TAG, "Subscription already acknowledge")
+            _purchaseState.value = PurchaseState.Success(purchase)
+            return
+        }
+
+        if (!billingClient.isReady) {
+            Log.w(TAG, "Billing client not ready for acknoledge")
+            _purchaseState.value = PurchaseState.Error("결제 서버 연결 실패")
+            return
+        }
+
+        val acknowledgeParams = AcknowledgePurchaseParams.newBuilder()
+            .setPurchaseToken(purchase.purchaseToken)
+            .build()
+
+        billingClient.acknowledgePurchase(acknowledgeParams) { billingResult ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                Log.d(TAG, "Subscription acknowledge successfully")
+                _purchaseState.value = PurchaseState.Success(purchase)
+            } else {
+                Log.e(TAG, "Failed to acknowledge subscription: ${billingResult.debugMessage}")
+                _purchaseState.value = PurchaseState.Error(billingResult.debugMessage)
             }
         }
     }
@@ -263,21 +392,29 @@ class BillingRepository @Inject constructor(
     suspend fun queryPurchases() {
         Log.d(TAG, "Querying existing purchases...")
 
-        val params = QueryPurchasesParams.newBuilder()
+        val inAppParams = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.INAPP)
             .build()
 
-        val purchasesResult = billingClient.queryPurchasesAsync(params)
+        val inAppResult = billingClient.queryPurchasesAsync(inAppParams)
 
-        Log.d(TAG, "Query purchases result: ${purchasesResult.billingResult.responseCode}")
+        if (inAppResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+            Log.d(TAG, "Found ${inAppResult.purchasesList.size} purchases")
+            inAppResult.purchasesList.forEach { purchase ->
+                if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                    handlePurchase(purchase)
+                }
+            }
+        }
 
-        if (purchasesResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-            Log.d(TAG, "Found ${purchasesResult.purchasesList.size} purchases")
-            purchasesResult.purchasesList.forEach { purchase ->
-                Log.d(TAG, "Purchase state: ${purchase.purchaseState}, Acknowledged: ${purchase.isAcknowledged}")
-                Log.d(TAG, "Products: ${purchase.products}")
+        val subsParams = QueryPurchasesParams.newBuilder()
+            .setProductType(BillingClient.ProductType.SUBS)
+            .build()
 
-                // PURCHASED 상태인 모든 구매 처리 (acknowledged 여부 무관)
+        val subsResult = billingClient.queryPurchasesAsync(subsParams)
+        if(subsResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+            Log.d(TAG, "Found ${subsResult.purchasesList.size} subscriptions")
+            subsResult.purchasesList.forEach { purchase ->
                 if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
                     handlePurchase(purchase)
                 }
