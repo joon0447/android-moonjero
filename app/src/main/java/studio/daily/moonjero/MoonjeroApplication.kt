@@ -13,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import okhttp3.Dispatcher
 import studio.daily.moonjero.core.billing.repository.BillingRepository
+import studio.daily.moonjero.core.user.UserRepository
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -20,6 +21,9 @@ class MoonjeroApplication : Application() {
 
     @Inject
     lateinit var billingRepository: BillingRepository
+
+    @Inject
+    lateinit var userRepository: UserRepository
 
     private  val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -44,6 +48,9 @@ class MoonjeroApplication : Application() {
 
         //미처리 구매 확인
         checkUnprocessedPurchases()
+
+        //구독 만료 체크
+        checkSubscriptionExpiry()
     }
 
     private fun checkUnprocessedPurchases() {
@@ -73,6 +80,24 @@ class MoonjeroApplication : Application() {
                         Log.e(TAG, "Max retry count reached for purchase check")
                     }
                 }
+            }
+        }
+    }
+
+    private fun checkSubscriptionExpiry() {
+        applicationScope.launch {
+            Log.d(TAG, "Starting subscription expiry check..")
+
+            try {
+                delay(1000L)
+                val result = userRepository.checkSubscriptionExpiry()
+                if(result.isSuccess) {
+                    Log.d(TAG, "Subscription expiry check completed successfully")
+                } else {
+                    Log.e(TAG, "Subscription expiry check failed: ${result.exceptionOrNull()}")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error during subscription expiry check", e)
             }
         }
     }
