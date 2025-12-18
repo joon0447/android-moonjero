@@ -25,6 +25,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.generate.view.component.option.CreditDialog
+import studio.daily.moonjero.feature.generate.view.component.option.GenerateGuide
 import studio.daily.moonjero.feature.generate.view.component.option.MaxQuestionPage
 import studio.daily.moonjero.feature.generate.view.component.option.PageIndicator
 import studio.daily.moonjero.feature.generate.view.component.option.QuestionDiffPage
@@ -48,7 +49,7 @@ fun RecordQuizGenerateScreen(
     val credit by viewModel.userCredit.collectAsStateWithLifecycle()
     var showCreditDialog by remember { mutableStateOf(false) }
 
-    if(showCreditDialog) {
+    if (showCreditDialog) {
         RecordCreditDialog(
             viewModel = viewModel,
             onDismiss = { showCreditDialog = false },
@@ -73,10 +74,18 @@ fun RecordQuizGenerateScreen(
             }
         )
     }
+
+    if(uiState.showGenerateGuide) {
+        GenerateGuide(
+            onConfirm = { viewModel.hideGenerateGuide() }
+        )
+    }
+
     Scaffold(
         topBar = {
             QuizGenerateAppBar(
-                onBackClick = { navController.navigateUp() }
+                onBackClick = { navController.navigateUp() },
+                onDialog = { viewModel.showGenerateGuide() }
             )
         },
         bottomBar = {
@@ -86,8 +95,8 @@ fun RecordQuizGenerateScreen(
                     viewModel.previousPage()
                 },
                 onNextClick = {
-                    if(uiState.currentPage == 2) {
-                        if(credit <= 0) {
+                    if (uiState.currentPage == 2) {
+                        if (credit <= 0) {
                             showCreditDialog = true
                         } else {
                             viewModel.decreaseCredit()

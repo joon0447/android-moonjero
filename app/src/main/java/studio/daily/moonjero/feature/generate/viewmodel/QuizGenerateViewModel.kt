@@ -4,40 +4,31 @@ import android.app.Activity
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.play.integrity.internal.ac
-import com.google.api.Context
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.constants.Constants
-import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
 import studio.daily.moonjero.core.datastore.QuizRecordDataStore
-import studio.daily.moonjero.core.datastore.model.ExtractionRecord
 import studio.daily.moonjero.core.datastore.model.QuizRecord
 import studio.daily.moonjero.core.network.quiz.dto.essay.EssayResponse
 import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
 import studio.daily.moonjero.core.network.quiz.dto.ox.OxQuizResponse
 import studio.daily.moonjero.core.network.quiz.dto.short.ShortQuizResponse
 import studio.daily.moonjero.core.network.quiz.repository.QuizRepository
-import studio.daily.moonjero.core.network.text.repository.TextExtractionRepository
 import studio.daily.moonjero.core.user.UserRepository
 import studio.daily.moonjero.feature.generate.model.QuizGenerateUiState
 import studio.daily.moonjero.feature.home.model.FileInfo
 import java.util.UUID
 import javax.inject.Inject
-import kotlin.io.path.createTempFile
 
 @HiltViewModel
 class QuizGenerateViewModel @Inject constructor(
@@ -122,6 +113,18 @@ class QuizGenerateViewModel @Inject constructor(
     fun setMaxQuestions(count: Int) {
         _uiState.update {
             it.copy(maxQuestion = count)
+        }
+    }
+
+    fun showGenerateGuide() {
+        _uiState.update {
+            it.copy(generateGuide = true)
+        }
+    }
+
+    fun hideGenerateGuide() {
+        _uiState.update {
+            it.copy(generateGuide = false)
         }
     }
 

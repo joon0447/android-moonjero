@@ -8,6 +8,7 @@ data class QuizGenerateUiState(
     val isGenerating: Boolean = false,
     val isSuccess: Boolean = false,
     val error: String? = null,
+    val generateGuide: Boolean = false,
     val currentPage: Int = 0,
     val questionType: String = Constants.QuizConstants.DEFAULT_QUESTION_TYPE,
     val difficulty: String = Constants.QuizConstants.DEFAULT_DIFFICULTY,

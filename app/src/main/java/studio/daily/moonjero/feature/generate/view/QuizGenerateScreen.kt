@@ -27,6 +27,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.generate.view.component.option.CreditDialog
+import studio.daily.moonjero.feature.generate.view.component.option.GenerateGuide
 import studio.daily.moonjero.feature.generate.view.component.option.MaxQuestionPage
 import studio.daily.moonjero.feature.generate.view.component.option.PageIndicator
 import studio.daily.moonjero.feature.generate.view.component.option.QuestionDiffPage
@@ -85,10 +86,17 @@ fun QuizGenerateScreen(
         )
     }
 
+    if (uiState.generateGuide) {
+        GenerateGuide(
+            onConfirm = { viewModel.hideGenerateGuide() }
+        )
+    }
+
     Scaffold(
         topBar = {
             QuizGenerateAppBar(
-                onBackClick = { navController.navigateUp() }
+                onBackClick = { navController.navigateUp() },
+                onDialog = { viewModel.showGenerateGuide() }
             )
         },
         bottomBar = {

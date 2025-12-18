@@ -65,6 +65,12 @@
     <string name="quiz_generate_dialog_text">광고를 시청하고 문제를 생성하시겠습니까?</string>
     <string name="quiz_generate_dialog_confirm">광고 시청하고 문제 생성하기</string>
     <string name="quiz_generate_dialog_dismiss">취소</string>
+    <string name="quiz_generate_guide_title">확인해주세요</string>
+    <string name="quiz_generate_guide_1">업로드 가능한 파일은 PDF 및 이미지 파일만 지원합니다.</string>
+    <string name="quiz_generate_guide_2">구독 플랜에 따라 업로드 가능한 파일 용량, 페이지 수가 다릅니다.</string>
+    <string name="quiz_generate_guide_3">보유한 크레딧이 없을 경우, 광고 시청 후 문제 생성이 가능합니다.</string>
+    <string name="quiz_generate_guide_3_1">이때, 구독 혜택은 적용되지 않습니다. (Free 등급 적용)</string>
+    <string name="quiz_generate_guide_check">확인했어요</string>
 
     <string name="quiz_text_extract_title">파일을 분석하고 있어요.</string>
     <string name="quiz_text_extract_description">파일에서 내용을 읽고 있어요!</string>
