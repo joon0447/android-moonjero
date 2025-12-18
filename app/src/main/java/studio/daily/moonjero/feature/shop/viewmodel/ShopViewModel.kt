@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.billing.model.PurchaseState
 import studio.daily.moonjero.core.billing.repository.BillingRepository
+import studio.daily.moonjero.core.billing.util.BillingConstants
+import studio.daily.moonjero.feature.shop.model.MembershipTier
 import studio.daily.moonjero.feature.shop.model.ShopTab
 import studio.daily.moonjero.feature.shop.model.ShopUiState
 import javax.inject.Inject
@@ -90,6 +92,32 @@ class ShopViewModel @Inject constructor(
 
     fun purchaseProduct(activity: Activity, productDetails: ProductDetails) {
         billingRepository.purchaseProduct(activity, productDetails)
+    }
+
+    fun purchaseSubscription(activity: Activity, tier: MembershipTier) {
+        viewModelScope.launch {
+            val products = billingRepository.products.value
+
+            val subscriptionProduct = when (tier) {
+                MembershipTier.LITE -> products.find {
+                    it.productId == BillingConstants.SUBSCRIPTION_LITE
+                }
+                MembershipTier.PLUS -> products.find {
+                    it.productId == BillingConstants.SUBSCRIPTION_PLUS
+                }
+                MembershipTier.PRO -> products.find {
+                    it.productId == BillingConstants.SUBSCRIPTION_PRO
+                }
+            }
+
+            if(subscriptionProduct != null) {
+                billingRepository.purchaseProduct(activity, subscriptionProduct)
+            } else {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "구독 상품을 찾을 수 없습니다."
+                )
+            }
+        }
     }
 
     fun clearMessage() {
