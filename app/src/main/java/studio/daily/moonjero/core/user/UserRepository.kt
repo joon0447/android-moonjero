@@ -312,4 +312,46 @@ class UserRepository @Inject constructor(
 
         awaitClose { listener.remove() }
     }
+
+    suspend fun checkSubscriptionExpiry(): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+
+            if(uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+
+            val snapshot = firestore.collection("users")
+                .document(uid)
+                .get().await()
+
+            val expiryDate = snapshot.getTimestamp("subscriptionExpiryDate")
+            val activeSubscription = snapshot.getString("activeSubscription")
+
+            if (activeSubscription != null && expiryDate != null) {
+                val now = Timestamp.now()
+                if(expiryDate.seconds < now.seconds) {
+                    Log.d("UserRepository", "Subscription expired at ${expiryDate.toDate()}")
+                    firestore.collection("users")
+                        .document(uid)
+                        .update(
+                            mapOf(
+                                "membership" to "free",
+                                "activeSubscription" to null,
+                                "subscriptionCredits" to 0,
+                                "subscriptionExpiryDate" to null
+                            )
+                        ).await()
+                    Log.d("UserRepository", "User downgraded to free tier")
+
+                } else {
+                    Log.d("UserRepository", "Subscription still active until ${expiryDate.toDate()}")
+                }
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error checking subscription expiry: ${e.message}")
+            Result.failure(e)
+        }
+    }
 }

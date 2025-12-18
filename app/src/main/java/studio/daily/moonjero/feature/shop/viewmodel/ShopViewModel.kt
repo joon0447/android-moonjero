@@ -1,6 +1,7 @@
 package studio.daily.moonjero.feature.shop.viewmodel
 
 import android.app.Activity
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.billingclient.api.ProductDetails
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.billing.model.PurchaseState
 import studio.daily.moonjero.core.billing.repository.BillingRepository
 import studio.daily.moonjero.core.billing.util.BillingConstants
+import studio.daily.moonjero.core.user.UserRepository
 import studio.daily.moonjero.feature.shop.model.MembershipTier
 import studio.daily.moonjero.feature.shop.model.ShopTab
 import studio.daily.moonjero.feature.shop.model.ShopUiState
@@ -23,7 +25,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ShopViewModel @Inject constructor(
-    private val billingRepository: BillingRepository
+    private val billingRepository: BillingRepository,
+    private val userRepository: UserRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ShopUiState(selectedTab = ShopTab.SUBSCRIBE))
