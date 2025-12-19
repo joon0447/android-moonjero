@@ -28,10 +28,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import studio.daily.moonjero.core.billing.model.CurrentSubscription
 import studio.daily.moonjero.core.billing.model.PurchaseState
 import studio.daily.moonjero.core.billing.util.BillingConstants
 import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
-import studio.daily.moonjero.core.user.UserRepository
+import studio.daily.moonjero.core.user.repository.UserRepository
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -126,7 +128,8 @@ class BillingRepository @Inject constructor(
 
                 billingClient.queryProductDetailsAsync(subParams) { subsResult, subscriptionProducts ->
                     if (subsResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        _products.value = inAppProducts.productDetailsList + subscriptionProducts.productDetailsList
+                        _products.value =
+                            inAppProducts.productDetailsList + subscriptionProducts.productDetailsList
                     } else {
                         _products.value = inAppProducts.productDetailsList
                     }
@@ -139,7 +142,7 @@ class BillingRepository @Inject constructor(
         val productDetailsParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(productDetails)
 
-        if(productDetails.productType == BillingClient.ProductType.SUBS) {
+        if (productDetails.productType == BillingClient.ProductType.SUBS) {
             productDetails.subscriptionOfferDetails?.firstOrNull()?.let { offer ->
                 productDetailsParamsBuilder.setOfferToken(offer.offerToken)
             }
@@ -176,8 +179,9 @@ class BillingRepository @Inject constructor(
 
             val productId = purchase.products.firstOrNull() ?: return
             CoroutineScope(Dispatchers.IO).launch {
-                val isSubscription = productId == "lite" || productId == "plus" || productId == "pro"
-                if(isSubscription) {
+                val isSubscription =
+                    productId == "lite" || productId == "plus" || productId == "pro"
+                if (isSubscription) {
                     handleSubscriptionPurchase(purchase)
                 } else {
                     acknowledgePurchase(purchase)
@@ -280,7 +284,10 @@ class BillingRepository @Inject constructor(
             val isProcessed = userRepository.isPurchaseTokenProcessed(purchase.purchaseToken)
 
             if (isProcessed) {
-                Log.d(TAG, "Purchase already processed (credits already granted), just consuming...")
+                Log.d(
+                    TAG,
+                    "Purchase already processed (credits already granted), just consuming..."
+                )
                 // 크레딧은 이미 지급되었으므로 consume만 수행
                 val creditAmount = when (productId) {
                     BillingConstants.CREDIT_10 -> 10
@@ -321,7 +328,10 @@ class BillingRepository @Inject constructor(
                 creditAmount = creditAmount
             )
             if (historyResult.isFailure) {
-                Log.e(TAG, "Failed to save purchase history: ${historyResult.exceptionOrNull()?.message}")
+                Log.e(
+                    TAG,
+                    "Failed to save purchase history: ${historyResult.exceptionOrNull()?.message}"
+                )
             }
 
             Log.d(TAG, "Credits granted: $creditAmount. Now consuming purchase...")
@@ -364,6 +374,7 @@ class BillingRepository @Inject constructor(
                     Log.d(TAG, "Purchase consumed successfully. Credits granted: $creditAmount")
                     _purchaseState.value = PurchaseState.Success(purchase)
                 }
+
                 BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
                 BillingClient.BillingResponseCode.ERROR -> {
                     Log.e(TAG, "Failed to consume purchase: ${billingResult.debugMessage}")
@@ -378,11 +389,16 @@ class BillingRepository @Inject constructor(
                         }
                     } else {
                         Log.e(TAG, "Max retry count reached for consume")
-                        _purchaseState.value = PurchaseState.Error("구매 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.")
+                        _purchaseState.value =
+                            PurchaseState.Error("구매 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.")
                     }
                 }
+
                 else -> {
-                    Log.e(TAG, "Consume failed with code: ${billingResult.responseCode}, message: ${billingResult.debugMessage}")
+                    Log.e(
+                        TAG,
+                        "Consume failed with code: ${billingResult.responseCode}, message: ${billingResult.debugMessage}"
+                    )
                     _purchaseState.value = PurchaseState.Error(billingResult.debugMessage)
                 }
             }
@@ -412,13 +428,147 @@ class BillingRepository @Inject constructor(
             .build()
 
         val subsResult = billingClient.queryPurchasesAsync(subsParams)
-        if(subsResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+        if (subsResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
             Log.d(TAG, "Found ${subsResult.purchasesList.size} subscriptions")
             subsResult.purchasesList.forEach { purchase ->
                 if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
                     handlePurchase(purchase)
                 }
             }
+        }
+    }
+
+    /**
+     * 현재 구독의 purchaseToken 조회
+     */
+    suspend fun getCurrentSubscription(): CurrentSubscription? {
+        return withContext(Dispatchers.IO) {
+            try {
+                val subParams = QueryPurchasesParams.newBuilder()
+                    .setProductType(BillingClient.ProductType.SUBS)
+                    .build()
+
+                val subsResult = billingClient.queryPurchasesAsync(subParams)
+                if (subsResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    val activePurchase = subsResult.purchasesList.firstOrNull {
+                        it.purchaseState == Purchase.PurchaseState.PURCHASED
+                    }
+
+                    if(activePurchase != null) {
+                        val productId = activePurchase.products.firstOrNull() ?: return@withContext null
+
+                        CurrentSubscription(
+                            purchaseToken = activePurchase.purchaseToken,
+                            productId = productId
+                        )
+                    } else {
+                        null
+                    }
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to get current subscription token", e)
+                null
+            }
+        }
+    }
+
+    /**
+     * 구독 업그레이드 / 다운그레이드
+     */
+    suspend fun changeSubscription(
+        activity: Activity,
+        newProductDetails: ProductDetails
+    ) {
+        val currentSubscription = getCurrentSubscription()
+
+        if (currentSubscription == null) {
+            Log.w(TAG, "⚠️ No active subscription found, purchasing new subscription")
+            purchaseProduct(activity, newProductDetails)
+            return
+        }
+
+        Log.d(TAG, "🔄 Changing subscription: ${currentSubscription.productId} → ${newProductDetails.productId}")
+
+        purchaseProductWithReplacement(
+            activity = activity,
+            newProductDetails = newProductDetails,
+            oldPurchaseToken = currentSubscription.purchaseToken,
+            oldProductId = currentSubscription.productId
+        )
+    }
+
+    /**
+     * 기존 구독 교체하고 새 구독 구매
+     */
+    private fun purchaseProductWithReplacement(
+        activity: Activity,
+        newProductDetails: ProductDetails,
+        oldPurchaseToken: String,
+        oldProductId: String,
+    ) {
+
+        val isUpgrade = getTierLevel(newProductDetails.productId) > getTierLevel(oldProductId)
+
+        val replacementMode = if (isUpgrade) {
+            BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION
+        } else {
+            BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
+        }
+
+        val productDetailsParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(newProductDetails)
+
+        if(isUpgrade) {
+            val replacementParams = BillingFlowParams.ProductDetailsParams
+                .SubscriptionProductReplacementParams.newBuilder()
+                .setOldProductId(oldProductId)
+                .setReplacementMode(replacementMode)
+                .build()
+            productDetailsParamsBuilder.setSubscriptionProductReplacementParams(replacementParams)
+        }
+
+        if(newProductDetails.productType == BillingClient.ProductType.SUBS) {
+            newProductDetails.subscriptionOfferDetails?.firstOrNull()?.let { offer ->
+                productDetailsParamsBuilder.setOfferToken(offer.offerToken)
+            }
+        }
+
+        val productDetailsParamsList = listOf(productDetailsParamsBuilder.build())
+        val subscriptionUpdateParamsBuilder = BillingFlowParams.SubscriptionUpdateParams.newBuilder()
+            .setOldPurchaseToken(oldPurchaseToken)
+
+        if(!isUpgrade) {
+            subscriptionUpdateParamsBuilder.setSubscriptionReplacementMode(
+                BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
+            )
+        }
+
+        val subscriptionUpdateParams = subscriptionUpdateParamsBuilder.build()
+
+        val billingFlowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(productDetailsParamsList)
+            .setSubscriptionUpdateParams(subscriptionUpdateParams)
+            .build()
+
+        Log.d(TAG, "🚀 Launching billing flow")
+        Log.d(TAG, "🔄 $oldProductId → ${newProductDetails.productId}")
+
+        val result = billingClient.launchBillingFlow(activity, billingFlowParams)
+
+        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+            Log.e(TAG, "❌ Failed: ${result.debugMessage}")
+            _purchaseState.value = PurchaseState.Error(result.debugMessage)
+        }
+    }
+
+    private fun getTierLevel(productId: String): Int {
+        return when (productId) {
+            BillingConstants.SUBSCRIPTION_LITE, "lite" -> 1
+            BillingConstants.SUBSCRIPTION_PLUS, "plus" -> 2
+            BillingConstants.SUBSCRIPTION_PRO, "pro" -> 3
+            else -> 0
         }
     }
 

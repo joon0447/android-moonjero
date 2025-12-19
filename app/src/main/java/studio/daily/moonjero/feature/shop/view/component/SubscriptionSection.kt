@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
+import studio.daily.moonjero.core.user.model.ActiveSubscription
 import studio.daily.moonjero.feature.shop.model.MembershipTier
 import studio.daily.moonjero.feature.shop.model.SubscriptionPlan
 import studio.daily.moonjero.ui.theme.Gray
@@ -45,6 +46,7 @@ import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
 fun SubscriptionSection(
+    currentSubscription: ActiveSubscription?,
     onSubscribe: (MembershipTier) -> Unit
 ) {
     val lite = SubscriptionPlan(
@@ -82,15 +84,18 @@ fun SubscriptionSection(
     ) {
         SubscriptionCard(
             plan = lite,
-            onClick = { onSubscribe(MembershipTier.LITE) }
+            onClick = { onSubscribe(MembershipTier.LITE) },
+            isCurrent = currentSubscription?.tier == "lite"
         )
         SubscriptionCard(
             plan = plus,
-            onClick = { onSubscribe(MembershipTier.PLUS) }
+            onClick = { onSubscribe(MembershipTier.PLUS) },
+            isCurrent = currentSubscription?.tier == "plus"
         )
         SubscriptionCard(
             plan = pro,
-            onClick = { onSubscribe(MembershipTier.PRO) }
+            onClick = { onSubscribe(MembershipTier.PRO) },
+            isCurrent = currentSubscription?.tier == "pro"
         )
     }
 }
@@ -99,6 +104,7 @@ fun SubscriptionSection(
 private fun SubscriptionCard(
     plan: SubscriptionPlan,
     onClick: () -> Unit,
+    isCurrent: Boolean,
     modifier: Modifier = Modifier
 ) {
     val mainColor = when (plan.tier) {
@@ -183,7 +189,7 @@ private fun SubscriptionCard(
                     .fillMaxWidth()
             ) {
                 Text(
-                    text = stringResource(R.string.shop_subscribe_button),
+                    text = if(!isCurrent) stringResource(R.string.shop_subscribe_button) else stringResource(R.string.shop_subscribe_already),
                     fontFamily = Pretendard,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Black,

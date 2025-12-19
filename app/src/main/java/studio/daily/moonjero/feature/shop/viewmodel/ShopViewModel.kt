@@ -17,7 +17,8 @@ import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.billing.model.PurchaseState
 import studio.daily.moonjero.core.billing.repository.BillingRepository
 import studio.daily.moonjero.core.billing.util.BillingConstants
-import studio.daily.moonjero.core.user.UserRepository
+import studio.daily.moonjero.core.user.model.ActiveSubscription
+import studio.daily.moonjero.core.user.repository.UserRepository
 import studio.daily.moonjero.feature.shop.model.MembershipTier
 import studio.daily.moonjero.feature.shop.model.ShopTab
 import studio.daily.moonjero.feature.shop.model.ShopUiState
@@ -31,6 +32,9 @@ class ShopViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(ShopUiState(selectedTab = ShopTab.SUBSCRIBE))
     val uiState: StateFlow<ShopUiState> = _uiState.asStateFlow()
+
+    private val _currentSubscription = MutableStateFlow<ActiveSubscription?>(null)
+    val currentSubscription: StateFlow<ActiveSubscription?> = _currentSubscription.asStateFlow()
 
     val products = billingRepository.products
     val purchaseState = billingRepository.purchaseState
@@ -120,6 +124,35 @@ class ShopViewModel @Inject constructor(
                     errorMessage = "구독 상품을 찾을 수 없습니다."
                 )
             }
+        }
+    }
+
+    /**
+     * 구독 업그레이드 / 다운그레이드
+     */
+    fun changeSubscription(activity: Activity, tier: MembershipTier) {
+        viewModelScope.launch {
+            val newProduct = when (tier) {
+                MembershipTier.LITE -> products.value.find { it.productId == BillingConstants.SUBSCRIPTION_LITE }
+                MembershipTier.PLUS -> products.value.find { it.productId == BillingConstants.SUBSCRIPTION_PLUS }
+                MembershipTier.PRO -> products.value.find { it.productId == BillingConstants.SUBSCRIPTION_PRO }
+            }
+
+            if(newProduct != null) {
+                billingRepository.changeSubscription(activity, newProduct)
+            } else {
+                Log.e("ShopViewModel", "Product not found for tier: $tier")
+            }
+        }
+    }
+
+    /**
+     * 현재 구독 정보 조회
+     */
+    fun getCurrentSubscription() {
+        viewModelScope.launch {
+            val activeSub = userRepository.getActiveSubscription()
+            _currentSubscription.value = activeSub
         }
     }
 
