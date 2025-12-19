@@ -17,6 +17,9 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.queryPurchasesAsync
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,8 +27,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import studio.daily.moonjero.core.billing.model.PurchaseState
 import studio.daily.moonjero.core.billing.util.BillingConstants
+import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
 import studio.daily.moonjero.core.user.UserRepository
 import java.util.Date
 import javax.inject.Inject
@@ -184,56 +189,50 @@ class BillingRepository @Inject constructor(
     private suspend fun handleSubscriptionPurchase(purchase: Purchase) {
         try {
             val productId = purchase.products.firstOrNull() ?: run {
-                Log.e(TAG, "No Product ID Found in subscription purchase")
+                Log.e(TAG, "No product ID found in subscription purchase")
                 _purchaseState.value = PurchaseState.Error("Invalid subscription product")
                 return
             }
 
-            val isProcessed = userRepository.isSubscriptionTokenProcessed(purchase.purchaseToken)
-            if(isProcessed) {
-                Log.d(TAG, "Subscription already processed, just acknowledging..")
-                if(!purchase.isAcknowledged) {
-                    acknowledgePurchase(purchase)
-                }
+            // 1. Firestore에 구매 토큰 저장 (백엔드가 userId를 찾을 수 있도록)
+            val userId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+            if (userId == null) {
+                Log.e(TAG, "User not logged in")
+                _purchaseState.value = PurchaseState.Error("로그인이 필요합니다")
                 return
             }
 
-            val (tier, credits) = when (productId) {
-                BillingConstants.SUBSCRIPTION_LITE -> Pair("lite", 30)
-                BillingConstants.SUBSCRIPTION_PLUS -> Pair("plus", 100)
-                BillingConstants.SUBSCRIPTION_PRO -> Pair("pro", 300)
-                else -> {
-                    Log.e(TAG, "Unknown subscription product: $productId")
-                    _purchaseState.value = PurchaseState.Error("Unknown subscription: $productId")
-                    return
-                }
-            }
+            try {
+                val purchaseData = hashMapOf(
+                    "userId" to userId,
+                    "productId" to productId,
+                    "purchaseToken" to purchase.purchaseToken,
+                    "timestamp" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+                )
 
-            val expiryDate = Timestamp(
-                Date(System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000)
-            )
+                com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    .collection("subscription_purchases")
+                    .add(purchaseData)
+                    .await()
 
-            val updateResult = userRepository.updateSubscription(tier, credits, expiryDate)
-            if(updateResult.isFailure) {
-                Log.e(TAG, "Failed to update subscription: ${updateResult.exceptionOrNull()}")
-                _purchaseState.value = PurchaseState.Error("구독 업데이트 실패")
+                Log.d(TAG, "✅ Saved purchase token to Firestore for backend processing")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to save purchase token: ${e.message}", e)
+                _purchaseState.value = PurchaseState.Error("구매 정보 저장 실패")
                 return
             }
 
-            val historyResult = userRepository.saveSubscriptionHistory(
-                productId = productId,
-                purchaseToken = purchase.purchaseToken,
-                tier = tier,
-                credits = credits,
-                expiryDate = expiryDate
-            )
-            if(historyResult.isFailure) {
-                Log.e(TAG, "Failed to save subscription history: ${historyResult.exceptionOrNull()}")
+            // 2. Acknowledge 처리 (Google Play에 확인 전송)
+            if (!purchase.isAcknowledged) {
+                acknowledgeSubscription(purchase)
+            } else {
+                Log.d(TAG, "Subscription already acknowledged")
+                _purchaseState.value = PurchaseState.Success(purchase)
             }
 
-            Log.d(TAG, "Subscription activated: $tier with $credits credits")
+            // 3. 백엔드가 Pub/Sub을 통해 크레딧을 지급할 것임
+            Log.d(TAG, "⏳ Waiting for backend to process subscription via Pub/Sub...")
 
-            acknowledgeSubscription(purchase)
         } catch (e: Exception) {
             Log.e(TAG, "Error in handleSubscriptionPurchase", e)
             _purchaseState.value = PurchaseState.Error(e.message ?: "Unknown error")
@@ -242,24 +241,25 @@ class BillingRepository @Inject constructor(
 
     private fun acknowledgeSubscription(purchase: Purchase) {
         if (purchase.isAcknowledged) {
-            Log.d(TAG, "Subscription already acknowledge")
+            Log.d(TAG, "Subscription already acknowledged")
             _purchaseState.value = PurchaseState.Success(purchase)
             return
         }
 
         if (!billingClient.isReady) {
-            Log.w(TAG, "Billing client not ready for acknoledge")
+            Log.w(TAG, "Billing client not ready for acknowledge")
             _purchaseState.value = PurchaseState.Error("결제 서버 연결 실패")
             return
         }
 
-        val acknowledgeParams = AcknowledgePurchaseParams.newBuilder()
+        val acknowledgeParams = com.android.billingclient.api.AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
             .build()
 
         billingClient.acknowledgePurchase(acknowledgeParams) { billingResult ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                Log.d(TAG, "Subscription acknowledge successfully")
+                Log.d(TAG, "✅ Subscription acknowledged successfully")
+                Log.d(TAG, "⏳ Backend will process subscription and grant credits via Pub/Sub")
                 _purchaseState.value = PurchaseState.Success(purchase)
             } else {
                 Log.e(TAG, "Failed to acknowledge subscription: ${billingResult.debugMessage}")
