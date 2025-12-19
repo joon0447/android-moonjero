@@ -13,7 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import okhttp3.Dispatcher
 import studio.daily.moonjero.core.billing.repository.BillingRepository
-import studio.daily.moonjero.core.user.UserRepository
+import studio.daily.moonjero.core.user.repository.UserRepository
 import javax.inject.Inject
 
 @HiltAndroidApp

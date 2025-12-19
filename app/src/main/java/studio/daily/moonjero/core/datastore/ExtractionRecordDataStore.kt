@@ -16,7 +16,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import studio.daily.moonjero.core.datastore.model.ExtractionRecord
 import studio.daily.moonjero.core.datastore.repository.ExtractionRecordRepository
-import studio.daily.moonjero.core.user.UserRepository
+import studio.daily.moonjero.core.user.repository.UserRepository
 import studio.daily.moonjero.feature.shop.model.MembershipTier
 import javax.inject.Inject
 import javax.inject.Singleton

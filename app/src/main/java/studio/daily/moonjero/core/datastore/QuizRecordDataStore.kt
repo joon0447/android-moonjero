@@ -15,7 +15,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import studio.daily.moonjero.core.datastore.model.QuizRecord
 import studio.daily.moonjero.core.datastore.repository.QuizRecordRepository
-import studio.daily.moonjero.core.user.UserRepository
+import studio.daily.moonjero.core.user.repository.UserRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 

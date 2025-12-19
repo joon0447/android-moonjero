@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -49,8 +50,15 @@ import studio.daily.moonjero.feature.shop.viewmodel.ShopViewModel
 fun ShopScreen(
     viewModel: ShopViewModel = hiltViewModel()
 ) {
+    val currentSubscription by viewModel.currentSubscription.collectAsState()
+
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.getCurrentSubscription()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -71,10 +79,16 @@ fun ShopScreen(
         ) {
             if(uiState.selectedTab == ShopTab.SUBSCRIBE) {
                 SubscriptionSection(
+                    currentSubscription = currentSubscription,
                     onSubscribe = {tier ->
                         val activity = context as? Activity
                         if (activity != null) {
-                            viewModel.purchaseSubscription(activity, tier)
+                            if(currentSubscription != null) {
+                                viewModel.changeSubscription(activity, tier)
+                            } else {
+                                viewModel.purchaseSubscription(activity, tier)
+                            }
+
                         }
                     }
                 )

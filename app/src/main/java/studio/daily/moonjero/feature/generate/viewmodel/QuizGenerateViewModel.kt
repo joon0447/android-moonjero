@@ -25,7 +25,7 @@ import studio.daily.moonjero.core.network.quiz.dto.multiple.MultipleQuizResponse
 import studio.daily.moonjero.core.network.quiz.dto.ox.OxQuizResponse
 import studio.daily.moonjero.core.network.quiz.dto.short.ShortQuizResponse
 import studio.daily.moonjero.core.network.quiz.repository.QuizRepository
-import studio.daily.moonjero.core.user.UserRepository
+import studio.daily.moonjero.core.user.repository.UserRepository
 import studio.daily.moonjero.feature.generate.model.QuizGenerateUiState
 import studio.daily.moonjero.feature.home.model.FileInfo
 import java.util.UUID

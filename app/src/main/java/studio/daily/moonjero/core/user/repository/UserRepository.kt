@@ -1,17 +1,17 @@
-package studio.daily.moonjero.core.user
+package studio.daily.moonjero.core.user.repository
 
 import android.util.Log
-import androidx.compose.runtime.snapshotFlow
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
-import java.sql.Time
+import kotlinx.coroutines.withContext
+import studio.daily.moonjero.core.user.model.ActiveSubscription
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.exp
@@ -40,7 +40,7 @@ class UserRepository @Inject constructor(
 
                 val credit = snapshot?.getLong("credit")?.toInt() ?: 0
                 val subscriptionCredits = snapshot?.getLong("subscriptionCredits")?.toInt() ?: 0
-                val totalCredits =  credit + subscriptionCredits
+                val totalCredits = credit + subscriptionCredits
                 trySend(totalCredits)
             }
 
@@ -204,31 +204,33 @@ class UserRepository @Inject constructor(
         }
     }
 
+    suspend fun getActiveSubscription(): ActiveSubscription?  {
+        return withContext(Dispatchers.IO) {
+            try {
+                val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return@withContext null
+                val snapshot = firestore.collection("users")
+                    .document(userId)
+                    .get()
+                    .await()
 
-    fun getActiveSubscription(): Flow<Pair<String?, Timestamp?>> = callbackFlow {
-        val uid = auth.currentUser?.uid
+                val membership = snapshot.getString("membership") ?: "free"
+                val activeSubscription = snapshot.getString("activeSubscription")
+                val expiryDate = snapshot.getTimestamp("subscriptionExpiryDate")
 
-        if(uid == null){
-            trySend(Pair(null, null))
-            close()
-            return@callbackFlow
-        }
-
-        val listener = firestore.collection("users")
-            .document(uid)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    Log.e("UserRepository", "Error getting active subscription: ${error.message}")
-                    trySend(Pair(null, null))
-                    return@addSnapshotListener
+                if(membership == "free" || activeSubscription == null) {
+                    null
+                } else {
+                    ActiveSubscription(
+                        tier = membership,
+                        productId = activeSubscription,
+                        expiryDate = expiryDate
+                    )
                 }
-
-                val activeSubscription = snapshot?.getString("activeSubscription")
-                val expiryDate = snapshot?.getTimestamp("subscriptionExpiryDate")
-                trySend(Pair(activeSubscription, expiryDate))
+            }catch (e: Exception) {
+                Log.e("UserRepository", "Failed to get active subscription", e)
+                null
             }
-
-        awaitClose { listener.remove() }
+        }
     }
 
     suspend fun checkSubscriptionExpiry(): Result<Unit> {
@@ -247,7 +249,7 @@ class UserRepository @Inject constructor(
             val activeSubscription = snapshot.getString("activeSubscription")
 
             if (activeSubscription != null && expiryDate != null) {
-                val now = Timestamp.now()
+                val now = Timestamp.Companion.now()
                 if(expiryDate.seconds < now.seconds) {
                     Log.d("UserRepository", "Subscription expired at ${expiryDate.toDate()}")
                     firestore.collection("users")
