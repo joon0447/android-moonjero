@@ -60,7 +60,7 @@ fun SubscriptionSection(
         tier = MembershipTier.PLUS,
         title = "Plus",
         price = "₩7,900",
-        features = listOf("월 100 크레딧 지급", "보관함 DB 저장", "최대 50 페이지 분량 PDF 업로드 가능", "최대 40 문항 생성 가능")
+        features = listOf("월 100 크레딧 지급", "보관함 DB 저장 (구독 후 사용한 기록만 저장됩니다.)", "최대 50 페이지 분량 PDF 업로드 가능", "최대 40 문항 생성 가능")
     )
 
     val pro = SubscriptionPlan(
@@ -69,7 +69,7 @@ fun SubscriptionSection(
         price = "₩14,900",
         features = listOf(
             "월 300 크레딧 지급",
-            "보관함 DB 저장",
+            "보관함 DB 저장 (구독 후 사용한 기록만 저장됩니다.)",
             "최대 100 페이지 분량 PDF 업로드 가능",
             "어려움 난이도 문제 생성",
             "최대 50 문항 생성 가능"

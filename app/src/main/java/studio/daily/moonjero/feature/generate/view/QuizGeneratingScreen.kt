@@ -8,12 +8,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import studio.daily.moonjero.feature.generate.view.component.generating.GenerateErrorDialog
 import studio.daily.moonjero.feature.generate.view.component.generating.QuizGeneratingOverlay
 import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.feature.generate.viewmodel.TextExtractionViewModel
@@ -27,6 +31,7 @@ fun QuizGeneratingScreen(
     val context = LocalContext.current
     val quizUiState by quizGenerateViewModel.uiState.collectAsState()
     val textExtractionUiState by textExtractionViewModel.uiState.collectAsState()
+    var showErrorDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         Log.d("QuizGeneratingScreen", "Screen entered")
@@ -48,6 +53,13 @@ fun QuizGeneratingScreen(
         }
     }
 
+    // 에러 처리
+    LaunchedEffect(quizUiState.error) {
+        if (quizUiState.error != null) {
+            showErrorDialog = true
+        }
+    }
+
     //3단계 - 화면 이동
     LaunchedEffect(quizUiState.isSuccess) {
         if (quizUiState.isSuccess) {
@@ -64,6 +76,17 @@ fun QuizGeneratingScreen(
                 popUpTo("quiz_generating") { inclusive = true }
             }
         }
+    }
+
+    if (showErrorDialog) {
+        GenerateErrorDialog(
+            onConfirm = {
+                showErrorDialog = false
+                navController.navigate("home") {
+                    popUpTo("home") { inclusive = true }
+                }
+            }
+        )
     }
 
     Box(
