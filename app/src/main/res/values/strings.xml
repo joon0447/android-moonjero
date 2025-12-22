@@ -72,6 +72,13 @@
     <string name="quiz_generate_guide_3_1">이때, 구독 혜택은 적용되지 않습니다. (Free 등급 적용)</string>
     <string name="quiz_generate_guide_check">확인했어요</string>
 
+    <string name="quiz_generate_error_title">문제가 생성되지 않았습니다.</string>
+    <string name="quiz_generate_error_1">다음과 같은 이유로 문제 생성에 실패했어요.</string>
+    <string name="quiz_generate_error_2">업로드 된 파일 내 텍스트를 인식하지 못했습니다.</string>
+    <string name="quiz_generate_error_3">업로드 파일 내 인식된 텍스트가 100자 이상이 되지 않습니다.</string>
+    <string name="quiz_generate_error_4">파일에서 문제를 생성할 만한 요소를 찾지 못했습니다.</string>
+    <string name="quiz_generate_error_btn">확인</string>
+
     <string name="quiz_text_extract_title">파일을 분석하고 있어요.</string>
     <string name="quiz_text_extract_description">파일에서 내용을 읽고 있어요!</string>
     <string name="quiz_generating_title">문제를 생성하고 있어요.</string>
