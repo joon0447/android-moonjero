@@ -53,7 +53,7 @@ fun CreditSection(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if(products.isEmpty()) {
+        if (products.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -63,8 +63,18 @@ fun CreditSection(
                 CircularProgressIndicator()
             }
         } else {
-            products.forEach { product ->
-                if(product.productType == BillingClient.ProductType.INAPP) {
+            products
+                .filter { it.productType == BillingClient.ProductType.INAPP }
+                .sortedBy { product ->
+                    when (product.productId) {
+                        BillingConstants.CREDIT_10 -> 1
+                        BillingConstants.CREDIT_30 -> 2
+                        BillingConstants.CREDIT_50 -> 3
+                        BillingConstants.CREDIT_100 -> 4
+                        else -> 999
+                    }
+                }
+                .forEach { product ->
                     CreditCard(
                         productDetails = product,
                         onClick = {
@@ -74,7 +84,6 @@ fun CreditSection(
                         }
                     )
                 }
-            }
         }
     }
 }
@@ -100,7 +109,7 @@ private fun CreditCard(
             .clip(RoundedCornerShape(12.dp))
             .background(Gray90)
             .border(1.dp, Gray, shape = RoundedCornerShape(12.dp))
-            .clickable{
+            .clickable {
                 onClick()
             }
     ) {
