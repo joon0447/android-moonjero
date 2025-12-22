@@ -71,7 +71,7 @@ fun QuizGeneratingScreen(
                 "서술형" -> "quiz/essay"
                 else -> "home"
             }
-
+            quizGenerateViewModel.decreaseCredit()
             navController.navigate(route) {
                 popUpTo("quiz_generating") { inclusive = true }
             }
