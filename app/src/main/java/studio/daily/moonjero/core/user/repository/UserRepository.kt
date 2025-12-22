@@ -38,13 +38,52 @@ class UserRepository @Inject constructor(
                     return@addSnapshotListener
                 }
 
-                val credit = snapshot?.getLong("credit")?.toInt() ?: 0
+                val credit = snapshot?.getLong("credits")?.toInt() ?: 0
                 val subscriptionCredits = snapshot?.getLong("subscriptionCredits")?.toInt() ?: 0
                 val totalCredits = credit + subscriptionCredits
                 trySend(totalCredits)
             }
 
         awaitClose { listener.remove() }
+    }
+
+    suspend fun decreaseTotalCredit(): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+            if(uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+
+            val userDoc = firestore.collection("users")
+                .document(uid)
+                .get()
+                .await()
+
+            val subscriptionCredits = userDoc.getLong("subscriptionCredits") ?: 0L
+            val credits = userDoc.getLong("credits") ?: 0L
+
+            if(subscriptionCredits > 0) {
+                firestore.collection("users")
+                    .document(uid)
+                    .update("subscriptionCredits", FieldValue.increment(-1))
+                    .await()
+            }
+
+            else if (credits > 0) {
+                firestore.collection("users")
+                    .document(uid)
+                    .update("credits", FieldValue.increment(-1))
+                    .await()
+            }
+            else {
+                return Result.failure(Exception("크레딧이 없습니다."))
+            }
+
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error decreasing credit: ${e.message}")
+            Result.failure(e)
+        }
     }
 
     suspend fun decreaseCredit(): Result<Unit> {
@@ -56,7 +95,7 @@ class UserRepository @Inject constructor(
             }
             firestore.collection("users")
                 .document(uid)
-                .update("credit", FieldValue.increment(-1))
+                .update("credits", FieldValue.increment(-1))
                 .await()
 
             Result.success(Unit)
@@ -76,7 +115,7 @@ class UserRepository @Inject constructor(
 
             firestore.collection("users")
                 .document(uid)
-                .update("credit", FieldValue.increment(amount.toLong()))
+                .update("credits", FieldValue.increment(amount.toLong()))
                 .await()
 
             Log.d("UserRepository", "Credit increased by $amount")

@@ -131,14 +131,15 @@ class QuizGenerateViewModel @Inject constructor(
 
     fun decreaseCredit() {
         viewModelScope.launch {
-            val subscriptionCredits = userRepository.getSubscriptionCredits().first()
-            if(subscriptionCredits > 0) userRepository.decreaseSubscriptionCredit()
-            else userRepository.decreaseCredit()
+//            val subscriptionCredits = userRepository.getSubscriptionCredits().first()
+//            if(subscriptionCredits > 0) userRepository.decreaseSubscriptionCredit()
+//            else userRepository.decreaseCredit()
+            userRepository.decreaseTotalCredit()
                 .onSuccess {
                     Log.d("QuizGenerateViewModel", "크레딧 차감 완료")
                 }
                 .onFailure { error ->
-                    Log.e("QuizGenerateViewModel", "크레딧 차감 실패: ${error.message}}")
+                    Log.e("QuizGenerateViewModel", "크레딧 차감 실패: ${error.message}")
                 }
         }
     }
