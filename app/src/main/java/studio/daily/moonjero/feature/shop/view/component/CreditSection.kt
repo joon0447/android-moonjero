@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.ProductDetails
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.billing.util.BillingConstants
@@ -63,14 +64,16 @@ fun CreditSection(
             }
         } else {
             products.forEach { product ->
-                CreditCard(
-                    productDetails = product,
-                    onClick = {
-                        activity?.let {
-                            viewModel.purchaseProduct(it, product)
+                if(product.productType == BillingClient.ProductType.INAPP) {
+                    CreditCard(
+                        productDetails = product,
+                        onClick = {
+                            activity?.let {
+                                viewModel.purchaseProduct(it, product)
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
     }
