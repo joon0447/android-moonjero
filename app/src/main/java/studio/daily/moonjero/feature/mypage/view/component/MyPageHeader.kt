@@ -35,7 +35,8 @@ import studio.daily.moonjero.ui.theme.Pretendard
 @Composable
 fun MyPageHeader(
     email: String,
-    credit: Int
+    credit: Int,
+    membership: String
 ) {
     Column(
         modifier = Modifier
@@ -44,13 +45,22 @@ fun MyPageHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = email,
-            fontFamily = Pretendard,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if(membership == "lite" || membership == "plus" || membership == "pro") {
+                MembershipTag(membership)
+            }
+            Text(
+                text = email,
+                fontFamily = Pretendard,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
         Box(
             modifier = Modifier

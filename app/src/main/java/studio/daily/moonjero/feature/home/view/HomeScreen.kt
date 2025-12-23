@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.flow.merge
 import studio.daily.moonjero.core.util.FileUtils
 import studio.daily.moonjero.feature.home.view.component.HomeBar
 import studio.daily.moonjero.feature.home.view.component.HomeHeader
@@ -100,7 +101,8 @@ fun HomeScreen(
         HomeBar(
             onClick = {
                 navController.navigate("mypage")
-            }
+            },
+            membership = membership
         )
         HomeHeader(
             userEmail = uiState.userEmail,

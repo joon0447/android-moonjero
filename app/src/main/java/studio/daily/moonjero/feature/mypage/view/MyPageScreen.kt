@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import studio.daily.moonjero.feature.mypage.view.component.DeleteAccountDialog
 import studio.daily.moonjero.feature.mypage.view.component.MyPageAccountInfo
@@ -47,6 +48,7 @@ fun MyPageScreen(
     val uiState by viewModel.uiState.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val membership by viewModel.userMembership.collectAsStateWithLifecycle()
 
 
     LaunchedEffect(uiState.isLoggedOut) {
@@ -100,7 +102,8 @@ fun MyPageScreen(
         Spacer(modifier = Modifier.height(10.dp))
         MyPageHeader(
             email = uiState.userEmail,
-            credit = uiState.credit
+            credit = uiState.credit,
+            membership = membership
         )
         Spacer(modifier = Modifier.height(20.dp))
         MyPageTermsAndPolicy()
