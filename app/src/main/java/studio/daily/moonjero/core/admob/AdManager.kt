@@ -21,7 +21,8 @@ class AdManager @Inject constructor(
     private var isLoading = false
 
     companion object {
-        //TODO : 추후 실제 광고 ID로 변경
+        //테스트 광고 코드
+        //"ca-app-pub-3940256099942544/5224354917"
         private const val REWARDED_AD_UNIT_AD = "ca-app-pub-3940256099942544/5224354917"
     }
 
