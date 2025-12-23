@@ -1,6 +1,7 @@
 package studio.daily.moonjero.core.network.auth.repository
 
 import android.net.Uri
+import android.util.Log
 import androidx.annotation.Keep
 import com.google.firebase.auth.ActionCodeSettings
 import com.google.firebase.auth.FirebaseAuth
@@ -38,6 +39,17 @@ class FirebaseAuthRepository @Inject constructor(
     ) {
         runCatching {
             apiService.checkEmailExists(CheckEmailRequest(email = email))
+        }
+    }
+
+    suspend fun signInWithEmailPassword(email: String, password: String): Result<Unit> {
+        return try {
+            FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password).await()
+            Log.d("FirebaseAuthRepository", "Signed in successfully: $email")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e("FirebaseAuthRepository", "Sign in failed: ${e.message}", e)
+            Result.failure(e)
         }
     }
 

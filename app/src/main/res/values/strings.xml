@@ -45,6 +45,8 @@
     <string name="mypage_app_title">앱</string>
     <string name="mypage_app_version_title">앱 버전</string>
     <string name="mypage_app_version_subtitle">버전 1.0.0</string>
+    <string name="mypage_app_qna">문의</string>
+    <string name="mypage_app_qna_email">tkd6822@gmail.com</string>
     <string name="mypage_account_title">계정</string>
     <string name="mypage_account_logout_title">로그아웃</string>
     <string name="mypage_account_logout_subtitle">계정에서 로그아웃합니다.</string>
