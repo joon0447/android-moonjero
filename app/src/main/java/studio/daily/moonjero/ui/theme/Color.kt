@@ -28,3 +28,7 @@ val Green60 = Color(0xFF10B981)
 
 val Red80 = Color(0xFFFEF2F2)
 val Red60 = Color(0xFFEF4444)
+
+val Membership_lite = Color(0xFF5D98A2)
+val Membership_plus = Color(0xFF90B91E)
+val Membership_pro = Color(0xFFF0A123)
