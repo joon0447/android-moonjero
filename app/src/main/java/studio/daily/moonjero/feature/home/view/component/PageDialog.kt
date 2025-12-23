@@ -102,6 +102,14 @@ fun PageDialog(
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.home_page_dialog_grade),
+                    fontFamily = Pretendard,
+                    color = Gray,
+                    fontSize = 16.sp,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
                 // 버튼
                 Row(
                     modifier = Modifier.fillMaxWidth(),

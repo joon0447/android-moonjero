@@ -33,6 +33,7 @@
     <string name="home_page_dialog_lite">Lite 등급 : 최대 50 페이지</string>
     <string name="home_page_dialog_plus">Plus 등급 : 최대 80 페이지</string>
     <string name="home_page_dialog_pro">Pro 등급 : 최대 100 페이지</string>
+    <string name="home_page_dialog_grade">크레딧이 없는 경우 Free 등급으로 적용됩니다.</string>
 
     <string name="mypage_bar_title">마이페이지</string>
     <string name="mypage_credit_title">보유 크레딧</string>

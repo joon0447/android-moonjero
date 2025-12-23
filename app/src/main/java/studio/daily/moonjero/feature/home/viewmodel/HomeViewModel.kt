@@ -34,7 +34,12 @@ class HomeViewModel @Inject constructor(
         )
 
     fun getMaxPagesForMembership(membership: String): Int {
-        return when(membership.lowercase()) {
+        val credit = _uiState.value.credit
+        val effectiveMembership = if(membership.lowercase() in listOf("lite", "plus", "pro") && credit <= 0) {
+            "free"
+        } else membership
+
+        return when(effectiveMembership.lowercase()) {
             "free" -> 30
             "lite" -> 50
             "plus" -> 80
