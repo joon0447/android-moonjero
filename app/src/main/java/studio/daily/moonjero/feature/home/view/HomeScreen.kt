@@ -17,6 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -29,6 +32,7 @@ import studio.daily.moonjero.core.util.FileUtils
 import studio.daily.moonjero.feature.home.view.component.HomeBar
 import studio.daily.moonjero.feature.home.view.component.HomeHeader
 import studio.daily.moonjero.feature.home.view.component.HomeUpload
+import studio.daily.moonjero.feature.home.view.component.PageDialog
 import studio.daily.moonjero.feature.home.viewmodel.HomeViewModel
 
 @Composable
@@ -39,42 +43,44 @@ fun HomeScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
+    var showPageDialog by remember { mutableStateOf(false) }
+    var filePage by remember { mutableStateOf(0) }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
-    ) {
-        uri: Uri? ->
+    ) { uri: Uri? ->
         uri?.let {
             val fileInfo = FileUtils.getFileInfo(context, it)
 
-            if(fileInfo == null) {
+            if (fileInfo == null) {
                 viewModel.setError("파일 정보를 가져올 수 없습니다.")
                 return@rememberLauncherForActivityResult
             }
 
-            if(!FileUtils.isValidFileType(fileInfo.mimeType)) {
+            if (!FileUtils.isValidFileType(fileInfo.mimeType)) {
                 viewModel.setError("PDF 또는 이미지 파일만 업로드 가능합니다.")
                 return@rememberLauncherForActivityResult
             }
 
-            if(fileInfo.size > 10 * 1024 * 1024) {
+            if (fileInfo.size > 10 * 1024 * 1024) {
                 viewModel.setError("파일 크기는 10MB 이하만 가능합니다.")
                 return@rememberLauncherForActivityResult
             }
 
-           if(fileInfo.mimeType.contains("pdf")) {
-               if(fileInfo.pageCount == null) {
-                   viewModel.setError("파일 페이지를 확인할 수 없습니다.")
-                   return@rememberLauncherForActivityResult
-               }
-               val pageCount = fileInfo.pageCount
-               val maxPage = viewModel.getMaxPagesForMembership(membership)
+            if (fileInfo.mimeType.contains("pdf")) {
+                if (fileInfo.pageCount == null) {
+                    viewModel.setError("파일 페이지를 확인할 수 없습니다.")
+                    return@rememberLauncherForActivityResult
+                }
+                val pageCount = fileInfo.pageCount
+                val maxPage = viewModel.getMaxPagesForMembership(membership)
 
-               if(pageCount > maxPage) {
-                    viewModel.setError("현재 등급의 최대 PDF 페이지를 초과했습니다.")
-                   return@rememberLauncherForActivityResult
-               }
-           }
+                if (pageCount > maxPage) {
+                    filePage = pageCount
+                    showPageDialog = true
+                    return@rememberLauncherForActivityResult
+                }
+            }
 
             viewModel.onFileSelected(fileInfo)
             navController.navigate("quiz_generate")
@@ -86,6 +92,16 @@ fun HomeScreen(
             Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
             viewModel.clearError()
         }
+    }
+
+    if (showPageDialog) {
+        PageDialog(
+            onConfirm = {
+                showPageDialog = false
+                filePage = 0
+            },
+            pageCount = filePage
+        )
     }
 
     Column(

@@ -27,6 +27,12 @@
     <string name="home_upload_title">AI 문제 생성</string>
     <string name="home_upload_info">PDF, PNG 등 이미지 파일을 사용하여\n다양한 문제를 생성해드립니다.</string>
     <string name="home_upload_button">파일 업로드</string>
+    <string name="home_page_dialog_title">PDF 페이지 초과</string>
+    <string name="home_page_dialog_1">업로드할 수 있는 PDF 페이지를 초과하였습니다.</string>
+    <string name="home_page_dialog_free">Free 등급 : 최대 30 페이지</string>
+    <string name="home_page_dialog_lite">Lite 등급 : 최대 50 페이지</string>
+    <string name="home_page_dialog_plus">Plus 등급 : 최대 80 페이지</string>
+    <string name="home_page_dialog_pro">Pro 등급 : 최대 100 페이지</string>
 
     <string name="mypage_bar_title">마이페이지</string>
     <string name="mypage_credit_title">보유 크레딧</string>
