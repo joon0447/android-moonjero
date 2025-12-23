@@ -49,6 +49,13 @@ fun RecordQuizGenerateScreen(
     val credit by viewModel.userCredit.collectAsStateWithLifecycle()
     var showCreditDialog by remember { mutableStateOf(false) }
 
+    // 멤버십이 유료이지만 크레딧이 0이면 FREE로 처리
+    val effectiveMembership = if (membership in listOf("lite", "plus", "pro") && credit <= 0) {
+        "free"
+    } else {
+        membership
+    }
+
     if (showCreditDialog) {
         RecordCreditDialog(
             viewModel = viewModel,
@@ -140,7 +147,7 @@ fun RecordQuizGenerateScreen(
                 2 -> MaxQuestionPage(
                     maxQuestions = uiState.maxQuestion,
                     onMaxQuestionsChanged = { viewModel.setMaxQuestions(it) },
-                    membership = membership
+                    membership = effectiveMembership
                 )
             }
         }
