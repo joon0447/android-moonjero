@@ -35,11 +35,11 @@ class HomeViewModel @Inject constructor(
 
     fun getMaxPagesForMembership(membership: String): Int {
         return when(membership.lowercase()) {
-            "free" -> 20
-            "lite" -> 30
-            "plus" -> 50
+            "free" -> 30
+            "lite" -> 50
+            "plus" -> 80
             "pro" -> 100
-            else -> 20
+            else -> 30
         }
     }
 
