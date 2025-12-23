@@ -71,6 +71,8 @@
     <string name="quiz_generate_dialog_title">크레딧이 부족합니다</string>
     <string name="quiz_generate_dialog_text">광고를 시청하고 문제를 생성하시겠습니까?</string>
     <string name="quiz_generate_dialog_confirm">광고 시청하고 문제 생성하기</string>
+    <string name="quiz_generate_no_ad">오늘의 광고 시청 횟수를 모두 사용했습니다</string>
+    <string name="quiz_generate_ad_init">광고 시청 횟수는 매일 0시에 초기화됩니다.</string>
     <string name="quiz_generate_dialog_dismiss">취소</string>
     <string name="quiz_generate_guide_title">확인해주세요</string>
     <string name="quiz_generate_guide_1">업로드 가능한 파일은 PDF 및 이미지 파일만 지원합니다.</string>

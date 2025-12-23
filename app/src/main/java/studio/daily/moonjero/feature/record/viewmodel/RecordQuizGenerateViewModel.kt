@@ -75,6 +75,14 @@ class RecordQuizGenerateViewModel @Inject constructor(
             SharingStarted.WhileSubscribed(5000),
             0
         )
+
+    val todayAdCount: StateFlow<Int> = userRepository.getTodayAdCountFlow()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            0
+        )
+
     fun loadRecordInfo(recordId: String) {
         viewModelScope.launch {
             try {
@@ -173,6 +181,21 @@ class RecordQuizGenerateViewModel @Inject constructor(
                 adManager.loadRewardedAd()
             }
         )
+    }
+
+    //오늘의 광고 시청 횟수 기록
+    fun recordAdCredit(
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val result = userRepository.recordAdCreditEarned()
+            if(result.isSuccess) {
+                onSuccess()
+            } else {
+                onFailure(result.exceptionOrNull()?.message ?: "알 수 없는 오류")
+            }
+        }
     }
 
     fun startGenerating() {

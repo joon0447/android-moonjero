@@ -49,6 +49,7 @@ fun QuizGenerateScreen(
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     val credit by viewModel.userCredit.collectAsStateWithLifecycle()
+    val todayAdCount by viewModel.todayAdCount.collectAsStateWithLifecycle()
     var showCreditDialog by remember { mutableStateOf(false) }
 
     // 멤버십이 유료이지만 크레딧이 0이면 FREE로 처리
@@ -72,13 +73,25 @@ fun QuizGenerateScreen(
         CreditDialog(
             viewModel = viewModel,
             onDismiss = { showCreditDialog = false },
+            todayAdCount = todayAdCount,
             onAd = {
                 activity?.let { act ->
                     viewModel.showRewardedAd(
                         activity = act,
                         onAdWatched = {
-                            showCreditDialog = false
-                            navController.navigate("quiz_generating")
+                            viewModel.recordAdCredit(
+                                onSuccess = {
+                                    showCreditDialog = false
+                                    navController.navigate("quiz_generating")
+                                },
+                                onFailure = { error ->
+                                    Toast.makeText(
+                                        context,
+                                        "광고 시청 기록 중 오류가 발생했습니다. 다시 시도해주세요.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            )
                         },
                         onAdFailed = {
                             Toast.makeText(
