@@ -73,6 +73,13 @@ class QuizGenerateViewModel @Inject constructor(
             0
         )
 
+    val todayAdCount: StateFlow<Int> = userRepository.getTodayAdCountFlow()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            0
+        )
+
     fun setFileInfo(fileInfo: FileInfo?) {
         _uiState.update {
             it.copy(fileInfo = fileInfo)
@@ -273,6 +280,22 @@ class QuizGenerateViewModel @Inject constructor(
             }
         )
     }
+
+    //오늘의 광고 시청 횟수 기록
+    fun recordAdCredit(
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val result = userRepository.recordAdCreditEarned()
+            if(result.isSuccess) {
+                onSuccess()
+            } else {
+                onFailure(result.exceptionOrNull()?.message ?: "알 수 없는 오류")
+            }
+        }
+    }
+
 
     // 결과 처리 헬퍼 함수
     private fun handleResult(result: Result<*>) {

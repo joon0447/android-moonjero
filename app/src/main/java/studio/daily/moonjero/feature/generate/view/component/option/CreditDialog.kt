@@ -23,13 +23,18 @@ import studio.daily.moonjero.feature.generate.viewmodel.QuizGenerateViewModel
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Pretendard
 import studio.daily.moonjero.ui.theme.Primary
+import studio.daily.moonjero.ui.theme.Yellow
 
 @Composable
 fun CreditDialog(
     viewModel: QuizGenerateViewModel,
     onDismiss: () -> Unit,
-    onAd: () -> Unit
+    onAd: () -> Unit,
+    todayAdCount: Int,
+    maxAdCount: Int = 3
 ) {
+    val canWatchAd = todayAdCount < maxAdCount
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -51,13 +56,32 @@ fun CreditDialog(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = stringResource(R.string.quiz_generate_dialog_text),
-                    fontFamily = Pretendard,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Gray
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.quiz_generate_dialog_text),
+                        fontFamily = Pretendard,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Gray
+                    )
+                    Text(
+                        text = "오늘의 광고 시청: $todayAdCount / $maxAdCount",
+                        fontFamily = Pretendard,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.Black
+                    )
+                    Text(
+                        text = stringResource(R.string.quiz_generate_ad_init),
+                        fontFamily = Pretendard,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.Black
+                    )
+                }
             }
         },
         confirmButton = {
@@ -65,21 +89,40 @@ fun CreditDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
-                    onClick = onAd,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Primary
-                    ),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = stringResource(R.string.quiz_generate_dialog_confirm),
-                        fontFamily = Pretendard,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
+                if (canWatchAd) {
+                    Button(
+                        onClick = onAd,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Primary
+                        ),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(R.string.quiz_generate_dialog_confirm),
+                            fontFamily = Pretendard,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White
+                        )
+                    }
+                } else {
+                    Button(
+                        onClick = {},
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Primary
+                        ),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(R.string.quiz_generate_no_ad),
+                            fontFamily = Pretendard,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White
+                        )
+                    }
                 }
                 Button(
                     onClick = onDismiss,
