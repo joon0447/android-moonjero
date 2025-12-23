@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.feature.quiz.view.component.QuizAppBar
 import studio.daily.moonjero.feature.quiz.view.component.QuizHeader
@@ -72,6 +73,7 @@ fun RecordMultipleScreen(
                     Log.d("RecordMultipleScreen", "정답 확인")
                     quizViewModel.checkAnswer()
                     coroutineScope.launch {
+                        delay(50)
                         scrollState.animateScrollTo(scrollState.maxValue)
                     }
                 },

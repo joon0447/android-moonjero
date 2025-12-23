@@ -51,7 +51,12 @@ fun MyPageInfo() {
             icon = R.drawable.info_icon,
             title = stringResource(R.string.mypage_app_version_title),
             subtitle = stringResource(R.string.mypage_app_version_subtitle),
-
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Card(
+            icon = R.drawable.ic_outline_email,
+            title = stringResource(R.string.mypage_app_qna),
+            subtitle = stringResource(R.string.mypage_app_qna_email),
         )
     }
 }

@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.email.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +18,12 @@ class EmailViewModel @Inject constructor(
     private val authRepository: FirebaseAuthRepository
 ) : ViewModel() {
 
+    /**
+     * TODO : 테스트 로직 삭제
+     */
+    private val TEST_ACCOUNTS = mapOf(
+        "test_studio_daily@test.test" to "123456"
+    )
     private val _uiState = MutableStateFlow(EmailUiState())
     val uiState: StateFlow<EmailUiState> = _uiState.asStateFlow()
 
@@ -44,8 +51,47 @@ class EmailViewModel @Inject constructor(
             return
         }
 
-        checkEmail(email)
+        /**
+         * TODO : 테스트 로직 삭제
+         */
+        if(email in TEST_ACCOUNTS.keys) {
+            Log.d("EmailVIewModel", "테스트 계정 로그인")
+            signInTestAccount(email)
+        } else {
+            checkEmail(email)
+        }
     }
+
+    /**
+     * TODO : 테스트 로직 삭제
+     */
+    private fun signInTestAccount(email: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            val password = TEST_ACCOUNTS[email]!!
+
+            authRepository.signInWithEmailPassword(email, password)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            shouldTestAccount = true
+                        )
+                    }
+                }
+                .onFailure { exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "로그인 실패: ${exception.message}"
+                        )
+                    }
+                }
+        }
+    }
+
+
 
     private fun checkEmail(email: String) {
         viewModelScope.launch {
