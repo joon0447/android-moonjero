@@ -149,14 +149,15 @@ class UserRepository @Inject constructor(
         creditAmount: Int
     ): Result<Unit> {
         return try {
-            val uid = auth.currentUser?.uid
+            val currentUser = auth.currentUser
 
-            if (uid == null) {
+            if (currentUser == null) {
                 return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
             }
 
             val purchaseData = hashMapOf(
-                "userId" to uid,
+                "userId" to currentUser.uid,
+                "email" to currentUser.email,
                 "productId" to productId,
                 "purchaseToken" to purchaseToken,
                 "creditAmount" to creditAmount,

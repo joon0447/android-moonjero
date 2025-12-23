@@ -199,8 +199,8 @@ class BillingRepository @Inject constructor(
             }
 
             // 1. Firestore에 구매 토큰 저장 (백엔드가 userId를 찾을 수 있도록)
-            val userId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
-            if (userId == null) {
+            val currentUser = FirebaseAuth.getInstance().currentUser
+            if (currentUser == null) {
                 Log.e(TAG, "User not logged in")
                 _purchaseState.value = PurchaseState.Error("로그인이 필요합니다")
                 return
@@ -208,7 +208,8 @@ class BillingRepository @Inject constructor(
 
             try {
                 val purchaseData = hashMapOf(
-                    "userId" to userId,
+                    "userId" to currentUser.uid,
+                    "email" to currentUser.email,
                     "productId" to productId,
                     "purchaseToken" to purchase.purchaseToken,
                     "timestamp" to com.google.firebase.firestore.FieldValue.serverTimestamp()
