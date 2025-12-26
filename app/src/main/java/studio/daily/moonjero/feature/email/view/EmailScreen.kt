@@ -81,16 +81,6 @@ fun EmailScreen(
         }
     }
 
-    /**
-     * TODO : 테스트 로직 삭제
-     */
-    LaunchedEffect(uiState.shouldTestAccount) {
-        if(uiState.shouldTestAccount) {
-            navController.navigate("home")
-            viewModel.onNavigationHandled()
-        }
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
