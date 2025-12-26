@@ -1,6 +1,7 @@
 package studio.daily.moonjero.feature.auth.view
 
 import android.app.Activity
+import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,6 +33,7 @@ import androidx.navigation.NavHostController
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.BuildConfig
+import studio.daily.moonjero.MainActivity
 import studio.daily.moonjero.R
 import studio.daily.moonjero.feature.auth.client.GoogleSignInClient
 import studio.daily.moonjero.feature.auth.view.component.Divider
@@ -49,6 +51,7 @@ fun AuthScreen(
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
 
     LaunchedEffect(uiState.shouldNavigateToSignUp) {
         if (uiState.shouldNavigateToSignUp) {
@@ -59,13 +62,18 @@ fun AuthScreen(
 
     LaunchedEffect(uiState.shouldNavigateToHome) {
         if (uiState.shouldNavigateToHome) {
-            navController.navigate("home")
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                putExtra("startDestination", "home")
+            }
+            context.startActivity(intent)
+            (context as? Activity)?.finish()
             viewModel.onNavigatedToHome()
         }
     }
 
 
-    val context = LocalContext.current
+
     val activity = context as Activity
     val coroutineScope = rememberCoroutineScope()
 
@@ -123,7 +131,6 @@ fun AuthScreen(
                 )
                 KakaoLogin(
                     onClick = {
-                        Log.d("AuthScreen", "카카오 로그인 하자!!")
                         viewModel.loginWithKakao(activity)
                     }
                 )
