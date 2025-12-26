@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import studio.daily.moonjero.BuildConfig
 import studio.daily.moonjero.R
 import studio.daily.moonjero.ui.theme.Gray
 import studio.daily.moonjero.ui.theme.Gray80
@@ -50,7 +51,7 @@ fun MyPageInfo() {
         Card(
             icon = R.drawable.info_icon,
             title = stringResource(R.string.mypage_app_version_title),
-            subtitle = stringResource(R.string.mypage_app_version_subtitle),
+            subtitle = "버전 ${BuildConfig.VERSION_NAME}",
         )
         Spacer(modifier = Modifier.height(16.dp))
         Card(

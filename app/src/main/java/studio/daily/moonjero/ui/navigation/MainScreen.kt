@@ -16,7 +16,8 @@ import studio.daily.moonjero.feature.email.model.EmailAuthState
 
 @Composable
 fun MainScreen(
-    intent: Intent? = null
+    intent: Intent? = null,
+    startDestination: String = "splash"
 ) {
     val navController = rememberNavController()
 

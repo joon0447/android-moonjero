@@ -28,8 +28,10 @@ android {
         applicationId = "studio.daily.moonjero"
         minSdk = 26
         targetSdk = 36
-        versionCode = 99
-        versionName = "1.0.0"
+        versionCode = project.property("VERSION_CODE").toString().toInt()
+        versionName = project.property("VERSION_NAME").toString()
+
+        buildConfigField("String", "VERSION_NAME", "\"${versionName}\"")
 
         buildConfigField(
             "String",
@@ -115,6 +117,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:24.8.0")
     implementation("com.airbnb.android:lottie-compose:6.6.6")
     implementation("com.android.billingclient:billing-ktx:8.2.0")
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
     ksp("com.google.dagger:hilt-android-compiler:2.57.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

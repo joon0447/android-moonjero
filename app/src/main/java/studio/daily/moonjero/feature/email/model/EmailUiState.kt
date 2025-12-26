@@ -6,6 +6,5 @@ data class EmailUiState(
     val errorMessage: String? = null,
     val isEmailValid: Boolean = false,
     val shouldNavigateToSignUp: Boolean = false,
-    val shouldNavigateToHome: Boolean = false,
-    val shouldTestAccount: Boolean = false
+    val shouldNavigateToHome: Boolean = false
 )

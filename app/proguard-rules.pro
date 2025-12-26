@@ -97,6 +97,19 @@
 -dontwarn com.google.firebase.**
 -dontwarn com.google.android.gms.**
 
+# UpdateManager 유지
+-keep class studio.daily.moonjero.core.update.UpdateManager { *; }
+-keep class studio.daily.moonjero.core.update.** { *; }
+
+# Google Play Core (In-App Update)
+-keep class com.google.android.play.core.** { *; }
+-dontwarn com.google.android.play.core.**
+
+# Hilt가 UpdateManager를 주입할 수 있도록
+-keepclassmembers class * {
+    @javax.inject.Inject <init>(...);
+}
+
 # ============================================
 # Kotlin Coroutines
 # ============================================

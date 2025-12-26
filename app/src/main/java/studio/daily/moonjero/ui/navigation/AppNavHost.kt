@@ -1,5 +1,7 @@
 package studio.daily.moonjero.ui.navigation
 
+import android.app.Activity
+import android.content.Intent
 import android.util.Log
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -8,12 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.credentials.provider.Action
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import studio.daily.moonjero.MainActivity
 import studio.daily.moonjero.feature.auth.view.AuthScreen
 import studio.daily.moonjero.feature.email.view.EmailLinkSendScreen
 import studio.daily.moonjero.feature.email.view.EmailLinkVerifyScreen
@@ -46,7 +50,10 @@ import studio.daily.moonjero.feature.signup.view.SnsSignUpScreen
 import studio.daily.moonjero.feature.splash.view.SplashScreen
 
 @Composable
-fun AppNavHost(navController: NavHostController) {
+fun AppNavHost(
+    navController: NavHostController,
+    startDestination: String = "splash"
+) {
     NavHost(
         navController,
         startDestination = "splash",
@@ -59,6 +66,13 @@ fun AppNavHost(navController: NavHostController) {
             SnsSignUpScreen(
                 onBackClick = { navController.popBackStack() },
                 onSignUpSuccess = {
+                    val context = navController.context
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        putExtra("startDestination", "home")
+                    }
+                    context.startActivity(intent)
+                    (context as? Activity)?.finish()
                     navController.navigate("home") {
                         popUpTo(0) { inclusive = true }
                     }
