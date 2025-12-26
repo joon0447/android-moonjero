@@ -28,8 +28,10 @@ android {
         applicationId = "studio.daily.moonjero"
         minSdk = 26
         targetSdk = 36
-        versionCode = 99
-        versionName = "1.0.0"
+        versionCode = project.property("VERSION_CODE").toString().toInt()
+        versionName = project.property("VERSION_NAME").toString()
+
+        buildConfigField("String", "VERSION_NAME", "\"${versionName}\"")
 
         buildConfigField(
             "String",
