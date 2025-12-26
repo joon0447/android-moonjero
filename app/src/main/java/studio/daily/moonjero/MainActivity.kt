@@ -29,9 +29,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val startDestination = intent.getStringExtra("startDestination") ?: "splash"
+
         setContent {
             MoonjeroTheme {
-                MainScreen(intent = intent)
+                MainScreen(intent = intent,
+                    startDestination = startDestination)
             }
         }
     }
