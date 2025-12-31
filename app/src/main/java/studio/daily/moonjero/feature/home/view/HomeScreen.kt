@@ -1,5 +1,6 @@
 package studio.daily.moonjero.feature.home.view
 
+import android.app.Activity
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -23,10 +24,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.google.android.play.integrity.internal.ac
+import studio.daily.moonjero.R
+import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.util.FileUtils
 import studio.daily.moonjero.feature.home.view.component.AdDialog
 import studio.daily.moonjero.feature.home.view.component.HomeBar
@@ -41,6 +46,7 @@ fun HomeScreen(
     navController: NavHostController
 ) {
     val context = LocalContext.current
+    val activity = context as Activity
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     var showPageDialog by remember { mutableStateOf(false) }
@@ -108,7 +114,20 @@ fun HomeScreen(
     if (showAdDialog) {
         AdDialog(
             onPlay = {
-
+                showAdDialog = false
+                viewModel.showRewardedAd(
+                    activity = activity,
+                    onAdWatched = {
+                        viewModel.earnAdCredit()
+                    },
+                    onAdFailed = {
+                        Toast.makeText(
+                            context,
+                            "광고를 불러오고 있어요.. 잠시 후 다시 실행해주세요.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                )
             },
             onCancel = {
                 showAdDialog = false

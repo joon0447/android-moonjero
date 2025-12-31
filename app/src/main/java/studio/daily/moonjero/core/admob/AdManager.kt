@@ -22,11 +22,11 @@ class AdManager @Inject constructor(
 
     companion object {
         //테스트 광고 코드
-        //"ca-app-pub-3940256099942544/5224354917"
+        private const val REWARDED_AD_UNIT_AD = "ca-app-pub-3940256099942544/5224354917"
 
         //보상형 광고 코드
         // ca-app-pub-3271836049618680/9119994810
-        private const val REWARDED_AD_UNIT_AD = "ca-app-pub-3940256099942544/5224354917"
+//        private const val REWARDED_AD_UNIT_AD = "ca-app-pub-3271836049618680/9119994810"
     }
 
     fun loadRewardedAd(
