@@ -18,6 +18,9 @@ class EmailViewModel @Inject constructor(
     private val authRepository: FirebaseAuthRepository
 ) : ViewModel() {
 
+    private val TEST_ACCOUNT = mapOf(
+        "test_studio_daily@test.test" to "123456"
+    )
     private val _uiState = MutableStateFlow(EmailUiState())
     val uiState: StateFlow<EmailUiState> = _uiState.asStateFlow()
 
@@ -43,7 +46,37 @@ class EmailViewModel @Inject constructor(
             _uiState.update { it.copy(errorMessage = "올바른 이메일 형식이 아닙니다.") }
             return
         }
-        checkEmail(email)
+        if(email in TEST_ACCOUNT.keys) {
+            signInTestAccount(email)
+        } else {
+            checkEmail(email)
+        }
+    }
+
+    private fun signInTestAccount(email: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            val password = TEST_ACCOUNT[email]!!
+
+            authRepository.signInWithEmailPassword(email, password)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            shouldTestAccount = true
+                        )
+                    }
+                }
+                .onFailure { exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "로그인 실패: ${exception.message}"
+                        )
+                    }
+                }
+        }
     }
 
     private fun checkEmail(email: String) {
