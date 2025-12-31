@@ -29,6 +29,7 @@ fun RecordQuizGeneratingScreen(
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
             Log.d("RecordQuizGeneratingScreen", "생성 완료")
+            quizGenerateViewModel.decreaseCredit()
             val route = when (uiState.questionType) {
                 "객관식" -> "record/quiz/multiple"
                 "OX" -> "record/quiz/ox"
