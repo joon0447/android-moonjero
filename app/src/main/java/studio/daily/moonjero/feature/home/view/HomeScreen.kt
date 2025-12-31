@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import kotlinx.coroutines.flow.merge
 import studio.daily.moonjero.core.util.FileUtils
+import studio.daily.moonjero.feature.home.view.component.AdDialog
 import studio.daily.moonjero.feature.home.view.component.HomeBar
 import studio.daily.moonjero.feature.home.view.component.HomeHeader
 import studio.daily.moonjero.feature.home.view.component.HomeUpload
@@ -44,6 +44,7 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     var showPageDialog by remember { mutableStateOf(false) }
+    var showAdDialog by remember { mutableStateOf(false) }
     var filePage by remember { mutableStateOf(0) }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -104,6 +105,17 @@ fun HomeScreen(
         )
     }
 
+    if (showAdDialog) {
+        AdDialog(
+            onPlay = {
+
+            },
+            onCancel = {
+                showAdDialog = false
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -115,8 +127,11 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
         HomeBar(
-            onClick = {
+            onClickMyPage = {
                 navController.navigate("mypage")
+            },
+            onClickAd = {
+                showAdDialog = true
             },
             membership = membership
         )
