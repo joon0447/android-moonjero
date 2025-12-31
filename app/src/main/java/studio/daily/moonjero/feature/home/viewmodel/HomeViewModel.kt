@@ -101,9 +101,13 @@ class HomeViewModel @Inject constructor(
         )
     }
 
+    suspend fun canWatchAd(): Result<Pair<Boolean, String>> {
+        return userRepository.canWatchAdForCredit()
+    }
+
     fun earnAdCredit() {
         viewModelScope.launch {
-            val result = userRepository.increaseCredit(1)
+            val result = userRepository.recordAdCreditEarned()
             if(result.isSuccess) {
                 Log.d(TAG, "광고 크레딧이 지급되었습니다.")
             } else {
