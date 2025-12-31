@@ -51,6 +51,9 @@ class MoonjeroApplication : Application() {
 
         //구독 만료 체크
         checkSubscriptionExpiry()
+
+        //무료 크레딧 지급
+        checkAndGrantFreeCredits()
     }
 
     private fun checkUnprocessedPurchases() {
@@ -98,6 +101,22 @@ class MoonjeroApplication : Application() {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error during subscription expiry check", e)
+            }
+        }
+    }
+
+    private fun checkAndGrantFreeCredits() {
+        applicationScope.launch {
+            try {
+                delay(1000L)
+                val result = userRepository.checkAndGrantFreeCredits()
+                if(result.isSuccess) {
+                    Log.d(TAG, "무료 크레딧 지급 완료")
+                } else {
+                    Log.e(TAG, "무료 크레딧 지급 중 오류 발생 : ${result.exceptionOrNull()}")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "무료 크레딧 지급 중 오류 발생", e)
             }
         }
     }
