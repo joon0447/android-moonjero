@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import studio.daily.moonjero.core.user.model.ActiveSubscription
+import java.lang.reflect.Field
 import java.text.SimpleDateFormat
 import java.util.Date
 import javax.inject.Inject
@@ -45,11 +46,49 @@ class UserRepository @Inject constructor(
 
                 val credit = snapshot?.getLong("credits")?.toInt() ?: 0
                 val subscriptionCredits = snapshot?.getLong("subscriptionCredits")?.toInt() ?: 0
-                val totalCredits = credit + subscriptionCredits
+                val freeCredits = snapshot?.getLong("freeCredits")?.toInt() ?: 0
+                val totalCredits = credit + subscriptionCredits + freeCredits
                 trySend(totalCredits)
             }
 
         awaitClose { listener.remove() }
+    }
+
+    /**
+     * 무료 크레딧 지급
+     */
+    suspend fun checkAndGrantFreeCredits(): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+            if(uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+            val userDoc = firestore.collection("users").document(uid).get().await()
+            val lastClaimedTimestamp = userDoc.getTimestamp("lastFreeCreditsClaimAt")
+            val lastClaimedDate = lastClaimedTimestamp?.toDate()
+            val now = Date()
+
+            if (lastClaimedDate == null || hasPassedOneDay(lastClaimedDate, now)) {
+                firestore.collection("users")
+                    .document(uid)
+                    .update(
+                        mapOf(
+                            "freeCredits" to 3,
+                            "lastFreeCreditsClaimAt" to Timestamp.now()
+                        )
+                    )
+                    .await()
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private fun hasPassedOneDay(lastDate: Date, currentDate: Date): Boolean {
+        val diff = currentDate.time - lastDate.time
+        val oneDayInMillis = 24 * 60 * 60 * 1000L
+        return diff >= oneDayInMillis
     }
 
     suspend fun decreaseTotalCredit(): Result<Unit> {
@@ -66,8 +105,14 @@ class UserRepository @Inject constructor(
 
             val subscriptionCredits = userDoc.getLong("subscriptionCredits") ?: 0L
             val credits = userDoc.getLong("credits") ?: 0L
+            val freeCredits = userDoc.getLong("freeCredits") ?: 0L
 
-            if (subscriptionCredits > 0) {
+            if (freeCredits > 0) {
+              firestore.collection("users")
+                  .document(uid)
+                  .update("freeCredits", FieldValue.increment(-1))
+                  .await()
+            } else if (subscriptionCredits > 0) {
                 firestore.collection("users")
                     .document(uid)
                     .update("subscriptionCredits", FieldValue.increment(-1))
