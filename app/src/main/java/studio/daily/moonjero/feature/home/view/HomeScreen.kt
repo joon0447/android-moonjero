@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +31,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.google.android.play.integrity.internal.ac
+import kotlinx.coroutines.launch
 import studio.daily.moonjero.R
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.util.FileUtils
@@ -47,6 +49,7 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val activity = context as Activity
+    val coroutineScope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     var showPageDialog by remember { mutableStateOf(false) }
@@ -150,7 +153,22 @@ fun HomeScreen(
                 navController.navigate("mypage")
             },
             onClickAd = {
-                showAdDialog = true
+                coroutineScope.launch {
+                    val result = viewModel.canWatchAd()
+                    result.onSuccess { (canWatch, message) ->
+                        if(canWatch) {
+                            showAdDialog = true
+                        } else {
+                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                        }
+                    }.onFailure { error ->
+                        Toast.makeText(
+                            context,
+                            "오류가 발생했습니다: ${error.message}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
             },
             membership = membership
         )
