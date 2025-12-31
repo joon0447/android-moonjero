@@ -1,5 +1,7 @@
 package studio.daily.moonjero.feature.home.viewmodel
 
+import android.app.Activity
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.user.repository.UserRepository
 import studio.daily.moonjero.core.network.auth.repository.FirebaseAuthRepository
 import studio.daily.moonjero.feature.home.model.FileInfo
@@ -20,9 +23,11 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val authRepository: FirebaseAuthRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val adManager: AdManager
 ) : ViewModel() {
 
+    private val TAG = "HomeViewModel"
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
@@ -71,6 +76,39 @@ class HomeViewModel @Inject constructor(
                         it.copy(credit = credit)
                     }
                 }
+        }
+    }
+    fun showRewardedAd(
+        activity: Activity,
+        onAdWatched: () -> Unit,
+        onAdFailed: () -> Unit
+    ) {
+        adManager.showRewardedAd(
+            activity = activity,
+            onUserEarnedReward = { amount ->
+                Log.d("HomeViewModel", "User watched ad, reward: $amount")
+                onAdWatched()
+            },
+            onAdDismissed = {
+                Log.d("HomeViewModel", "Ad dismissed, loading next ad")
+                adManager.loadRewardedAd()
+            },
+            onAdNotReady = {
+                Log.w("HomeViewModel", "Ad not ready")
+                onAdFailed()
+                adManager.loadRewardedAd()
+            }
+        )
+    }
+
+    fun earnAdCredit() {
+        viewModelScope.launch {
+            val result = userRepository.increaseCredit(1)
+            if(result.isSuccess) {
+                Log.d(TAG, "광고 크레딧이 지급되었습니다.")
+            } else {
+                Log.e(TAG, "광고 크레딧 지급 중 오류가 발생했습니다 : ${result.exceptionOrNull()}")
+            }
         }
     }
 
