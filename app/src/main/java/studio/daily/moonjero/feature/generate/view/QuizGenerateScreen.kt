@@ -45,19 +45,8 @@ fun QuizGenerateScreen(
     viewModel: QuizGenerateViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
-    val credit by viewModel.userCredit.collectAsStateWithLifecycle()
-    val todayAdCount by viewModel.todayAdCount.collectAsStateWithLifecycle()
-    var showCreditDialog by remember { mutableStateOf(false) }
-
-    // 멤버십이 유료이지만 크레딧이 0이면 FREE로 처리
-    val effectiveMembership = if (membership in listOf("lite", "plus", "pro") && credit <= 0) {
-        "free"
-    } else {
-        membership
-    }
 
     LaunchedEffect(fileInfo) {
         viewModel.setFileInfo(fileInfo)
@@ -67,43 +56,6 @@ fun QuizGenerateScreen(
         LaunchedEffect(error) {
             Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
         }
-    }
-
-    if (showCreditDialog) {
-        CreditDialog(
-            viewModel = viewModel,
-            onDismiss = { showCreditDialog = false },
-            todayAdCount = todayAdCount,
-            onAd = {
-                activity?.let { act ->
-                    viewModel.showRewardedAd(
-                        activity = act,
-                        onAdWatched = {
-                            viewModel.recordAdCredit(
-                                onSuccess = {
-                                    showCreditDialog = false
-                                    navController.navigate("quiz_generating")
-                                },
-                                onFailure = { error ->
-                                    Toast.makeText(
-                                        context,
-                                        "광고 시청 기록 중 오류가 발생했습니다. 다시 시도해주세요.",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            )
-                        },
-                        onAdFailed = {
-                            Toast.makeText(
-                                context,
-                                "광고를 불러오는 중입니다. 잠시만 기다려주세요..",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    )
-                }
-            }
-        )
     }
 
     if (uiState.generateGuide) {
@@ -125,11 +77,7 @@ fun QuizGenerateScreen(
                 onPreviousClick = { viewModel.previousPage() },
                 onNextClick = {
                     if (uiState.currentPage == 2) {
-                        if (credit <= 0) {
-                            showCreditDialog = true
-                        } else {
-                            navController.navigate("quiz_generating")
-                        }
+                        navController.navigate("quiz_generating")
                     } else {
                         viewModel.nextPage()
                     }
@@ -171,7 +119,7 @@ fun QuizGenerateScreen(
                 2 -> MaxQuestionPage(
                     maxQuestions = uiState.maxQuestion,
                     onMaxQuestionsChanged = { viewModel.setMaxQuestions(it) },
-                    membership = effectiveMembership
+                    membership = membership
                 )
             }
         }
