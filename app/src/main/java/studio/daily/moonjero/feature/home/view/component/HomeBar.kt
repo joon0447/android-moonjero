@@ -55,14 +55,28 @@ fun HomeBar(
             }
         }
 
-        Icon(
-            imageVector = Icons.Default.Person,
-            contentDescription = "mypage",
-            tint = Gray,
-            modifier = Modifier
-                .size(30.dp)
-                .clickable { onClick() }
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.play_ad_slate),
+                contentDescription = "ad",
+                tint = Color.Unspecified,
+                modifier = Modifier
+                    .size(30.dp)
+                    .clickable {}
+            )
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = "mypage",
+                tint = Gray,
+                modifier = Modifier
+                    .size(30.dp)
+                    .clickable { onClick() }
+            )
+        }
+
     }
 }
 
