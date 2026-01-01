@@ -1,6 +1,8 @@
 package studio.daily.moonjero.feature.record.view.component
 
+import android.content.Context
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,8 +56,11 @@ import studio.daily.moonjero.ui.theme.Primary
 fun FileSection(
     navController: NavHostController,
     uiState: RecordUiState,
-    viewModel: RecordViewModel
+    viewModel: RecordViewModel,
+    credit: Int,
+    context: Context
 ) {
+
     if (uiState.showDialog) {
         DeleteDialog(
             onDismissRequest = { viewModel.hideDeleteDialog() },
@@ -94,7 +99,15 @@ fun FileSection(
                     record = record,
                     onDelete = { viewModel.showDeleteDialog(record.id) },
                     onClick = {
-                        navController.navigate("record_quiz_generate/${record.id}")
+                        if(credit > 0) {
+                            navController.navigate("record_quiz_generate/${record.id}")
+                        } else {
+                            Toast.makeText(
+                                context,
+                                "크레딧이 부족합니다. 광고를 시청하거나 크레딧을 구매해주세요.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 )
             }
