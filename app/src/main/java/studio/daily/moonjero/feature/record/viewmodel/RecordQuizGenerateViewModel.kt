@@ -119,9 +119,7 @@ class RecordQuizGenerateViewModel @Inject constructor(
 
     fun decreaseCredit() {
         viewModelScope.launch {
-            val subscriptionCredits = userRepository.getSubscriptionCredits().first()
-            if(subscriptionCredits > 0) userRepository.decreaseSubscriptionCredit()
-            else userRepository.decreaseCredit()
+            userRepository.decreaseTotalCredit()
                 .onSuccess {
                     Log.d("RecordQuizGenerateViewModel", "크레딧 차감 완료")
                 }

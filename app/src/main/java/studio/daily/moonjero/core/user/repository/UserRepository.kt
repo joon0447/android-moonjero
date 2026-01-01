@@ -1,7 +1,6 @@
 package studio.daily.moonjero.core.user.repository
 
 import android.util.Log
-import androidx.compose.ui.text.intl.Locale
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
@@ -19,7 +18,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.exp
 
 @Singleton
 class UserRepository @Inject constructor(
@@ -45,11 +43,170 @@ class UserRepository @Inject constructor(
 
                 val credit = snapshot?.getLong("credits")?.toInt() ?: 0
                 val subscriptionCredits = snapshot?.getLong("subscriptionCredits")?.toInt() ?: 0
-                val totalCredits = credit + subscriptionCredits
+                val dailyCredits = snapshot?.getLong("dailyCredits")?.toInt() ?: 0
+                val totalCredits = credit + subscriptionCredits + dailyCredits
                 trySend(totalCredits)
             }
 
         awaitClose { listener.remove() }
+    }
+
+    /**
+     * 무료 크레딧 지급
+     */
+    suspend fun checkAndGrantDailyCredits(): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+            if(uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+            val userDoc = firestore.collection("users").document(uid).get().await()
+            val lastClaimedTimestamp = userDoc.getTimestamp("lastDailyCreditsClaimAt")
+            val lastClaimedDate = lastClaimedTimestamp?.toDate()
+            val now = Date()
+
+            if (lastClaimedDate == null || hasPassedOneDay(lastClaimedDate, now)) {
+                firestore.collection("users")
+                    .document(uid)
+                    .update(
+                        mapOf(
+                            "dailyCredits" to 3,
+                            "lastDailyCreditsClaimAt" to Timestamp.now()
+                        )
+                    )
+                    .await()
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * 광고 시청 후 크레딧 획득 기록
+     */
+    suspend fun recordAdCreditEarned(): Result<Unit> {
+        return try {
+            val uid = auth.currentUser?.uid
+            if(uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+
+            val today = SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+                .format(Date())
+
+            val userRef = firestore.collection("users").document(uid)
+            val document = userRef.get().await()
+
+            val lastAdDate = document.getString("lastAdDate")
+            val currentCount = if(lastAdDate == today) {
+                document.getLong("dailyAdCount")?.toInt() ?: 0
+            } else {
+                0
+            }
+
+            val updates = hashMapOf<String, Any>(
+                "lastAdDate" to today,
+                "dailyAdCount" to (currentCount + 1),
+                "lastAdWatchedAt" to FieldValue.serverTimestamp(),
+                "credits" to FieldValue.increment(1)
+            )
+
+            userRef.update(updates).await()
+
+            Log.d("UserRepository", "Ad credit earned. New count: ${currentCount + 1}")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error recording ad credit: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * 다음 광고까지 남은 시간 조회 (분 단위)
+     */
+    suspend fun getTimeUntilNextAd(): Result<Int> {
+        return try {
+            val uid = auth.currentUser?.uid
+            if (uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+
+            val document = firestore.collection("users")
+                .document(uid)
+                .get()
+                .await()
+
+            val lastAdWatchedAt = document.getTimestamp("lastAdWatchedAt")
+            if (lastAdWatchedAt == null) {
+                return Result.success(0) // 처음이면 바로 시청 가능
+            }
+
+            val now = Date()
+            val lastWatchedDate = lastAdWatchedAt.toDate()
+            val diffInMillis = now.time - lastWatchedDate.time
+            val diffInMinutes = diffInMillis / (60 * 1000)
+
+            val remainingMinutes = (30 - diffInMinutes).toInt()
+            Result.success(if (remainingMinutes > 0) remainingMinutes else 0)
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error getting time until next ad: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * 광고 시청 가능 여부 확인 (하루 3개, 30분 간격)
+     */
+    suspend fun canWatchAdForCredit(): Result<Pair<Boolean, String>> {
+        return try {
+            val uid = auth.currentUser?.uid
+            if(uid == null) {
+                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
+            }
+            val document = firestore.collection("users")
+                .document(uid)
+                .get()
+                .await()
+
+            val lastAdDate = document.getString("lastAdDate")
+            val today = SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+                .format(Date())
+            val dailyCount = if (lastAdDate == today) {
+                document.getLong("dailyAdCount")?.toInt() ?: 0
+            } else {
+                0
+            }
+
+            if(dailyCount >= 3) {
+                return Result.success(Pair(false, "3개의 광고를 시청했습니다. 하루 최대 3개의 광고를 시청할 수 있습니다."))
+            }
+
+            val lastAdWatchedAt = document.getTimestamp("lastAdWatchedAt")
+            if (lastAdWatchedAt != null) {
+                val now = Date()
+                val lastWatchedDate = lastAdWatchedAt.toDate()
+                val diffInMills = now.time - lastWatchedDate.time
+                val diffInMinutes = diffInMills / (60*1000)
+
+                if(diffInMinutes < 30) {
+                    val remainMinutes = 30 - diffInMinutes
+                    return Result.success(
+                        Pair(false, "${remainMinutes}분 후에 다시 시청할 수 있습니다.")
+                    )
+                }
+            }
+            Result.success(Pair(true, ""))
+        } catch (e: Exception) {
+            Log.e("UserRepository", "Error checking ad watch availability: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    private fun hasPassedOneDay(lastDate: Date, currentDate: Date): Boolean {
+        val diff = currentDate.time - lastDate.time
+        val oneDayInMillis = 24 * 60 * 60 * 1000L
+        return diff >= oneDayInMillis
     }
 
     suspend fun decreaseTotalCredit(): Result<Unit> {
@@ -66,8 +223,14 @@ class UserRepository @Inject constructor(
 
             val subscriptionCredits = userDoc.getLong("subscriptionCredits") ?: 0L
             val credits = userDoc.getLong("credits") ?: 0L
+            val dailyCredits = userDoc.getLong("dailyCredits") ?: 0L
 
-            if (subscriptionCredits > 0) {
+            if (dailyCredits > 0) {
+              firestore.collection("users")
+                  .document(uid)
+                  .update("dailyCredits", FieldValue.increment(-1))
+                  .await()
+            } else if (subscriptionCredits > 0) {
                 firestore.collection("users")
                     .document(uid)
                     .update("subscriptionCredits", FieldValue.increment(-1))
@@ -374,60 +537,5 @@ class UserRepository @Inject constructor(
             }
     }
 
-    /**
-     * 광고 시청 가능 여부 확인 (하루 3개 제한)
-     */
-    suspend fun canWatchAdForCredit(): Result<Boolean> {
-        return try {
-            val countResult = getTodayAdCreditCount()
-            if (countResult.isFailure) {
-                return Result.failure(countResult.exceptionOrNull()!!)
-            }
-            val count = countResult.getOrNull() ?: 0
-            Result.success(count < 3)
-        } catch (e: Exception) {
-            Log.e("UserRepository", "Error checking ad watch availability: ${e.message}")
-            Result.failure(e)
-        }
-    }
 
-    /**
-     * 광고 시청 후 크레딧 획득 기록
-     */
-    suspend fun recordAdCreditEarned(): Result<Unit> {
-        return try {
-            val uid = auth.currentUser?.uid
-            if(uid == null) {
-                return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
-            }
-
-            val today = SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
-                .format(Date())
-
-            val userRef = firestore.collection("users").document(uid)
-            val document = userRef.get().await()
-
-            val lastAdDate = document.getString("lastAdDate")
-            val currentCount = if(lastAdDate == today) {
-                document.getLong("dailyAdCount")?.toInt() ?: 0
-            } else {
-                0
-            }
-
-            val updates = hashMapOf<String, Any>(
-                "lastAdDate" to today,
-                "dailyAdCount" to (currentCount + 1),
-                "lastAdWatchedAt" to FieldValue.serverTimestamp(),
-                "credit" to FieldValue.increment(1)
-            )
-
-            userRef.update(updates).await()
-
-            Log.d("UserRepository", "Ad credit earned. New count: ${currentCount + 1}")
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Log.e("UserRepository", "Error recording ad credit: ${e.message}")
-            Result.failure(e)
-        }
-    }
 }

@@ -23,7 +23,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
     private const val BASE_URL = "https://port-0-moonjero-backend-kotlin-spring-mj3tietx46c692e8.sel3.cloudtype.app/"
-//    private const val BASE_URL = "http://192.168.0.13:8082"
+//    private const val BASE_URL = "http://192.168.0.10:8082"
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
