@@ -43,8 +43,10 @@
     <string name="home_page_ad_dialog_info">지금 광고를 시청하시겠습니까?</string>
     <string name="home_page_ad_dialog_play">광고 시청하기</string>
     <string name="home_page_ad_dialog_cancel">취소</string>
+    <string name="home_page_ad_dialog_detail_1">광고는 하루 3번, 30분 간격으로 시청할 수 있어요.</string>
+    <string name="home_page_ad_dialog_detail_2">광고 시청 횟수는 매일 0시에 초기화 됩니다.</string>
     <string name="home_page_ad_loading">광고를 불러오고 있어요..</string>
-
+    
     <string name="mypage_bar_title">마이페이지</string>
     <string name="mypage_credit_title">보유 크레딧</string>
     <string name="mypage_termsAndPolicy_title">약관 및 정책</string>

@@ -80,6 +80,20 @@ fun AdDialog(
                     fontSize = 18.sp,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.home_page_ad_dialog_detail_1),
+                    fontFamily = Pretendard,
+                    color = Primary,
+                    fontSize = 16.sp,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.home_page_ad_dialog_detail_2),
+                    fontFamily = Pretendard,
+                    color = Primary,
+                    fontSize = 16.sp,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
