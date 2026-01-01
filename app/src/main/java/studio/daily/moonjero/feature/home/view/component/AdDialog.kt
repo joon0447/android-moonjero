@@ -108,7 +108,8 @@ fun AdDialog(
                         Text(
                             text = stringResource(R.string.home_page_ad_dialog_cancel),
                             fontFamily = Pretendard,
-                            color = Color.White
+                            color = Color.White,
+                            fontSize = 14.sp
                         )
                     }
                     Button(
@@ -122,7 +123,8 @@ fun AdDialog(
                             text = stringResource(R.string.home_page_ad_dialog_play),
                             fontFamily = Pretendard,
                             color = Color.White,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
                         )
                     }
                 }

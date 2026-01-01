@@ -36,6 +36,7 @@ import studio.daily.moonjero.R
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.util.FileUtils
 import studio.daily.moonjero.feature.home.view.component.AdDialog
+import studio.daily.moonjero.feature.home.view.component.CreditDialog
 import studio.daily.moonjero.feature.home.view.component.HomeBar
 import studio.daily.moonjero.feature.home.view.component.HomeHeader
 import studio.daily.moonjero.feature.home.view.component.HomeUpload
@@ -54,6 +55,7 @@ fun HomeScreen(
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     var showPageDialog by remember { mutableStateOf(false) }
     var showAdDialog by remember { mutableStateOf(false) }
+    var showCreditDialog by remember { mutableStateOf(false) }
     var filePage by remember { mutableStateOf(0) }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -138,6 +140,14 @@ fun HomeScreen(
         )
     }
 
+    if(showCreditDialog) {
+        CreditDialog(
+            onConfirm = {
+                showCreditDialog = false
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -174,7 +184,10 @@ fun HomeScreen(
         )
         HomeHeader(
             userEmail = uiState.userEmail,
-            credit = uiState.credit
+            credit = uiState.credit,
+            onQuestionClick = {
+                showCreditDialog = true
+            }
         )
         HomeUpload(
             onClick = {
