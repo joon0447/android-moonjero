@@ -1,7 +1,6 @@
 package studio.daily.moonjero.core.user.repository
 
 import android.util.Log
-import androidx.compose.ui.text.intl.Locale
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
@@ -15,12 +14,10 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import studio.daily.moonjero.core.user.model.ActiveSubscription
-import java.lang.reflect.Field
 import java.text.SimpleDateFormat
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.exp
 
 @Singleton
 class UserRepository @Inject constructor(
@@ -46,8 +43,8 @@ class UserRepository @Inject constructor(
 
                 val credit = snapshot?.getLong("credits")?.toInt() ?: 0
                 val subscriptionCredits = snapshot?.getLong("subscriptionCredits")?.toInt() ?: 0
-                val freeCredits = snapshot?.getLong("freeCredits")?.toInt() ?: 0
-                val totalCredits = credit + subscriptionCredits + freeCredits
+                val dailyCredits = snapshot?.getLong("dailyCredits")?.toInt() ?: 0
+                val totalCredits = credit + subscriptionCredits + dailyCredits
                 trySend(totalCredits)
             }
 
@@ -57,14 +54,14 @@ class UserRepository @Inject constructor(
     /**
      * 무료 크레딧 지급
      */
-    suspend fun checkAndGrantFreeCredits(): Result<Unit> {
+    suspend fun checkAndGrantDailyCredits(): Result<Unit> {
         return try {
             val uid = auth.currentUser?.uid
             if(uid == null) {
                 return Result.failure(Exception("사용자가 로그인되어 있지 않습니다."))
             }
             val userDoc = firestore.collection("users").document(uid).get().await()
-            val lastClaimedTimestamp = userDoc.getTimestamp("lastFreeCreditsClaimAt")
+            val lastClaimedTimestamp = userDoc.getTimestamp("lastDailyCreditsClaimAt")
             val lastClaimedDate = lastClaimedTimestamp?.toDate()
             val now = Date()
 
@@ -73,8 +70,8 @@ class UserRepository @Inject constructor(
                     .document(uid)
                     .update(
                         mapOf(
-                            "freeCredits" to 3,
-                            "lastFreeCreditsClaimAt" to Timestamp.now()
+                            "dailyCredits" to 3,
+                            "lastDailyCreditsClaimAt" to Timestamp.now()
                         )
                     )
                     .await()
@@ -226,12 +223,12 @@ class UserRepository @Inject constructor(
 
             val subscriptionCredits = userDoc.getLong("subscriptionCredits") ?: 0L
             val credits = userDoc.getLong("credits") ?: 0L
-            val freeCredits = userDoc.getLong("freeCredits") ?: 0L
+            val dailyCredits = userDoc.getLong("dailyCredits") ?: 0L
 
-            if (freeCredits > 0) {
+            if (dailyCredits > 0) {
               firestore.collection("users")
                   .document(uid)
-                  .update("freeCredits", FieldValue.increment(-1))
+                  .update("dailyCredits", FieldValue.increment(-1))
                   .await()
             } else if (subscriptionCredits > 0) {
                 firestore.collection("users")
