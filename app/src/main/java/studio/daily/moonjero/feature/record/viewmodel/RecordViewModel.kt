@@ -5,13 +5,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
 import studio.daily.moonjero.core.datastore.QuizRecordDataStore
 import studio.daily.moonjero.core.datastore.model.QuizRecord
+import studio.daily.moonjero.core.user.repository.UserRepository
 import studio.daily.moonjero.feature.record.model.RecordTab
 import studio.daily.moonjero.feature.record.model.RecordUiState
 import javax.inject.Inject
@@ -19,12 +22,19 @@ import javax.inject.Inject
 @HiltViewModel
 class RecordViewModel @Inject constructor(
     private val extractionRecordDataStore: ExtractionRecordDataStore,
-    private val quizRecordDataStore: QuizRecordDataStore
+    private val quizRecordDataStore: QuizRecordDataStore,
+    private val userRepository: UserRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RecordUiState())
     val uiState: StateFlow<RecordUiState> = _uiState.asStateFlow()
 
+    val userCredit: StateFlow<Int> = userRepository.getUserCredit()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
     init {
         loadFileRecords()
         loadQuizRecords()

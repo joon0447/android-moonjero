@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.daily.moonjero.R
@@ -32,7 +31,8 @@ import studio.daily.moonjero.ui.theme.Pretendard
 
 @Composable
 fun HomeBar(
-    onClick: () -> Unit,
+    onClickMyPage: () -> Unit,
+    onClickAd: () -> Unit,
     membership: String
 ) {
     Row(
@@ -50,19 +50,33 @@ fun HomeBar(
                 contentDescription = "logo",
                 modifier = Modifier.size(60.dp)
             )
-            if(membership == "lite" || membership == "plus" || membership == "pro") {
+            if (membership == "lite" || membership == "plus" || membership == "pro") {
                 MembershipTag(membership)
             }
         }
 
-        Icon(
-            imageVector = Icons.Default.Person,
-            contentDescription = "mypage",
-            tint = Gray,
-            modifier = Modifier
-                .size(30.dp)
-                .clickable { onClick() }
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.play_ad_slate),
+                contentDescription = "ad",
+                tint = Color.Unspecified,
+                modifier = Modifier
+                    .size(30.dp)
+                    .clickable { onClickAd() }
+            )
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = "mypage",
+                tint = Gray,
+                modifier = Modifier
+                    .size(30.dp)
+                    .clickable { onClickMyPage() }
+            )
+        }
+
     }
 }
 
@@ -71,7 +85,7 @@ private fun MembershipTag(
     membership: String
 ) {
     val text = membership.uppercase()
-    val backgroundColor = when(membership) {
+    val backgroundColor = when (membership) {
         "lite" -> Membership_lite
         "plus" -> Membership_plus
         "pro" -> Membership_pro

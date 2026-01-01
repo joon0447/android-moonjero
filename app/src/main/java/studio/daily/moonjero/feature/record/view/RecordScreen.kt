@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,6 +50,8 @@ fun RecordScreen(
     viewModel: RecordViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val credit by viewModel.userCredit.collectAsState()
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -86,7 +89,9 @@ fun RecordScreen(
             FileSection(
                 navController = navController,
                 uiState = uiState,
-                viewModel = viewModel
+                viewModel = viewModel,
+                credit = credit,
+                context = context
             )
         }
 
