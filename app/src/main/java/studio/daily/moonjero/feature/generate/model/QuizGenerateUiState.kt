@@ -13,4 +13,5 @@ data class QuizGenerateUiState(
     val questionType: String = Constants.QuizConstants.DEFAULT_QUESTION_TYPE,
     val difficulty: String = Constants.QuizConstants.DEFAULT_DIFFICULTY,
     val maxQuestion: Int = Constants.QuizConstants.DEFAULT_MAX_QUESTION,
+    val isAdBoostUsed: Boolean = false
 )

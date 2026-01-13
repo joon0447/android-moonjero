@@ -85,7 +85,7 @@ class UserRepository @Inject constructor(
     /**
      * 광고 시청 후 크레딧 획득 기록
      */
-    suspend fun recordAdCreditEarned(): Result<Unit> {
+    suspend fun recordAd(): Result<Unit> {
         return try {
             val uid = auth.currentUser?.uid
             if(uid == null) {
@@ -109,15 +109,14 @@ class UserRepository @Inject constructor(
                 "lastAdDate" to today,
                 "dailyAdCount" to (currentCount + 1),
                 "lastAdWatchedAt" to FieldValue.serverTimestamp(),
-                "credits" to FieldValue.increment(1)
             )
 
             userRef.update(updates).await()
 
-            Log.d("UserRepository", "Ad credit earned. New count: ${currentCount + 1}")
+            Log.d("UserRepository", "광고 시청 기록 $updates")
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e("UserRepository", "Error recording ad credit: ${e.message}")
+            Log.e("UserRepository", "Error recording ad : ${e.message}")
             Result.failure(e)
         }
     }
@@ -158,7 +157,7 @@ class UserRepository @Inject constructor(
     /**
      * 광고 시청 가능 여부 확인 (하루 3개, 30분 간격)
      */
-    suspend fun canWatchAdForCredit(): Result<Pair<Boolean, String>> {
+    suspend fun canWatchAd(): Result<Pair<Boolean, String>> {
         return try {
             val uid = auth.currentUser?.uid
             if(uid == null) {
