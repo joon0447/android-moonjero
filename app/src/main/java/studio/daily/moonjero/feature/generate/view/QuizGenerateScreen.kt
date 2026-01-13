@@ -3,7 +3,6 @@ package studio.daily.moonjero.feature.generate.view
 import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,9 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -26,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import studio.daily.moonjero.feature.generate.view.component.option.CreditDialog
+import com.google.android.play.integrity.internal.ac
 import studio.daily.moonjero.feature.generate.view.component.option.GenerateGuide
 import studio.daily.moonjero.feature.generate.view.component.option.MaxQuestionPage
 import studio.daily.moonjero.feature.generate.view.component.option.PageIndicator
@@ -45,6 +41,7 @@ fun QuizGenerateScreen(
     viewModel: QuizGenerateViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val activity = context as Activity
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
 
@@ -119,7 +116,25 @@ fun QuizGenerateScreen(
                 2 -> MaxQuestionPage(
                     maxQuestions = uiState.maxQuestion,
                     onMaxQuestionsChanged = { viewModel.setMaxQuestions(it) },
-                    membership = membership
+                    membership = membership,
+                    onAdBoostClick = {
+                        viewModel.recordAdWatch(
+                            onSuccess = {
+                                viewModel.showRewardedAd(
+                                    activity = activity,
+                                    onAdWatched = {
+
+                                    },
+                                    onAdFailed = {
+                                        Toast.makeText(context, "광고를 불러올 수 없습니다", Toast.LENGTH_SHORT)
+                                    }
+                                )
+                            },
+                            onFailure = { errorMessage ->
+                                Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                    }
                 )
             }
         }

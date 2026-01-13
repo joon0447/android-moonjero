@@ -109,15 +109,14 @@ class UserRepository @Inject constructor(
                 "lastAdDate" to today,
                 "dailyAdCount" to (currentCount + 1),
                 "lastAdWatchedAt" to FieldValue.serverTimestamp(),
-                "credits" to FieldValue.increment(1)
             )
 
             userRef.update(updates).await()
 
-            Log.d("UserRepository", "Ad credit earned. New count: ${currentCount + 1}")
+            Log.d("UserRepository", "광고 시청 기록 $updates")
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e("UserRepository", "Error recording ad credit: ${e.message}")
+            Log.e("UserRepository", "Error recording ad : ${e.message}")
             Result.failure(e)
         }
     }
