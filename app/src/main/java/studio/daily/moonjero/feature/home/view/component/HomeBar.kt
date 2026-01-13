@@ -32,7 +32,6 @@ import studio.daily.moonjero.ui.theme.Pretendard
 @Composable
 fun HomeBar(
     onClickMyPage: () -> Unit,
-    onClickAd: () -> Unit,
     membership: String
 ) {
     Row(
@@ -59,14 +58,6 @@ fun HomeBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(
-                painter = painterResource(R.drawable.play_ad_slate),
-                contentDescription = "ad",
-                tint = Color.Unspecified,
-                modifier = Modifier
-                    .size(30.dp)
-                    .clickable { onClickAd() }
-            )
             Icon(
                 imageVector = Icons.Default.Person,
                 contentDescription = "mypage",

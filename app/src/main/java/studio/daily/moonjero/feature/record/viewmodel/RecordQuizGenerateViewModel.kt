@@ -5,17 +5,14 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
-import com.kakao.sdk.common.util.KakaoJson.json
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
@@ -147,6 +144,12 @@ class RecordQuizGenerateViewModel @Inject constructor(
         }
     }
 
+    fun setMaxQuestionToBoost() {
+        _uiState.update {
+            it.copy(isAdBoostUsed = true)
+        }
+    }
+
     fun loadAd() {
         adManager.loadRewardedAd(
             onAdLoaded = {
@@ -167,6 +170,8 @@ class RecordQuizGenerateViewModel @Inject constructor(
             activity = activity,
             onUserEarnedReward = { amount ->
                 Log.d("QuizGenerateViewModel", "User watched ad, reward: $amount")
+                setMaxQuestions(30)
+                setMaxQuestionToBoost()
                 onAdWatched()
             },
             onAdDismissed = {
@@ -182,12 +187,25 @@ class RecordQuizGenerateViewModel @Inject constructor(
     }
 
     //오늘의 광고 시청 횟수 기록
-    fun recordAdCredit(
+    fun recordAdWatch(
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
         viewModelScope.launch {
-            val result = userRepository.recordAdCreditEarned()
+            val canWatchResult = userRepository.canWatchAd()
+            if(canWatchResult.isFailure) {
+                onFailure(canWatchResult.exceptionOrNull()?.message ?: "알 수 없는 오류")
+                return@launch
+            }
+
+            val (canWatch, message) = canWatchResult.getOrNull() ?: Pair(false, "확인 실패")
+
+            if(!canWatch) {
+                onFailure(message)
+                return@launch
+            }
+
+            val result = userRepository.recordAd()
             if(result.isSuccess) {
                 onSuccess()
             } else {
