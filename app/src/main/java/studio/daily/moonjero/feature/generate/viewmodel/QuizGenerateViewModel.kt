@@ -277,7 +277,7 @@ class QuizGenerateViewModel @Inject constructor(
         onFailure: (String) -> Unit
     ) {
         viewModelScope.launch {
-            val canWatchResult = userRepository.canWatchAdForCredit()
+            val canWatchResult = userRepository.canWatchAd()
             if(canWatchResult.isFailure) {
                 onFailure(canWatchResult.exceptionOrNull()?.message ?: "알 수 없는 오류")
                 return@launch
@@ -290,7 +290,7 @@ class QuizGenerateViewModel @Inject constructor(
                 return@launch
             }
 
-            val result = userRepository.recordAdCreditEarned()
+            val result = userRepository.recordAd()
             if(result.isSuccess) {
                 onSuccess()
             } else {
