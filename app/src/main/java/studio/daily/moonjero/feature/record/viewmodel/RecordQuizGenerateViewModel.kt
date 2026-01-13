@@ -5,17 +5,14 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
-import com.kakao.sdk.common.util.KakaoJson.json
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import studio.daily.moonjero.core.admob.AdManager
 import studio.daily.moonjero.core.constants.Constants
 import studio.daily.moonjero.core.datastore.ExtractionRecordDataStore
@@ -195,7 +192,7 @@ class RecordQuizGenerateViewModel @Inject constructor(
         onFailure: (String) -> Unit
     ) {
         viewModelScope.launch {
-            val canWatchResult = userRepository.canWatchAdForCredit()
+            val canWatchResult = userRepository.canWatchAd()
             if(canWatchResult.isFailure) {
                 onFailure(canWatchResult.exceptionOrNull()?.message ?: "알 수 없는 오류")
                 return@launch
@@ -208,7 +205,7 @@ class RecordQuizGenerateViewModel @Inject constructor(
                 return@launch
             }
 
-            val result = userRepository.recordAdCreditEarned()
+            val result = userRepository.recordAd()
             if(result.isSuccess) {
                 onSuccess()
             } else {

@@ -85,7 +85,7 @@ class UserRepository @Inject constructor(
     /**
      * 광고 시청 후 크레딧 획득 기록
      */
-    suspend fun recordAdCreditEarned(): Result<Unit> {
+    suspend fun recordAd(): Result<Unit> {
         return try {
             val uid = auth.currentUser?.uid
             if(uid == null) {
@@ -157,7 +157,7 @@ class UserRepository @Inject constructor(
     /**
      * 광고 시청 가능 여부 확인 (하루 3개, 30분 간격)
      */
-    suspend fun canWatchAdForCredit(): Result<Pair<Boolean, String>> {
+    suspend fun canWatchAd(): Result<Pair<Boolean, String>> {
         return try {
             val uid = auth.currentUser?.uid
             if(uid == null) {
