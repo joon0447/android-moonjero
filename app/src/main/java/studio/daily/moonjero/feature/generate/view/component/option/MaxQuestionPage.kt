@@ -39,6 +39,7 @@ fun MaxQuestionPage(
     maxQuestions: Int,
     onMaxQuestionsChanged: (Int) -> Unit,
     membership: String,
+    isAdBoostUsed: Boolean = false,
     onAdBoostClick: () -> Unit = {}
 ) {
     val questions = listOf(10, 20, 30, 40, 50)
@@ -73,14 +74,18 @@ fun MaxQuestionPage(
         )
 
         questions.forEach { question ->
-            val isLocked = question > maxAllowedQuestions
+            val isLocked = if(question == 30 && isAdBoostUsed) {
+                false
+            } else {
+                question > maxAllowedQuestions
+            }
             MaxCard(
                 title = question.toString(),
                 isSelected = maxQuestions == question,
                 isLocked = isLocked,
                 maxQuestions = question,
                 onClick = { onMaxQuestionsChanged(question) },
-                onAdBoostClick = if (question == 30) onAdBoostClick else null
+                onAdBoostClick = if (question == 30 && !isAdBoostUsed) onAdBoostClick else null
             )
         }
     }

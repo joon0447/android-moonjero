@@ -109,6 +109,12 @@ class QuizGenerateViewModel @Inject constructor(
         }
     }
 
+    fun setMaxQuestionToBoost() {
+        _uiState.update {
+            it.copy(isAdBoostUsed = true)
+        }
+    }
+
     fun showGenerateGuide() {
         _uiState.update {
             it.copy(generateGuide = true)
@@ -247,9 +253,10 @@ class QuizGenerateViewModel @Inject constructor(
     ) {
         adManager.showRewardedAd(
             activity = activity,
-            onUserEarnedReward = { amount ->
+            onUserEarnedReward = {
                 Log.d("QuizGenerateViewModel", "광고 시청 완료, 최대 문제 수가 30문제로 설정됩니다.")
                 setMaxQuestions(30)
+                setMaxQuestionToBoost()
                 onAdWatched()
             },
             onAdDismissed = {
