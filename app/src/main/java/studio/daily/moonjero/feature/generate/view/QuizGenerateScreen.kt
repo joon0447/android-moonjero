@@ -117,6 +117,7 @@ fun QuizGenerateScreen(
                     maxQuestions = uiState.maxQuestion,
                     onMaxQuestionsChanged = { viewModel.setMaxQuestions(it) },
                     membership = membership,
+                    isAdBoostUsed = uiState.isAdBoostUsed,
                     onAdBoostClick = {
                         viewModel.recordAdWatch(
                             onSuccess = {
