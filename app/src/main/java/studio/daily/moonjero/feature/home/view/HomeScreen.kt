@@ -162,24 +162,6 @@ fun HomeScreen(
             onClickMyPage = {
                 navController.navigate("mypage")
             },
-            onClickAd = {
-                coroutineScope.launch {
-                    val result = viewModel.canWatchAd()
-                    result.onSuccess { (canWatch, message) ->
-                        if(canWatch) {
-                            showAdDialog = true
-                        } else {
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                        }
-                    }.onFailure { error ->
-                        Toast.makeText(
-                            context,
-                            "오류가 발생했습니다: ${error.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-            },
             membership = membership
         )
         HomeHeader(

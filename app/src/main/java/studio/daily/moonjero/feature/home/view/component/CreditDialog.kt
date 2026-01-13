@@ -79,14 +79,6 @@ fun CreditDialog(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.home_page_credit_dialog_info_4),
-                    fontFamily = Pretendard,
-                    color = Color.Black,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
                     text = stringResource(R.string.home_page_credit_dialog_info_5),
                     fontFamily = Pretendard,
                     color = Color.Black,
