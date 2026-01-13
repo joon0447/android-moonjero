@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -64,20 +63,6 @@ class QuizGenerateViewModel @Inject constructor(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
             "free"
-        )
-
-    val userCredit: StateFlow<Int> = userRepository.getUserCredit()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            0
-        )
-
-    val todayAdCount: StateFlow<Int> = userRepository.getTodayAdCountFlow()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            0
         )
 
     fun setFileInfo(fileInfo: FileInfo?) {
@@ -138,9 +123,6 @@ class QuizGenerateViewModel @Inject constructor(
 
     fun decreaseCredit() {
         viewModelScope.launch {
-//            val subscriptionCredits = userRepository.getSubscriptionCredits().first()
-//            if(subscriptionCredits > 0) userRepository.decreaseSubscriptionCredit()
-//            else userRepository.decreaseCredit()
             userRepository.decreaseTotalCredit()
                 .onSuccess {
                     Log.d("QuizGenerateViewModel", "크레딧 차감 완료")
@@ -266,7 +248,8 @@ class QuizGenerateViewModel @Inject constructor(
         adManager.showRewardedAd(
             activity = activity,
             onUserEarnedReward = { amount ->
-                Log.d("QuizGenerateViewModel", "User watched ad, reward: $amount")
+                Log.d("QuizGenerateViewModel", "광고 시청 완료, 최대 문제 수가 30문제로 설정됩니다.")
+                setMaxQuestions(30)
                 onAdWatched()
             },
             onAdDismissed = {
@@ -282,11 +265,24 @@ class QuizGenerateViewModel @Inject constructor(
     }
 
     //오늘의 광고 시청 횟수 기록
-    fun recordAdCredit(
+    fun recordAdWatch(
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
         viewModelScope.launch {
+            val canWatchResult = userRepository.canWatchAdForCredit()
+            if(canWatchResult.isFailure) {
+                onFailure(canWatchResult.exceptionOrNull()?.message ?: "알 수 없는 오류")
+                return@launch
+            }
+
+            val (canWatch, message) = canWatchResult.getOrNull() ?: Pair(false, "확인 실패")
+
+            if(!canWatch) {
+                onFailure(message)
+                return@launch
+            }
+
             val result = userRepository.recordAdCreditEarned()
             if(result.isSuccess) {
                 onSuccess()
