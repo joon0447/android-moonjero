@@ -51,7 +51,7 @@
     <string name="home_page_credit_dialog_info_1">- 크레딧은 문제 생성에 사용합니다.</string>
     <string name="home_page_credit_dialog_info_2">- 문제 생성 1회에 크레딧 1개가 소모됩니다.</string>
     <string name="home_page_credit_dialog_info_3">- 매일 무료 크레딧 3개를 받을 수 있습니다.</string>
-    <string name="home_page_credit_dialog_info_4">- 화면 우측 상단의 광고 시청 버튼으로 하루 최대 3개의 추가 크레딧을 얻을 수 있습니다.</string>
+    <string name="home_page_credit_dialog_info_4">- 광고 시청 시 크레딧을 추가로 받을 수 있으며, 하루 최대 3번 시청 가능합니다.</string>
     <string name="home_page_credit_dialog_info_5">- 부족한 크레딧은 상점에서 구매할 수 있습니다.</string>
     <string name="home_page_credit_dialog_confirm">확인</string>
 
