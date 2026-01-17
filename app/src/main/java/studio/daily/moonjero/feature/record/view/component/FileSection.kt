@@ -104,8 +104,8 @@ fun FileSection(
                         } else {
                             Toast.makeText(
                                 context,
-                                "크레딧이 부족합니다. 광고를 시청하거나 크레딧을 구매해주세요.",
-                                Toast.LENGTH_SHORT
+                                "크레딧이 부족합니다. 크레딧을 구매하거나, 홈에서 광고 시청 후 무료 크레딧을 획득해보세요.",
+                                Toast.LENGTH_LONG
                             ).show()
                         }
                     }
