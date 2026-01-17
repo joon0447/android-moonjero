@@ -117,25 +117,6 @@ fun QuizGenerateScreen(
                     maxQuestions = uiState.maxQuestion,
                     onMaxQuestionsChanged = { viewModel.setMaxQuestions(it) },
                     membership = membership,
-                    isAdBoostUsed = uiState.isAdBoostUsed,
-                    onAdBoostClick = {
-                        viewModel.recordAdWatch(
-                            onSuccess = {
-                                viewModel.showRewardedAd(
-                                    activity = activity,
-                                    onAdWatched = {
-
-                                    },
-                                    onAdFailed = {
-                                        Toast.makeText(context, "광고를 불러올 수 없습니다", Toast.LENGTH_SHORT)
-                                    }
-                                )
-                            },
-                            onFailure = { errorMessage ->
-                                Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    }
                 )
             }
         }
