@@ -4,6 +4,7 @@ import android.app.Activity
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.play.integrity.internal.ac
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -77,6 +78,30 @@ class HomeViewModel @Inject constructor(
                 }
         }
     }
+
+    fun checkAndShowRewardedAd(
+        activity: Activity,
+        onAdWatched: () -> Unit,
+        onAdFailed: () -> Unit,
+        onCantWatch: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val result = canWatchAd()
+            result.onSuccess { (canWatch, message) ->
+                if(canWatch) {
+                    showRewardedAd(
+                        activity = activity,
+                        onAdWatched = onAdWatched,
+                        onAdFailed = onAdFailed
+                    )
+                } else {
+                    onCantWatch(message)
+                }
+            }.onFailure { error ->
+                onCantWatch(error.message ?: "오류가 발생했습니다.")
+            }
+        }
+    }
     fun showRewardedAd(
         activity: Activity,
         onAdWatched: () -> Unit,
@@ -99,6 +124,14 @@ class HomeViewModel @Inject constructor(
             }
         )
     }
+
+    fun loadRewardedAd(
+        onAdLoaded: () -> Unit = {},
+        onAdFailedToLoad: (String) -> Unit = {}
+    ) = adManager.loadRewardedAd(
+        onAdLoaded = onAdLoaded,
+        onAdFailedToLoad = onAdFailedToLoad
+    )
 
     suspend fun canWatchAd(): Result<Pair<Boolean, String>> {
         return userRepository.canWatchAd()
