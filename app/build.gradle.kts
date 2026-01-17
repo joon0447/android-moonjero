@@ -114,7 +114,7 @@ dependencies {
     implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("com.kakao.sdk:v2-user:2.23.0")
-    implementation("com.google.android.gms:play-services-ads:24.8.0")
+    implementation("com.google.android.gms:play-services-ads:24.9.0")
     implementation("com.airbnb.android:lottie-compose:6.6.6")
     implementation("com.android.billingclient:billing-ktx:8.2.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")

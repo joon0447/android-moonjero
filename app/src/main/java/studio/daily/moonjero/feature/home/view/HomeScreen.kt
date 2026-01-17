@@ -50,7 +50,6 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val activity = context as Activity
-    val coroutineScope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     var showPageDialog by remember { mutableStateOf(false) }
@@ -120,17 +119,44 @@ fun HomeScreen(
         AdDialog(
             onPlay = {
                 showAdDialog = false
-                viewModel.showRewardedAd(
+                viewModel.checkAndShowRewardedAd(
                     activity = activity,
                     onAdWatched = {
                         viewModel.earnAdCredit()
                     },
                     onAdFailed = {
+                        viewModel.loadRewardedAd(
+                            onAdLoaded = {
+                                viewModel.showRewardedAd(
+                                    activity = activity,
+                                    onAdWatched = {
+                                        viewModel.earnAdCredit()
+                                    },
+                                    onAdFailed = {
+                                        Toast.makeText(
+                                            context,
+                                            "광고를 불러올 수 없어요.",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                )
+                            },
+                            onAdFailedToLoad = {
+                                Toast.makeText(
+                                    context,
+                                    "광고를 불러올 수 없어요.",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        )
                         Toast.makeText(
                             context,
-                            "광고를 불러오고 있어요.. 잠시 후 다시 실행해주세요.",
+                            "광고를 불러오고 있어요.. 잠시만 기다려주세요..",
                             Toast.LENGTH_SHORT
                         ).show()
+                    },
+                    onCantWatch = { message ->
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
                 )
             },
@@ -181,13 +207,10 @@ fun HomeScreen(
                         )
                     )
                 } else {
-                    Toast.makeText(
-                        context,
-                        "크레딧이 부족합니다. 광고를 시청하거나 크레딧을 구매해주세요.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showAdDialog = true
                 }
-            }
+            },
+            isCredit = uiState.credit > 0
         )
     }
 }
