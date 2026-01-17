@@ -9,7 +9,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -135,12 +134,12 @@ class HomeViewModel @Inject constructor(
     )
 
     suspend fun canWatchAd(): Result<Pair<Boolean, String>> {
-        return userRepository.canWatchAdForCredit()
+        return userRepository.canWatchAd()
     }
 
     fun earnAdCredit() {
         viewModelScope.launch {
-            val result = userRepository.recordAdCreditEarned()
+            val result = userRepository.recordAd()
             if(result.isSuccess) {
                 Log.d(TAG, "광고 크레딧이 지급되었습니다.")
             } else {
