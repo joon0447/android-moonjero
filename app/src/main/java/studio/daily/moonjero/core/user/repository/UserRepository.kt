@@ -109,6 +109,7 @@ class UserRepository @Inject constructor(
                 "lastAdDate" to today,
                 "dailyAdCount" to (currentCount + 1),
                 "lastAdWatchedAt" to FieldValue.serverTimestamp(),
+                "credits" to FieldValue.increment(1)
             )
 
             userRef.update(updates).await()
