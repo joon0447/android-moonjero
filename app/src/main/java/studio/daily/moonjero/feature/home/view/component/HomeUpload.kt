@@ -38,7 +38,8 @@ import studio.daily.moonjero.ui.theme.Primary
 
 @Composable
 fun HomeUpload(
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isCredit: Boolean
 ) {
     Box(
         modifier = Modifier
@@ -82,6 +83,16 @@ fun HomeUpload(
                 fontWeight = FontWeight.Normal
             )
             Spacer(modifier = Modifier.height(10.dp))
+            if(!isCredit) {
+                Text(
+                    text = stringResource(R.string.home_upload_no_credit),
+                    fontFamily = Pretendard,
+                    textAlign = TextAlign.Center,
+                    color = Primary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Normal
+                )
+            }
             Button(
                 onClick = { onClick() },
                 colors = ButtonDefaults.buttonColors(
@@ -91,7 +102,8 @@ fun HomeUpload(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.home_upload_button),
+                    text = if(isCredit) stringResource(R.string.home_upload_button)
+                    else stringResource(R.string.home_upload_no_credit_button),
                     fontFamily = Pretendard,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
