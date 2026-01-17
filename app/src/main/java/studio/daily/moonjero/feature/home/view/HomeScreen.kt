@@ -119,7 +119,7 @@ fun HomeScreen(
         AdDialog(
             onPlay = {
                 showAdDialog = false
-                viewModel.showRewardedAd(
+                viewModel.checkAndShowRewardedAd(
                     activity = activity,
                     onAdWatched = {
                         viewModel.earnAdCredit()
@@ -151,9 +151,12 @@ fun HomeScreen(
                         )
                         Toast.makeText(
                             context,
-                            "광고를 불러오고 있어요.. 잠시 후 다시 실행해주세요.",
+                            "광고를 불러오고 있어요.. 잠시만 기다려주세요..",
                             Toast.LENGTH_SHORT
                         ).show()
+                    },
+                    onCantWatch = { message ->
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
                 )
             },
@@ -206,7 +209,8 @@ fun HomeScreen(
                 } else {
                     showAdDialog = true
                 }
-            }
+            },
+            isCredit = uiState.credit > 0
         )
     }
 }
