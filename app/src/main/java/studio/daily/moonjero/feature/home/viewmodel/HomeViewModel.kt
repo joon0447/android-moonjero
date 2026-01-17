@@ -101,6 +101,14 @@ class HomeViewModel @Inject constructor(
         )
     }
 
+    fun loadRewardedAd(
+        onAdLoaded: () -> Unit = {},
+        onAdFailedToLoad: (String) -> Unit = {}
+    ) = adManager.loadRewardedAd(
+        onAdLoaded = onAdLoaded,
+        onAdFailedToLoad = onAdFailedToLoad
+    )
+
     suspend fun canWatchAd(): Result<Pair<Boolean, String>> {
         return userRepository.canWatchAdForCredit()
     }
