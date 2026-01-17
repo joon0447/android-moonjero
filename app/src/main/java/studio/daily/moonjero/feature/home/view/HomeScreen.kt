@@ -50,7 +50,6 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val activity = context as Activity
-    val coroutineScope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val membership by viewModel.userMembership.collectAsStateWithLifecycle()
     var showPageDialog by remember { mutableStateOf(false) }
@@ -186,24 +185,6 @@ fun HomeScreen(
             onClickMyPage = {
                 navController.navigate("mypage")
             },
-            onClickAd = {
-                coroutineScope.launch {
-                    val result = viewModel.canWatchAd()
-                    result.onSuccess { (canWatch, message) ->
-                        if(canWatch) {
-                            showAdDialog = true
-                        } else {
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                        }
-                    }.onFailure { error ->
-                        Toast.makeText(
-                            context,
-                            "오류가 발생했습니다: ${error.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-            },
             membership = membership
         )
         HomeHeader(
@@ -223,11 +204,7 @@ fun HomeScreen(
                         )
                     )
                 } else {
-                    Toast.makeText(
-                        context,
-                        "크레딧이 부족합니다. 광고를 시청하거나 크레딧을 구매해주세요.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showAdDialog = true
                 }
             }
         )
