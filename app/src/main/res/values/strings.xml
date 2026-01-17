@@ -40,8 +40,9 @@
     <string name="home_page_dialog_pro">Pro 등급 : 최대 100 페이지</string>
     <string name="home_page_dialog_grade">크레딧이 없는 경우 Free 등급으로 적용됩니다.</string>
     <string name="home_page_ad_dialog_title">광고 시청하고 크레딧 받기</string>
+    <string name="home_page_ad_dialog_subtitle">보유중인 크레딧이 없습니다.</string>
     <string name="home_page_ad_dialog_info">지금 광고를 시청하시겠습니까?</string>
-    <string name="home_page_ad_dialog_play">광고 시청하기</string>
+    <string name="home_page_ad_dialog_play">광고 시청하고 크레딧 1개 얻기</string>
     <string name="home_page_ad_dialog_cancel">취소</string>
     <string name="home_page_ad_dialog_detail_1">광고는 하루 3번, 30분 간격으로 시청할 수 있어요.</string>
     <string name="home_page_ad_dialog_detail_2">광고 시청 횟수는 매일 0시에 초기화 됩니다.</string>
