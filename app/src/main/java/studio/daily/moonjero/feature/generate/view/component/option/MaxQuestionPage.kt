@@ -39,8 +39,6 @@ fun MaxQuestionPage(
     maxQuestions: Int,
     onMaxQuestionsChanged: (Int) -> Unit,
     membership: String,
-    isAdBoostUsed: Boolean = false,
-    onAdBoostClick: () -> Unit = {}
 ) {
     val questions = listOf(10, 20, 30, 40, 50)
     val maxAllowedQuestions = getMaxAllowedQuestions(membership)
@@ -74,18 +72,13 @@ fun MaxQuestionPage(
         )
 
         questions.forEach { question ->
-            val isLocked = if(question == 30 && isAdBoostUsed) {
-                false
-            } else {
-                question > maxAllowedQuestions
-            }
+            val isLocked = question > maxAllowedQuestions
             MaxCard(
                 title = question.toString(),
                 isSelected = maxQuestions == question,
                 isLocked = isLocked,
                 maxQuestions = question,
                 onClick = { onMaxQuestionsChanged(question) },
-                onAdBoostClick = if (question == 30 && !isAdBoostUsed) onAdBoostClick else null
             )
         }
     }
@@ -98,7 +91,6 @@ private fun MaxCard(
     isLocked: Boolean,
     maxQuestions: Int,
     onClick: () -> Unit,
-    onAdBoostClick: (() -> Unit)? = null
 ) {
     Box(
         modifier = Modifier
@@ -149,7 +141,6 @@ private fun MaxCard(
                         tint = Gray40,
                         modifier = Modifier.size(24.dp)
                     )
-
                     Text(
                         text = getMembershipDisplayName(maxQuestions),
                         fontFamily = Pretendard,
@@ -159,27 +150,6 @@ private fun MaxCard(
                             .clip(RoundedCornerShape(8.dp))
                             .background(Color(0xFFFF9800))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-            if(onAdBoostClick != null && isLocked) {
-                TextButton(
-                    onClick = onAdBoostClick,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.play_ad_slate),
-                        contentDescription = "광고시청",
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.quiz_generate_max_ad),
-                        fontFamily = Pretendard,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = Primary,
-                        modifier = Modifier.padding(start = 8.dp)
                     )
                 }
             }
