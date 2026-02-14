@@ -120,7 +120,6 @@ class HomeViewModel @Inject constructor(
             onAdNotReady = {
                 Log.w("HomeViewModel", "Ad not ready")
                 onAdFailed()
-                adManager.loadRewardedAd()
             }
         )
     }

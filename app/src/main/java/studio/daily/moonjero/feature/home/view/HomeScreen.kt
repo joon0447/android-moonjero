@@ -125,30 +125,30 @@ fun HomeScreen(
                         viewModel.earnAdCredit()
                     },
                     onAdFailed = {
-                        viewModel.loadRewardedAd(
-                            onAdLoaded = {
-                                viewModel.showRewardedAd(
-                                    activity = activity,
-                                    onAdWatched = {
-                                        viewModel.earnAdCredit()
-                                    },
-                                    onAdFailed = {
-                                        Toast.makeText(
-                                            context,
-                                            "광고를 불러올 수 없어요.",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
-                                )
-                            },
-                            onAdFailedToLoad = {
-                                Toast.makeText(
-                                    context,
-                                    "광고를 불러올 수 없어요.",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        )
+//                        viewModel.loadRewardedAd(
+//                            onAdLoaded = {
+//                                viewModel.showRewardedAd(
+//                                    activity = activity,
+//                                    onAdWatched = {
+//                                        viewModel.earnAdCredit()
+//                                    },
+//                                    onAdFailed = {
+//                                        Toast.makeText(
+//                                            context,
+//                                            "광고를 불러올 수 없어요.",
+//                                            Toast.LENGTH_SHORT
+//                                        ).show()
+//                                    }
+//                                )
+//                            },
+//                            onAdFailedToLoad = {
+//                                Toast.makeText(
+//                                    context,
+//                                    "광고를 불러올 수 없어요.",
+//                                    Toast.LENGTH_SHORT
+//                                ).show()
+//                            }
+//                        )
                         Toast.makeText(
                             context,
                             "광고를 불러오고 있어요.. 잠시만 기다려주세요..",
