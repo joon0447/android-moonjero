@@ -1,21 +1,29 @@
-# 문제로 · Moonjero
+# 문제로 (Moonjero)
 
 **강의 PDF나 필기 이미지를 올리면 내 자료로 만든 문제를 풀고 복습할 수 있는 Android 앱입니다.**
 
 예를 들어 강의 자료 한 편으로 쉬운 OX 문제를 푼 뒤, 같은 범위에서 어려운 서술형 문제를 만들 수 있습니다. 이미 추출한 본문을 다시 사용하므로 두 번째 학습에서는 파일 선택과 업로드를 건너뜁니다.
 
-**Kotlin · Jetpack Compose · Coroutines · StateFlow · Hilt**
+**Kotlin, Jetpack Compose, Coroutines, StateFlow, Hilt**
 
-Android 8.0 이상 · Target SDK 36 · 앱 버전 1.0.5
+Android 8.0 이상, Target SDK 36, 앱 버전 1.0.5
 
-[문제 생성 코드](app/src/main/java/studio/daily/moonjero/feature/generate/QuizGenerator.kt) · [학습 기록](app/src/main/java/studio/daily/moonjero/core/datastore) · [단위 테스트](app/src/test/java/studio/daily/moonjero/feature/generate/QuizGeneratorTest.kt) · [빌드 방법](#빌드와-테스트)
+[문제 생성 코드](app/src/main/java/studio/daily/moonjero/feature/generate/QuizGenerator.kt) | [학습 기록](app/src/main/java/studio/daily/moonjero/core/datastore) | [단위 테스트](app/src/test/java/studio/daily/moonjero/feature/generate/QuizGeneratorTest.kt) | [빌드 방법](#빌드와-테스트)
+
+## 주요 화면
+
+| 문제 유형 선택 | 객관식 풀이 | 정답과 해설 확인 |
+| :---: | :---: | :---: |
+| ![PDF를 올리고 객관식을 선택한 화면](docs/screenshots/options.png) | ![자료구조 문제에서 큐를 선택한 화면](docs/screenshots/question.png) | ![정답과 선입선출 원리를 설명하는 화면](docs/screenshots/answer.png) |
+
+Pixel 9 Pro 에뮬레이터에서 예시 파일 정보와 문항을 사용해 캡처했습니다.
 
 ## 학습 흐름
 
 ```mermaid
 flowchart LR
     A[PDF 또는 이미지] --> B[텍스트 추출]
-    B --> C[유형 · 난이도 · 문항 수 선택]
+    B --> C[유형, 난이도, 문항 수 선택]
     C --> D[문제 생성]
     D --> E[풀이와 해설]
     B --> F[(추출 기록)]
@@ -29,7 +37,7 @@ flowchart LR
 | 학습 자료 업로드 | PDF 페이지 수를 확인하고 이미지 또는 PDF를 서버에 전송 |
 | 문제 맞춤 설정 | 객관식, OX, 단답식, 서술형 중 하나를 선택하고 난이도와 최대 문항 수 지정 |
 | 풀이와 복습 | 유형에 맞는 답안 입력, 진행 상태 표시, 정답과 해설 확인 |
-| 계정 관리 | Google·카카오·이메일 로그인, 약관 동의, 회원 탈퇴 |
+| 계정 관리 | Google, 카카오, 이메일 로그인, 약관 동의, 회원 탈퇴 |
 | 크레딧 관리 | 보상형 광고 시청, 크레딧 구매, 정기 구독 및 구독 변경 |
 
 이 저장소는 Android 클라이언트를 담고 있습니다. 텍스트 추출과 AI 문제 생성은 외부 서버가 수행합니다. 앱은 [파일 전송](app/src/main/java/studio/daily/moonjero/core/network/text/service/TextExtractionApi.kt), [문제 유형별 API 호출](app/src/main/java/studio/daily/moonjero/core/network/quiz/QuizApi.kt), 응답 처리와 학습 기록 관리를 담당합니다.
@@ -45,7 +53,7 @@ flowchart LR
 | [ExtractionRecord](app/src/main/java/studio/daily/moonjero/core/datastore/model/ExtractionRecord.kt) | 추출 본문, 원본 파일 정보, 추출 시각 | 파일 업로드와 텍스트 추출 |
 | [QuizRecord](app/src/main/java/studio/daily/moonjero/core/datastore/model/QuizRecord.kt) | 문제 응답 JSON, 유형, 난이도, 실제 문항 수 | 파일 업로드부터 문제 생성까지 |
 
-[QuizRecordDataStore](app/src/main/java/studio/daily/moonjero/core/datastore/QuizRecordDataStore.kt)는 문제 기록을 기기에 저장하고 Plus·Pro 회원의 기록은 Firestore에도 저장합니다. 생성 결과를 먼저 화면에 전달하므로 원격 저장을 기다리지 않고 풀이를 시작할 수 있습니다.
+[QuizRecordDataStore](app/src/main/java/studio/daily/moonjero/core/datastore/QuizRecordDataStore.kt)는 문제 기록을 기기에 저장하고 Plus와 Pro 회원의 기록은 Firestore에도 저장합니다. 생성 결과를 먼저 화면에 전달하므로 원격 저장을 기다리지 않고 풀이를 시작할 수 있습니다.
 
 ### 2. 새 파일과 기존 기록에서 같은 생성 로직을 사용합니다
 
