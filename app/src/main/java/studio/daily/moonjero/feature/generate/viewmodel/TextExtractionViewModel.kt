@@ -61,10 +61,6 @@ class TextExtractionViewModel @Inject constructor(
                     )
                     extractionRecordDataStore.saveExtractionRecord(record)
                     Log.d("TextExtractionViewModel", "Record saved with ID: ${record.id}")
-                    Log.d(
-                        "TextExtractionViewModel",
-                        "Text extracted successfully : ${response.text.take(100)}..."
-                    )
                 }.onFailure { exception ->
                     _uiState.update {
                         it.copy(

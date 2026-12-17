@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.konan.properties.Properties
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -55,12 +55,16 @@ android {
         buildConfig = true
     }
 
-    signingConfigs {
-        create("release") {
-            storeFile = file("/Users/joon/Documents/01_PROJECT/01_MOONJERO/01_APPKEY/key1.jks")
-            storePassword = System.getenv("MOONJERO_STORE_PASSWORD")
-            keyAlias = "key1"
-            keyPassword = System.getenv("MOONJERO_KEY_PASSWORD")
+    fun signingValue(name: String): String? =
+        providers.environmentVariable(name).orNull ?: localProperties.getProperty(name)
+
+    val releaseStore = signingValue("MOONJERO_STORE_FILE")
+    if (!releaseStore.isNullOrBlank()) {
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(releaseStore)
+            storePassword = signingValue("MOONJERO_STORE_PASSWORD")
+            keyAlias = signingValue("MOONJERO_KEY_ALIAS")
+            keyPassword = signingValue("MOONJERO_KEY_PASSWORD")
         }
     }
 
@@ -71,7 +75,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {
