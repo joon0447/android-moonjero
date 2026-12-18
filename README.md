@@ -69,6 +69,25 @@ flowchart LR
 
 [BillingRepository](app/src/main/java/studio/daily/moonjero/core/billing/repository/BillingRepository.kt)에서 크레딧 상품은 재구매할 수 있도록 소비 처리하고, 구독 상품은 구매 승인과 기존 구독 변경을 처리합니다. [HomeViewModel](app/src/main/java/studio/daily/moonjero/feature/home/viewmodel/HomeViewModel.kt)은 업로드 전에 멤버십별 PDF 페이지 한도를 확인합니다.
 
+## 기술 스택과 사용처
+
+| 영역 | 기술 | 사용한 곳 | 대표 코드 |
+| --- | --- | --- | --- |
+| UI | Kotlin, Jetpack Compose, Material 3 | 문제 생성 옵션과 유형별 풀이 화면 구현 | [코드 보기](app/src/main/java/studio/daily/moonjero/feature/generate/view/QuizGenerateScreen.kt) |
+| 화면 이동 | Navigation Compose | 로그인, 홈, 생성, 풀이, 기록 화면의 경로와 백스택 관리 | [코드 보기](app/src/main/java/studio/daily/moonjero/ui/navigation/AppNavHost.kt) |
+| 상태 및 비동기 처리 | ViewModel, Coroutines, StateFlow | 파일의 텍스트 추출 요청과 로딩, 성공, 오류 상태 관리 | [코드 보기](app/src/main/java/studio/daily/moonjero/feature/generate/viewmodel/TextExtractionViewModel.kt) |
+| 의존성 주입 | Hilt, KSP | API와 Repository를 ViewModel에 주입하고 빌드 시 주입 코드 생성 | [코드 보기](app/src/main/java/studio/daily/moonjero/core/network/di/NetworkModule.kt) |
+| 네트워크 | Retrofit, OkHttp | PDF와 이미지 업로드, 문제 생성 API 요청 및 HTTP 클라이언트 구성 | [코드 보기](app/src/main/java/studio/daily/moonjero/core/network/di/NetworkModule.kt) |
+| 직렬화 및 로컬 저장 | Gson, Kotlin Serialization, Preferences DataStore | 문제 응답을 Gson으로 JSON 변환하고, 추출 기록과 생성 기록을 Kotlin Serialization을 사용해 기기에 저장 | [코드 보기](app/src/main/java/studio/daily/moonjero/core/datastore) |
+| 인증 | Firebase Authentication, Credential Manager, Kakao SDK | 이메일 링크 인증, Google 계정 선택, 카카오 로그인 | [코드 보기](app/src/main/java/studio/daily/moonjero/feature/auth) |
+| 원격 데이터 | Cloud Firestore | 사용자 데이터 관리와 Plus 및 Pro 회원의 학습 기록 동기화 | [코드 보기](app/src/main/java/studio/daily/moonjero/core/datastore/repository) |
+| 애니메이션 | Lottie Compose | 서버에서 문제를 생성하는 동안 진행 화면 표시 | [코드 보기](app/src/main/java/studio/daily/moonjero/feature/generate/view/component/generating/QuizGeneratingOverlay.kt) |
+| 광고 | Google AdMob | 보상형 광고 로드와 시청 완료 콜백 처리 | [코드 보기](app/src/main/java/studio/daily/moonjero/core/admob/AdManager.kt) |
+| 결제 | Google Play Billing | 크레딧 상품 구매와 소비 처리, 정기 구독 승인 및 변경 | [코드 보기](app/src/main/java/studio/daily/moonjero/core/billing/repository/BillingRepository.kt) |
+| 앱 업데이트 | Google Play In-App Updates | Play 스토어 배포 버전 확인과 앱 내 업데이트 안내 | [코드 보기](app/src/main/java/studio/daily/moonjero/core/update/UpdateManager.kt) |
+| 빌드 | Gradle Kotlin DSL | Android SDK, 빌드 유형, 라이브러리 의존성, 릴리스 서명 설정 | [빌드 설정](app/build.gradle.kts) |
+| 단위 테스트 | JUnit 4 | 가짜 Repository로 문제 유형별 생성과 실패 후 재시도 검증 | [테스트 코드](app/src/test/java/studio/daily/moonjero/feature/generate/QuizGeneratorTest.kt) |
+
 ## 코드 구조
 
 단일 `:app` 모듈에서 화면별 기능은 `feature`, 여러 화면에서 사용하는 데이터 처리와 SDK 연동은 `core`에 배치했습니다.
